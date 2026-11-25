@@ -37,6 +37,7 @@ import {
 } from "../../lib/app/reflecties";
 import { situatie } from "../../data/app/situaties";
 import { STANDEN, bewaarStand, haalStand, pasToe } from "../../lib/app/thema";
+import LeiderschapIngang from "../../components/app/leiderschap/Ingang";
 
 /**
  * Licht of donker.
@@ -326,6 +327,8 @@ export default function Ik() {
       ) : (
         <Voortgang variant="groot" />
       )}
+
+      <LeiderschapIngang kop="Mijn ontwikkeling" />
 
       {/* Staat het onderdeel uit voor dit team, dan is er hier niets te zien.
           Niet grijs en niet met een slotje: wat er niet is, hoort ook niet als

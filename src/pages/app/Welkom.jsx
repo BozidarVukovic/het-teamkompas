@@ -10,6 +10,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
+import LeiderschapIngang from "../../components/app/leiderschap/Ingang";
 
 export default function Welkom() {
   const { naam, zetNaam, maakTeam, doeMee, gebruiker, logUit, uitnodigingscode, vergeetUitnodiging, lidmaatschappen, magTeams } =
@@ -129,6 +130,8 @@ export default function Welkom() {
             ? "Je wordt beheerder van dit team en krijgt een code om anderen uit te nodigen. Begeleid je het team? Je kunt de profielen alvast klaarzetten en de beheerdersrol later overdragen aan de teamleider."
             : "Je hoort al bij een team. Hier sluit je aan bij nóg een team, bijvoorbeeld bij een andere klant of afdeling. Wil je juist iemand uitnodigen voor je huidige team? Dat doe je bij Mijn team."}
       </p>
+
+      {!heeftAlEenTeam && <LeiderschapIngang />}
 
       {heeftAlEenTeam && (
         <div className="tk-knoppen" style={{ marginBottom: 20 }}>

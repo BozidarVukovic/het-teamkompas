@@ -23,6 +23,7 @@ import Teamomgeving from "./Teamomgeving";
 import Teambeeld from "./Teambeeld";
 import MijnGegevens from "./MijnGegevens";
 import Ik from "./Ik";
+import Leiderschap from "./Leiderschap";
 import Navigatie from "../../components/app/Navigatie";
 import Accountmenu from "../../components/app/Accountmenu";
 import Balktitel from "../../components/app/Balktitel";
@@ -76,6 +77,25 @@ function Schil({ children }) {
   );
 }
 
+// Voor wie (nog) geen team heeft maar wel in de leiderschapspilot zit: de balk
+// zonder de navigatie, want die gaat over een team.
+function SchilZonderTeam({ children }) {
+  return (
+    <>
+      <header className="tk-balk">
+        <a className="tk-merk" href="/app" aria-label="Mijn Teamkompas — naar het startscherm">
+          <KompasDot size={22} />
+          <span className="tk-merk-woorden" aria-hidden="true">Mijn Teamkompas</span>
+        </a>
+        <div className="tk-balk-rechts">
+          <Accountmenu />
+        </div>
+      </header>
+      {children}
+    </>
+  );
+}
+
 // Het welkomscherm hoort niet op te duiken bij wie al een team heeft en er
 // niet zelf om vroeg. Zie welkom.js voor de regel.
 function WelkomOfStart() {
@@ -119,6 +139,10 @@ function Poort() {
     return (
       <div className="tk-app">
         <Routes>
+          {/* Het Leiderschapskompas vraagt geen team: een pilotdeelnemer kan
+              meedoen zonder ooit een team aan te maken. Leiderschap.jsx
+              bepaalt zelf of je in de pilot zit. */}
+          <Route path="leiderschap/*" element={<SchilZonderTeam><Leiderschap /></SchilZonderTeam>} />
           <Route path="welkom" element={<Welkom />} />
           <Route path="*" element={<Navigate to="/app/welkom" replace />} />
         </Routes>
@@ -146,6 +170,7 @@ function Poort() {
         <Route path="teambeeld" element={<Teambeeld />} />
         <Route path="gegevens" element={<MijnGegevens />} />
         <Route path="ik" element={<Ik />} />
+        <Route path="leiderschap/*" element={<Leiderschap />} />
         <Route path="welkom" element={<WelkomOfStart />} />
         <Route path="inloggen" element={<Navigate to="/app" replace />} />
         <Route path="*" element={<Navigate to="/app" replace />} />

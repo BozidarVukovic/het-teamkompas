@@ -877,6 +877,81 @@ service cloud.firestore {
       allow delete: if ingelogd() && resource.data.uid == request.auth.uid;
     }
 
+    // ─────────────────────────────────────────────────────────────────────
+    // Leiderschapskompas (besloten pilot)
+    //
+    // De pilotlijst bepaalt wie mag meedoen en wie bevoegd coach is. Alleen de
+    // makers beheren hem; je mag opvragen of jíj erop staat.
+    //
+    // Een ronde is strikt van de deelnemer -- ook de makers lezen hem niet.
+    // Een afgerond rapport kan alleen gelezen worden door een bevoegde coach
+    // met wie de deelnemer het zelf deelde. Na afronding verandert er niets
+    // meer aan antwoorden, rapport of versie; alleen het delen kan nog aan of
+    // uit. Zo blijft een rapport hetzelfde, ook als er een nieuwe versie van
+    // de vragen of regels komt.
+    // ─────────────────────────────────────────────────────────────────────
+    match /leiderschapspilot/{email} {
+      allow get: if isAdmin() || (ingelogd() && request.auth.token.email == email);
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    function inLeiderschapspilot() {
+      return isAdmin() || (
+        ingelogd() && exists(
+          /databases/$(database)/documents/leiderschapspilot/$(request.auth.token.email)
+        )
+      );
+    }
+
+    function isBevoegdeCoach(email) {
+      return email is string && (
+        email in ["bozidar@mijnteamkompas.nl", "edmond@mijnteamkompas.nl"] || (
+          exists(/databases/$(database)/documents/leiderschapspilot/$(email))
+          && get(/databases/$(database)/documents/leiderschapspilot/$(email)).data.rol == "coach"
+        )
+      );
+    }
+
+    match /leiderschapsrondes/{rondeId} {
+      function eigen() {
+        return ingelogd() && resource.data.uid == request.auth.uid;
+      }
+      function gedeeldMetMij() {
+        return ingelogd()
+          && resource.data.status == "afgerond"
+          && resource.data.gedeeldMet == request.auth.token.email
+          && isBevoegdeCoach(request.auth.token.email);
+      }
+
+      allow get, list: if eigen() || gedeeldMetMij();
+
+      allow create: if inLeiderschapspilot()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == "bezig"
+        && request.resource.data.versie is string
+        && request.resource.data.gedeeldMet == null
+        && !("rapport" in request.resource.data);
+
+      allow update: if eigen()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.versie == resource.data.versie
+        && (
+          // Bezig: antwoorden bijwerken, of afronden met een rapport. Delen kan nog niet.
+          (resource.data.status == "bezig"
+            && request.resource.data.status in ["bezig", "afgerond"]
+            && request.resource.data.gedeeldMet == null
+            && (request.resource.data.status == "afgerond" || !("rapport" in request.resource.data)))
+          ||
+          // Afgerond: alleen nog delen met een bevoegde coach, of het delen stoppen.
+          (resource.data.status == "afgerond"
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["gedeeldMet", "gedeeldOp"])
+            && (request.resource.data.gedeeldMet == null || isBevoegdeCoach(request.resource.data.gedeeldMet)))
+        );
+
+      allow delete: if eigen();
+    }
+
     // Alles wat niet expliciet hierboven staat, blijft dicht
     match /{document=**} {
       allow read, write: if false;

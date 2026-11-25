@@ -32,6 +32,8 @@ const vereist = [
   "/profielleden/{profielId}",
   "/profielvoorstellen/{uid}",
   "/adviessessies/{sessieId}",
+  "/leiderschapspilot/{email}",
+  "/leiderschapsrondes/{rondeId}",
 ];
 vereist.forEach((pad) => {
   if (!regels.includes(`match ${pad}`)) fout(`Er is geen regel voor ${pad}.`);

@@ -8,7 +8,7 @@ lead: Een besluit kan logisch voelen zolang je er zelf middenin zit. Je kent de 
 author: Mijn Teamkompas
 category: Leiderschap
 tags: leiderschap, teamcultuur, gedrag
-imageAlt: Illustratie bij het artikel over besluiten bekijken door de ogen van een buitenstaander
+imageAlt: Vier collega's in overleg, gezien door een glazen wand, met de weerspiegeling van een van hen
 relatedServices: /individuele-coaching,/teamcoaching
 relatedKnowledgePages: /kennis/teamcultuur,/kennis/eigenaarschap-in-teams,/psychologische-veiligheid
 ---
