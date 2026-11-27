@@ -435,10 +435,7 @@ export function pasWijzigingToe(inhoud, wijziging) {
   // tekst bijwerkt, hoort daarmee niet per ongeluk een onderdeel voor het team
   // te laten verdwijnen of verschijnen.
   if (wens.zichtbaarheid && typeof wens.zichtbaarheid.id === "string") {
-    const lijst = Array.isArray(bron.onderdelen) ? bron.onderdelen : [];
-    if (!lijst.some((deel) => deel && deel.id === wens.zichtbaarheid.id)) {
-      throw new Error("Dit onderdeel staat niet meer in deze teamomgeving. Ververs het scherm en probeer het opnieuw.");
-    }
+    const lijst = vindLijst(uit, wens.zichtbaarheid.id);
     const verberg = wens.zichtbaarheid.verborgen === true;
     uit.onderdelen = lijst.map((deel) => {
       if (!deel || deel.id !== wens.zichtbaarheid.id) return deel;
@@ -451,15 +448,118 @@ export function pasWijzigingToe(inhoud, wijziging) {
     });
   }
   if (wens.onderdeel && typeof wens.onderdeel.id === "string") {
-    const lijst = Array.isArray(bron.onderdelen) ? bron.onderdelen : [];
-    if (!lijst.some((deel) => deel && deel.id === wens.onderdeel.id)) {
-      throw new Error("Dit onderdeel staat niet meer in deze teamomgeving. Ververs het scherm en probeer het opnieuw.");
-    }
+    const lijst = vindLijst(uit, wens.onderdeel.id);
     const tekst = schoon(wens.onderdeel.tekst === undefined ? "" : wens.onderdeel.tekst);
     uit.onderdelen = lijst.map((deel) => (deel && deel.id === wens.onderdeel.id ? { ...deel, tekst } : deel));
   }
 
+  /* ── alles aan een onderdeel behalve zijn tekst ─────────────────
+
+     Dit kon tot nu toe alleen via de volledige brontekst exporteren, de json
+     met de hand bijwerken en het pakket terugzetten. Dat is drie handelingen
+     en een hulpprogramma voor het aanzetten van één vlaggetje, en een export
+     verjaart zodra er een document bij komt -- dan weigert het terugzetten en
+     begin je opnieuw.
+
+     De schrijfregel in Firestore staat `onderdelen` al toe, dus hier hoeft
+     niets aan de regels te veranderen: het blijft hetzelfde veld, alleen een
+     andere manier om het te vullen. */
+
+  if (wens.instellingen && typeof wens.instellingen.id === "string") {
+    const lijst = vindLijst(uit, wens.instellingen.id);
+    uit.onderdelen = lijst.map((deel) => {
+      if (!deel || deel.id !== wens.instellingen.id) return deel;
+      const nieuwDeel = { ...deel };
+      if (typeof wens.instellingen.titel === "string") {
+        const titel = schoon(wens.instellingen.titel).trim();
+        if (!titel) throw new Error("Een onderdeel moet een titel houden.");
+        if (titel.length > 160) throw new Error("Deze titel is te lang.");
+        nieuwDeel.titel = titel;
+      }
+      // Een lege groep is geen groep: dan valt het onderdeel in de lopende
+      // lijst, en dat is wat anders dan een groep die "" heet.
+      if (typeof wens.instellingen.groep === "string") {
+        const groep = schoon(wens.instellingen.groep).trim();
+        if (groep.length > 60) throw new Error("Deze groepsnaam is te lang.");
+        if (groep) nieuwDeel.groep = groep;
+        else delete nieuwDeel.groep;
+      }
+      for (const vlag of ["inklapbaar", "eersteOpen"]) {
+        if (typeof wens.instellingen[vlag] === "boolean") {
+          if (wens.instellingen[vlag]) nieuwDeel[vlag] = true;
+          else delete nieuwDeel[vlag];
+        }
+      }
+      return nieuwDeel;
+    });
+  }
+
+  if (wens.tijdlijn && typeof wens.tijdlijn.id === "string") {
+    const lijst = vindLijst(uit, wens.tijdlijn.id);
+    const haltes = Array.isArray(wens.tijdlijn.haltes) ? wens.tijdlijn.haltes : [];
+    if (haltes.length > 12) throw new Error("Een tijdlijn heeft hoogstens twaalf haltes.");
+    const schoneHaltes = haltes
+      .map((halte) => ({
+        wanneer: schoon((halte && halte.wanneer) || "").trim().slice(0, 60),
+        wat: schoon((halte && halte.wat) || "").trim().slice(0, 120),
+        stand: schoon((halte && halte.stand) || "").trim().slice(0, 60),
+      }))
+      // Een halte zonder "wanneer" toont het scherm toch niet. Hem hier al
+      // weglaten scheelt een rij die er wel is maar nergens opduikt.
+      .filter((halte) => halte.wanneer);
+    uit.onderdelen = lijst.map((deel) => {
+      if (!deel || deel.id !== wens.tijdlijn.id) return deel;
+      if (!schoneHaltes.length) {
+        const { tijdlijn, ...rest } = deel;
+        return rest;
+      }
+      return { ...deel, tijdlijn: schoneHaltes };
+    });
+  }
+
+  if (wens.nieuwOnderdeel && typeof wens.nieuwOnderdeel.titel === "string") {
+    const lijst = Array.isArray(uit.onderdelen) ? uit.onderdelen : [];
+    const titel = schoon(wens.nieuwOnderdeel.titel).trim();
+    if (!titel) throw new Error("Geef het nieuwe onderdeel een titel.");
+    if (lijst.length >= 12) throw new Error("Een teamomgeving heeft hoogstens twaalf onderdelen.");
+    const id = typeof wens.nieuwOnderdeel.id === "string" && wens.nieuwOnderdeel.id.trim()
+      ? wens.nieuwOnderdeel.id.trim()
+      : maakSlak(titel);
+    if (!sleutel.test(id)) throw new Error("Deze naam levert geen bruikbaar adres op. Kies een titel met letters of cijfers.");
+    if (["beheer", "documenten"].includes(id)) throw new Error("Dit adres is voor de app zelf gereserveerd.");
+    if (lijst.some((deel) => deel && deel.id === id)) throw new Error("Er is al een onderdeel met dit adres.");
+    const deel = { id, titel, tekst: "" };
+    const groep = typeof wens.nieuwOnderdeel.groep === "string" ? wens.nieuwOnderdeel.groep.trim() : "";
+    if (groep) deel.groep = groep;
+    if (wens.nieuwOnderdeel.inklapbaar === true) deel.inklapbaar = true;
+    // Standaard verborgen: een leeg onderdeel hoort niet bij het team op het
+    // scherm te staan terwijl de begeleider nog aan het schrijven is.
+    deel.verborgen = true;
+    const na = typeof wens.nieuwOnderdeel.na === "string" ? lijst.findIndex((d) => d && d.id === wens.nieuwOnderdeel.na) : -1;
+    const plek = na >= 0 ? na + 1 : lijst.length;
+    uit.onderdelen = [...lijst.slice(0, plek), deel, ...lijst.slice(plek)];
+  }
+
+  if (wens.volgorde && Array.isArray(wens.volgorde.ids)) {
+    const lijst = Array.isArray(uit.onderdelen) ? uit.onderdelen : [];
+    const opId = new Map(lijst.filter((deel) => deel && typeof deel.id === "string").map((deel) => [deel.id, deel]));
+    const gevraagd = wens.volgorde.ids.filter((id) => opId.has(id));
+    if (gevraagd.length !== opId.size) {
+      throw new Error("De volgorde komt niet overeen met de onderdelen die er zijn. Ververs het scherm en probeer het opnieuw.");
+    }
+    uit.onderdelen = gevraagd.map((id) => opId.get(id));
+  }
+
   return uit;
+}
+
+/** De onderdelenlijst, met een leesbare fout als het onderdeel er niet meer is. */
+function vindLijst(stand, id) {
+  const lijst = Array.isArray(stand.onderdelen) ? stand.onderdelen : [];
+  if (!lijst.some((deel) => deel && deel.id === id)) {
+    throw new Error("Dit onderdeel staat niet meer in deze teamomgeving. Ververs het scherm en probeer het opnieuw.");
+  }
+  return lijst;
 }
 
 // Een pdf klaarmaken om toe te voegen.

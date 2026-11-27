@@ -782,6 +782,198 @@ function Achtergrond({ deel, open, wissel, magBewerken, bewerk, children }) {
   </div>;
 }
 
+/* ════════════════════════════════════════════════ een onderdeel instellen
+
+   Alles aan een onderdeel behalve de tekst kon alleen via de brontekst: de
+   json exporteren, met de hand bijwerken, het pakket terugzetten. Voor het
+   aanzetten van één vlaggetje. En een export verjaart zodra er een document
+   bij komt, dus dan begint de ronde opnieuw.
+
+   Hier staat hetzelfde achter een formulier. Wat er niet in staat is
+   verwijderen: een onderdeel weggooien neemt zijn tekst mee en er is geen
+   historie om op terug te vallen. Verbergen doet wat je wilt en is omkeerbaar. */
+
+const STANDWOORDEN = "afgerond, afgesloten, gedaan, klaar of geweest";
+
+function Rijknoppen({ index, aantal, verplaats, verwijder, wat }) {
+  return <div className="to-rijknoppen">
+    <button type="button" className="to-rijknop" disabled={index === 0}
+      onClick={() => verplaats(index, index - 1)} aria-label={`${wat} omhoog`}>↑</button>
+    <button type="button" className="to-rijknop" disabled={index === aantal - 1}
+      onClick={() => verplaats(index, index + 1)} aria-label={`${wat} omlaag`}>↓</button>
+    {verwijder && <button type="button" className="to-rijknop to-rijknop-weg"
+      onClick={() => verwijder(index)} aria-label={`${wat} verwijderen`}>×</button>}
+  </div>;
+}
+
+function verzet(lijst, van, naar) {
+  if (naar < 0 || naar >= lijst.length) return lijst;
+  const kopie = [...lijst];
+  const [eruit] = kopie.splice(van, 1);
+  kopie.splice(naar, 0, eruit);
+  return kopie;
+}
+
+function Instellingen({ deel, opslaan, klaar }) {
+  const [titel, setTitel] = useState(deel.titel || "");
+  const [groep, setGroep] = useState(deel.groep || "");
+  const [inklapbaar, setInklapbaar] = useState(deel.inklapbaar === true);
+  const [eersteOpen, setEersteOpen] = useState(deel.eersteOpen === true);
+  const [haltes, setHaltes] = useState(() => (Array.isArray(deel.tijdlijn) ? deel.tijdlijn : []).map((h) => ({
+    wanneer: h.wanneer || "", wat: h.wat || "", stand: h.stand || "",
+  })));
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState("");
+
+  const secties = useMemo(() => splitsInSecties(deel.tekst || "").secties.length, [deel.tekst]);
+
+  function wijzigHalte(i, veld, waarde) {
+    setHaltes((h) => h.map((halte, j) => (j === i ? { ...halte, [veld]: waarde } : halte)));
+  }
+
+  async function bewaar() {
+    setBezig(true);
+    setFout("");
+    try {
+      await opslaan({
+        instellingen: { id: deel.id, titel, groep, inklapbaar, eersteOpen },
+        tijdlijn: { id: deel.id, haltes },
+      });
+      klaar(true);
+    } catch (err) {
+      setFout(err.message || "Opslaan is niet gelukt. Je wijzigingen staan nog in het formulier.");
+    } finally {
+      setBezig(false);
+    }
+  }
+
+  return <div className="to-bewerk">
+    <p className="tk-label">Instellingen van {deel.titel}</p>
+    <p className="to-bewerk-uitleg">
+      De tekst wijzig je met <strong>Tekst bewerken</strong>. Hier staat de rest: hoe het onderdeel heet,
+      waar het staat en hoe het opent.
+    </p>
+
+    <label className="to-veld"><span className="tk-label">Titel</span>
+      <input className="tk-invoer" maxLength={160} value={titel} disabled={bezig}
+        onChange={(e) => setTitel(e.target.value)} /></label>
+
+    <label className="to-veld"><span className="tk-label">Groep (mag leeg)</span>
+      <input className="tk-invoer" maxLength={60} value={groep} disabled={bezig}
+        onChange={(e) => setGroep(e.target.value)} /></label>
+    <p className="to-bewerk-uitleg">
+      Alleen de groep <strong>Werkvormen</strong> verplaatst een onderdeel naar het blok onderaan.
+      Elke andere groep, of geen groep, houdt het bij Terugblik en achtergrond.
+    </p>
+
+    <label className="to-aanvink">
+      <input type="checkbox" checked={inklapbaar} disabled={bezig}
+        onChange={(e) => setInklapbaar(e.target.checked)} />
+      <span>Secties apart uitklapbaar{secties >= 2
+        ? ` — dit onderdeel heeft ${secties} koppen`
+        : " — werkt pas vanaf twee ###-koppen"}</span>
+    </label>
+
+    <label className="to-aanvink">
+      <input type="checkbox" checked={eersteOpen} disabled={bezig || !inklapbaar}
+        onChange={(e) => setEersteOpen(e.target.checked)} />
+      <span>Eerste sectie staat meteen open</span>
+    </label>
+
+    <p className="tk-label to-veldkop">Tijdlijn</p>
+    <p className="to-bewerk-uitleg">
+      De haltes onder <code>[tijdlijn]</code> in de tekst. De eerste halte zonder een stand uit
+      {" "}{STANDWOORDEN} wordt &ldquo;Onze volgende stap&rdquo; bovenaan de pagina.
+    </p>
+    {haltes.length === 0 && <p className="to-bewerk-uitleg">Dit onderdeel heeft geen tijdlijn.</p>}
+    {haltes.map((halte, i) => <div className="to-halterij" key={i}>
+      <input className="tk-invoer" placeholder="Wanneer" maxLength={60} value={halte.wanneer}
+        disabled={bezig} aria-label={`Halte ${i + 1}: wanneer`}
+        onChange={(e) => wijzigHalte(i, "wanneer", e.target.value)} />
+      <input className="tk-invoer" placeholder="Wat" maxLength={120} value={halte.wat}
+        disabled={bezig} aria-label={`Halte ${i + 1}: wat`}
+        onChange={(e) => wijzigHalte(i, "wat", e.target.value)} />
+      <input className="tk-invoer" placeholder="Stand" maxLength={60} value={halte.stand}
+        disabled={bezig} aria-label={`Halte ${i + 1}: stand`}
+        onChange={(e) => wijzigHalte(i, "stand", e.target.value)} />
+      <Rijknoppen index={i} aantal={haltes.length} wat={`Halte ${i + 1}`}
+        verplaats={(van, naar) => setHaltes((h) => verzet(h, van, naar))}
+        verwijder={(j) => setHaltes((h) => h.filter((_, k) => k !== j))} />
+    </div>)}
+    <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" disabled={bezig || haltes.length >= 12}
+      onClick={() => setHaltes((h) => [...h, { wanneer: "", wat: "", stand: "" }])}>Halte toevoegen</button>
+
+    {fout && <p role="alert">{fout}</p>}
+    <div className="to-bewerk-knoppen">
+      <button className="tk-knop" type="button" onClick={bewaar} disabled={bezig}>
+        {bezig ? "Opslaan…" : "Instellingen opslaan"}
+      </button>
+      <button className="tk-knop tk-knop-rand" type="button" onClick={() => klaar(false)} disabled={bezig}>Annuleren</button>
+    </div>
+  </div>;
+}
+
+/** Een onderdeel erbij, en de volgorde van de onderdelen. */
+function Onderdeelbeheer({ inhoud, opslaan, herladen }) {
+  const onderdelen = Array.isArray(inhoud.onderdelen) ? inhoud.onderdelen : [];
+  const [titel, setTitel] = useState("");
+  const [groep, setGroep] = useState("");
+  const [na, setNa] = useState("");
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState("");
+  const [klaar, setKlaar] = useState("");
+
+  async function doe(wens, melding) {
+    setBezig(true); setFout(""); setKlaar("");
+    try {
+      await opslaan(wens);
+      setKlaar(melding);
+      herladen();
+    } catch (err) {
+      setFout(err.message || "Opslaan is niet gelukt.");
+    } finally { setBezig(false); }
+  }
+
+  return <div className="to-onderdeelbeheer">
+    <p className="tk-label">Onderdelen</p>
+    <p className="to-bewerk-uitleg">
+      De volgorde waarin ze op de pagina staan. Een nieuw onderdeel komt verborgen binnen,
+      zodat je het eerst kunt vullen.
+    </p>
+    <ol className="to-ordelijst">
+      {onderdelen.map((deel, i) => <li key={deel.id} className="to-orderij">
+        <span className="to-ordetitel">{deel.titel}{deel.verborgen === true && <em> · verborgen</em>}</span>
+        <Rijknoppen index={i} aantal={onderdelen.length} wat={deel.titel}
+          verplaats={(van, naar) => doe(
+            { volgorde: { ids: verzet(onderdelen, van, naar).map((d) => d.id) } },
+            `"${deel.titel}" is verplaatst.`,
+          )} />
+      </li>)}
+    </ol>
+
+    <label className="to-veld"><span className="tk-label">Titel van het nieuwe onderdeel</span>
+      <input className="tk-invoer" maxLength={160} value={titel} disabled={bezig}
+        onChange={(e) => setTitel(e.target.value)} /></label>
+    <label className="to-veld"><span className="tk-label">Groep (mag leeg)</span>
+      <input className="tk-invoer" maxLength={60} value={groep} disabled={bezig}
+        onChange={(e) => setGroep(e.target.value)} /></label>
+    <label className="to-veld"><span className="tk-label">Komt na</span>
+      <select className="tk-invoer" value={na} disabled={bezig} onChange={(e) => setNa(e.target.value)}>
+        <option value="">(onderaan)</option>
+        {onderdelen.map((deel) => <option key={deel.id} value={deel.id}>{deel.titel}</option>)}
+      </select></label>
+
+    {fout && <p role="alert">{fout}</p>}
+    {klaar && <p role="status">{klaar}</p>}
+    <button type="button" className="tk-knop tk-knop-rand" disabled={bezig || !titel.trim() || onderdelen.length >= 12}
+      onClick={() => doe({ nieuwOnderdeel: { titel, groep, na } }, `"${titel.trim()}" staat er nu bij, nog verborgen voor het team.`)
+        .then(() => { setTitel(""); setGroep(""); setNa(""); })}>
+      Onderdeel toevoegen
+    </button>
+    {onderdelen.length >= 12 && <p className="to-bewerk-uitleg">Twaalf onderdelen is het maximum.</p>}
+  </div>;
+}
+
 function Omgeving({ team, uid, leden, magInrichten }) {
   const { onderdeelId } = useParams();
   const { hash } = useLocation();
@@ -792,6 +984,7 @@ function Omgeving({ team, uid, leden, magInrichten }) {
   const [versie, setVersie] = useState(0);
   const [notities, setNotities] = useState("");
   const [bewerkt, setBewerkt] = useState("");
+  const [instelt, setInstelt] = useState("");
   const [bezig, setBezig] = useState("");
   const [melding, setMelding] = useState("");
   useEffect(() => {
@@ -989,8 +1182,14 @@ function Omgeving({ team, uid, leden, magInrichten }) {
       <h2 id="to-terugblik-kop">Terugblik en achtergrond</h2>
       <div className="to-achtergronden">
         {achtergrond.length === 0 && <Leeg titel="Nog geen achtergrond" uitleg={`Hier komt te staan waar de afspraken vandaan komen. ${aanvullen}`} />}
-        {achtergrond.map((deel) => (bewerkt === deel.id
-          ? <div className="to-achtergrond" key={deel.id} id={deel.id}>{bewerkerVoor(deel)}</div>
+        {achtergrond.map((deel) => (bewerkt === deel.id || instelt === deel.id
+          ? <div className="to-achtergrond" key={deel.id} id={deel.id}>
+            {bewerkt === deel.id ? bewerkerVoor(deel) : <Instellingen
+              deel={deel}
+              opslaan={(wens) => werkTekstenBij(team, uid, wens)}
+              klaar={(bewaard) => { setInstelt(""); if (bewaard) setVersie((v) => v + 1); }}
+            />}
+          </div>
           : <Achtergrond
             key={deel.id}
             deel={deel}
@@ -1008,6 +1207,13 @@ function Omgeving({ team, uid, leden, magInrichten }) {
               vragenset={{ stellingen: leesVragen(deel.tekst), openVraag: leesOpenVraag(deel.tekst) }}
             />}
             {deel.id === "experimenten" && <Link className="tk-knop tk-knop-rand tk-knop-klein" to="/app/ik">Mijn experimenten in de app</Link>}
+            {omgeving.magBeheer && bewerkstand && <button
+              className="to-bewerkknop"
+              type="button"
+              onClick={() => { setMelding(""); setInstelt(deel.id); }}
+            >
+              <span aria-hidden="true">⚙</span> Instellingen
+            </button>}
             {omgeving.magBeheer && bewerkstand && <button
               className="to-bewerkknop"
               type="button"
@@ -1076,6 +1282,11 @@ function Omgeving({ team, uid, leden, magInrichten }) {
       </div>
       <DocumentenLijst team={team} uid={uid} documenten={omgeving.inhoud.documenten} herladen={() => setVersie((v) => v + 1)} />
       <DocumentToevoegen team={team} uid={uid} documenten={omgeving.inhoud.documenten} herladen={() => setVersie((v) => v + 1)} />
+      <Onderdeelbeheer
+        inhoud={omgeving.inhoud}
+        opslaan={(wens) => werkTekstenBij(team, uid, wens)}
+        herladen={() => setVersie((v) => v + 1)}
+      />
       <KopBewerker inhoud={omgeving.inhoud} opslaan={(wijziging) => werkTekstenBij(team, uid, wijziging)} herladen={() => setVersie((v) => v + 1)} />
       <Bijwerken team={team} uid={uid} herladen={() => setVersie((v) => v + 1)} />
       <div className="to-beheer-invoer">

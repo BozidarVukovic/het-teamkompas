@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { valideerOmgeving, splitsBestand, controleerPdf, normaliseerTekst, deelTekst, maakBronPakket, maakOnderdelenlijst, leesTijdlijn, splitsInSecties, magInklappen, eersteSectieOpen, heeftTijdlijnplek, leesVragen, heeftVragenplek, leesAfspraken, leesOpenVraag } from '../src/lib/app/teamomgeving.js';
+import { valideerOmgeving, splitsBestand, controleerPdf, normaliseerTekst, deelTekst, maakBronPakket, maakOnderdelenlijst, leesTijdlijn, splitsInSecties, magInklappen, eersteSectieOpen, heeftTijdlijnplek, leesVragen, heeftVragenplek, leesAfspraken, leesOpenVraag, pasWijzigingToe } from '../src/lib/app/teamomgeving.js';
 import { createHash } from 'node:crypto';
 const geldig = () => ({ versie:1, inhoud:{titel:'Testteam',onderdelen:[{id:'overzicht',titel:'Overzicht',tekst:'Alleen teamleden'}]},beheer:{tekst:'Apart'},bestanden:[] });
 test('geldige teamomgeving wordt geaccepteerd', () => assert.equal(valideerOmgeving(geldig()).versie,1));
@@ -473,4 +473,103 @@ test('de markeringen komen niet in de leesbare tekst terecht', () => {
   assert.ok(!uit.includes('[openvraag]'));
   assert.ok(uit.includes('Stelling.'), 'de lijst zelf blijft wel staan');
   assert.ok(uit.includes('Een vraag?'), 'de open vraag blijft wel staan');
+});
+
+/* ── een onderdeel beheren zonder de brontekst ─────────────────── */
+
+const omgeving = () => ({
+  titel: 'Testteam',
+  onderdelen: [
+    { id: 'overzicht', titel: 'Overzicht', tekst: 'Een', inklapbaar: true, eersteOpen: true,
+      tijdlijn: [{ wanneer: '4 juni', wat: 'Eerste teamdag', stand: 'Afgerond' }] },
+    { id: 'afspraken', titel: 'Onze afspraken', tekst: 'Twee', groep: 'Samenwerken' },
+  ],
+});
+
+test('een titel en een groep zijn te wijzigen zonder de tekst te raken', () => {
+  const uit = pasWijzigingToe(omgeving(), { instellingen: { id: 'afspraken', titel: 'Afspraken', groep: 'Traject' } });
+  assert.equal(uit.onderdelen[1].titel, 'Afspraken');
+  assert.equal(uit.onderdelen[1].groep, 'Traject');
+  assert.equal(uit.onderdelen[1].tekst, 'Twee', 'de tekst blijft staan');
+});
+
+test('een lege groep haalt de groep weg in plaats van hem leeg te zetten', () => {
+  const uit = pasWijzigingToe(omgeving(), { instellingen: { id: 'afspraken', groep: '   ' } });
+  assert.ok(!('groep' in uit.onderdelen[1]), 'geen groep is geen lege groep');
+});
+
+test('een titel mag niet verdwijnen', () => {
+  assert.throws(() => pasWijzigingToe(omgeving(), { instellingen: { id: 'afspraken', titel: '  ' } }), /titel/);
+});
+
+test('vlaggen gaan aan en helemaal weg, niet op false', () => {
+  const aan = pasWijzigingToe(omgeving(), { instellingen: { id: 'afspraken', inklapbaar: true } });
+  assert.equal(aan.onderdelen[1].inklapbaar, true);
+  const uit = pasWijzigingToe(aan, { instellingen: { id: 'overzicht', eersteOpen: false } });
+  assert.ok(!('eersteOpen' in uit.onderdelen[0]), 'uit betekent weg');
+});
+
+test('de tijdlijn is te vervangen en haltes zonder wanneer vallen af', () => {
+  const uit = pasWijzigingToe(omgeving(), { tijdlijn: { id: 'overzicht', haltes: [
+    { wanneer: '8 oktober', wat: 'Tweede teamdag', stand: 'Afgerond' },
+    { wanneer: '  ', wat: 'Zonder datum', stand: 'Gepland' },
+  ] } });
+  assert.equal(uit.onderdelen[0].tijdlijn.length, 1);
+  assert.equal(uit.onderdelen[0].tijdlijn[0].wanneer, '8 oktober');
+});
+
+test('een lege tijdlijn haalt het veld weg', () => {
+  const uit = pasWijzigingToe(omgeving(), { tijdlijn: { id: 'overzicht', haltes: [] } });
+  assert.ok(!('tijdlijn' in uit.onderdelen[0]));
+});
+
+test('een nieuw onderdeel komt verborgen binnen, op de gevraagde plek', () => {
+  const uit = pasWijzigingToe(omgeving(), { nieuwOnderdeel: { titel: 'Persoonlijke ontwikkeling', na: 'overzicht' } });
+  assert.equal(uit.onderdelen.length, 3);
+  assert.equal(uit.onderdelen[1].id, 'persoonlijke-ontwikkeling', 'het adres komt uit de titel');
+  assert.equal(uit.onderdelen[1].verborgen, true, 'leeg hoort niet meteen bij het team op het scherm');
+  assert.equal(uit.onderdelen[1].tekst, '');
+});
+
+test('een nieuw onderdeel kan geen bestaand of gereserveerd adres krijgen', () => {
+  assert.throws(() => pasWijzigingToe(omgeving(), { nieuwOnderdeel: { titel: 'Overzicht' } }), /al een onderdeel/);
+  assert.throws(() => pasWijzigingToe(omgeving(), { nieuwOnderdeel: { titel: 'Beheer' } }), /gereserveerd/);
+  assert.throws(() => pasWijzigingToe(omgeving(), { nieuwOnderdeel: { titel: '???' } }), /bruikbaar adres/);
+});
+
+test('de volgorde is te wisselen, maar alleen volledig', () => {
+  const uit = pasWijzigingToe(omgeving(), { volgorde: { ids: ['afspraken', 'overzicht'] } });
+  assert.deepEqual(uit.onderdelen.map((d) => d.id), ['afspraken', 'overzicht']);
+  assert.throws(() => pasWijzigingToe(omgeving(), { volgorde: { ids: ['afspraken'] } }), /komt niet overeen/);
+});
+
+test('een wijziging aan een verdwenen onderdeel loopt niet stilletjes dood', () => {
+  for (const wens of [
+    { instellingen: { id: 'weg', titel: 'X' } },
+    { tijdlijn: { id: 'weg', haltes: [] } },
+  ]) assert.throws(() => pasWijzigingToe(omgeving(), wens), /staat niet meer/);
+});
+
+test('wat eruit komt blijft een geldige omgeving', () => {
+  const uit = pasWijzigingToe(omgeving(), { nieuwOnderdeel: { titel: 'Nieuw blok' } });
+  assert.doesNotThrow(() => valideerOmgeving({ versie: 1, inhoud: uit, beheer: { tekst: '' }, bestanden: [] }));
+});
+
+test('twee wijzigingen in één aanroep stapelen op elkaar', () => {
+  // Het instellingenformulier stuurt instellingen en tijdlijn samen. Leest de
+  // tweede opnieuw uit de bron, dan verdwijnt de eerste zonder foutmelding.
+  const uit = pasWijzigingToe(omgeving(), {
+    instellingen: { id: 'overzicht', titel: 'Waar we staan', inklapbaar: true },
+    tijdlijn: { id: 'overzicht', haltes: [{ wanneer: '8 oktober', wat: 'Tweede teamdag', stand: 'Afgerond' }] },
+  });
+  assert.equal(uit.onderdelen[0].titel, 'Waar we staan', 'de titel mag niet zijn overschreven');
+  assert.equal(uit.onderdelen[0].tijdlijn[0].wanneer, '8 oktober');
+});
+
+test('een nieuw onderdeel en een volgorde in één aanroep kunnen samen', () => {
+  const uit = pasWijzigingToe(omgeving(), {
+    nieuwOnderdeel: { titel: 'Derde blok' },
+    volgorde: { ids: ['derde-blok', 'overzicht', 'afspraken'] },
+  });
+  assert.deepEqual(uit.onderdelen.map((d) => d.id), ['derde-blok', 'overzicht', 'afspraken']);
 });

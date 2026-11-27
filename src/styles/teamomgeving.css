@@ -585,6 +585,119 @@
   margin-top: 4px;
 }
 
+/* ── instellingen van een onderdeel, en de onderdelenlijst ─────────
+   Formuliervelden onder elkaar, rijen met kleine knoppen ernaast. Alles blijft
+   binnen de maten die de rest van de pagina al gebruikt. */
+
+.to-veld {
+  display: block;
+  margin: 0 0 14px;
+}
+
+.to-veld .tk-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.to-veldkop {
+  display: block;
+  margin-top: 22px;
+}
+
+.to-aanvink {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 12px;
+  max-width: 68ch;
+  font-size: var(--tk-t-klein);
+  line-height: 1.5;
+}
+
+.to-aanvink input {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+}
+
+.to-halterij {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  margin: 0 0 8px;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .to-halterij {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.to-rijknoppen {
+  display: flex;
+  gap: 4px;
+}
+
+.to-rijknop {
+  width: var(--tk-raak, 44px);
+  height: var(--tk-raak, 44px);
+  padding: 0;
+  background: none;
+  border: 1px solid var(--tk-rand);
+  border-radius: 10px;
+  color: var(--tk-tekst);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.to-rijknop:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.to-rijknop:focus-visible {
+  outline: 2px solid var(--tk-teal);
+  outline-offset: 2px;
+}
+
+.to-rijknop-weg {
+  color: var(--tk-fout-tekst);
+}
+
+.to-onderdeelbeheer {
+  margin: 24px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--tk-lijn);
+}
+
+.to-ordelijst {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.to-orderij {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--tk-lijn) 60%, transparent);
+}
+
+.to-ordetitel {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--tk-t-klein);
+}
+
+.to-ordetitel em {
+  color: var(--tk-zacht);
+  font-style: normal;
+}
+
 .to-bewerk-uitleg {
   margin: 0 0 12px;
   max-width: 68ch;
