@@ -139,6 +139,41 @@ test('teamomgeving: toegang en scheiding in Firestore', { skip: !draait }, async
     await t.test('te groot pdfdeel wordt geweigerd', async () => {
       await assertFails(setDoc(doc(db('bo'),`${pad}/teamomgevingBestanden/voorbeeld/delen/001`),{data:'x'.repeat(600001)}));
     });
+    await t.test('revisies: begeleiders bewaren en lezen, anderen niet', async () => {
+      const rev = (d, n) => doc(d, `${pad}/teamomgevingRevisies/overzicht/versies/${n}`);
+      await assertSucceeds(setDoc(rev(db('bo'), 'een'), {
+        onderdeelId: 'overzicht', titel: 'Overzicht', tekst: 'De vorige tekst',
+        bewaardOp: serverTimestamp(), bewaardDoor: 'bo',
+      }));
+      await assertSucceeds(getDoc(rev(db('ed'), 'een')));
+      // Een gewoon teamlid mag de historie niet lezen: daar staat ook in wat
+      // er ooit per ongeluk heeft gestaan.
+      await assertFails(getDoc(rev(db('lid'), 'een')));
+      await assertFails(getDoc(rev(db('andere-beheerder'), 'een')));
+      await assertFails(setDoc(rev(db('lid'), 'twee'), {
+        onderdeelId: 'overzicht', titel: 'Overzicht', tekst: 'Onbevoegd',
+        bewaardOp: serverTimestamp(), bewaardDoor: 'lid',
+      }));
+    });
+    await t.test('een revisie is onveranderlijk en hoort bij zijn eigen onderdeel', async () => {
+      const rev = (d, o, n) => doc(d, `${pad}/teamomgevingRevisies/${o}/versies/${n}`);
+      await assertFails(updateDoc(rev(db('bo'), 'overzicht', 'een'), { tekst: 'Achteraf bijgewerkt' }));
+      // Het id in het pad en het veld moeten hetzelfde zijn, anders staat een
+      // revisie bij het verkeerde onderdeel in de lijst.
+      await assertFails(setDoc(rev(db('bo'), 'afspraken', 'drie'), {
+        onderdeelId: 'overzicht', titel: 'Overzicht', tekst: 'Verkeerd onderdeel',
+        bewaardOp: serverTimestamp(), bewaardDoor: 'bo',
+      }));
+      await assertFails(setDoc(rev(db('bo'), 'overzicht', 'vier'), {
+        onderdeelId: 'overzicht', titel: 'Overzicht', tekst: 'x'.repeat(60001),
+        bewaardOp: serverTimestamp(), bewaardDoor: 'bo',
+      }));
+      await assertFails(setDoc(rev(db('bo'), 'overzicht', 'vijf'), {
+        onderdeelId: 'overzicht', titel: 'Overzicht', tekst: 'Met een extra veld',
+        bewaardOp: serverTimestamp(), bewaardDoor: 'bo', stiekem: true,
+      }));
+      await assertSucceeds(deleteDoc(rev(db('ed'), 'overzicht', 'een')));
+    });
     await t.test('vertrokken begeleider verliest ook toegang tot beheer', async () => {
       await env.withSecurityRulesDisabled((ctx)=>deleteDoc(doc(ctx.firestore(),`${pad}/leden/ed`)));
       await assertFails(getDoc(r(db('ed'),'beheer')));

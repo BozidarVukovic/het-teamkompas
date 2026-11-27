@@ -365,6 +365,33 @@ service cloud.firestore {
 
         // Pdfs blijven in de bestaande beveiligde database, nooit als publieke
         // sitebestanden of langlevende downloadlinks. Delen blijven onder 1 MiB.
+        // De vorige versie van een tekst, bewaard vóór hij wordt overschreven.
+        //
+        // Bewerken is hier alles selecteren en plakken. Eén misser en de vorige
+        // tekst bestond niet meer -- die stond nergens anders. Nu staat hij
+        // hier, per onderdeel, en is hij met één knop terug te zetten.
+        //
+        // Een revisie is onveranderlijk: aanmaken mag, wijzigen niet. Een
+        // historie die je achteraf kunt bijwerken is geen historie. Weggooien
+        // mag wel, anders kun je een omgeving nooit opruimen.
+        //
+        // Per onderdeel een eigen subcollectie, zodat het teruglezen op datum
+        // kan zonder samengestelde index.
+        match /teamomgevingRevisies/{onderdeelId}/versies/{versieId} {
+          allow get, list: if omgevingsbeheer();
+          allow create: if omgevingsbeheer()
+            && request.resource.data.keys().hasOnly(['onderdeelId', 'titel', 'tekst', 'bewaardOp', 'bewaardDoor'])
+            && request.resource.data.onderdeelId == onderdeelId
+            && request.resource.data.titel is string
+            && request.resource.data.titel.size() <= 160
+            && request.resource.data.tekst is string
+            && request.resource.data.tekst.size() <= 60000
+            && request.resource.data.bewaardOp == request.time
+            && request.resource.data.bewaardDoor == request.auth.uid;
+          allow update: if false;
+          allow delete: if omgevingsbeheer();
+        }
+
         match /teamomgevingBestanden/{bestandId}/delen/{deelId} {
           allow read: if isTeamlid(orgId, teamId);
           allow create: if omgevingsbeheer()

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { useApp } from "../../lib/app/AppContext";
 import { magBeheren } from "../../lib/app/teamrollen";
-import { haalOmgeving, haalOmgevingPdf, richtOmgevingIn, bewaarOmgevingNotities, werkOmgevingBij, werkTekstenBij, werkZichtbaarheidBij, voegDocumentToe, verwijderDocument } from "../../lib/app/teamomgevingOpslag";
+import { haalOmgeving, haalOmgevingPdf, richtOmgevingIn, bewaarOmgevingNotities, werkOmgevingBij, werkTekstenBij, werkZichtbaarheidBij, voegDocumentToe, verwijderDocument, haalRevisies, zetRevisieTerug } from "../../lib/app/teamomgevingOpslag";
 import { valideerOmgeving, deelTekst, maakBronPakket, leesTijdlijn, magInklappen, heeftTijdlijnplek, leesBijgewerkt, schrijfDatum, leesPdf, isVerborgen, zichtbareOnderdelen, leesAfspraken, leesVolgendeStap, heeftAfsprakenplek, leesVragen, leesOpenVraag, splitsInSecties, eersteSectieOpen } from "../../lib/app/teamomgeving";
 import { maakSlak, leesHash, maakAdres, sectieAdressen } from "../../lib/app/teamomgevingAdres";
 import { controleerOmgeving } from "../../lib/app/teamomgevingControle";
@@ -914,6 +914,69 @@ function Instellingen({ deel, opslaan, klaar }) {
   </div>;
 }
 
+/* De vorige versies van een tekst.
+
+   Bewerken is hier alles selecteren en plakken. Eén misser en de vorige tekst
+   bestond niet meer, want die stond nergens anders. Nu wordt hij bewaard vóór
+   hij wordt overschreven, en is hij met één knop terug te zetten.
+
+   Terugzetten loopt langs dezelfde poort als elke andere tekstwijziging, dus
+   de tekst die je vervangt wordt op zijn beurt bewaard. Je kunt dus ook een
+   terugzetactie weer terugdraaien. */
+
+function Historie({ team, uid, deel, klaar }) {
+  const [lijst, setLijst] = useState(null);
+  const [fout, setFout] = useState("");
+  const [bezig, setBezig] = useState("");
+
+  useEffect(() => {
+    let weg = false;
+    haalRevisies(team, deel.id)
+      .then((uit) => { if (!weg) setLijst(uit); })
+      .catch((err) => { if (!weg) setFout(err.message || "De historie kon niet worden geladen."); });
+    return () => { weg = true; };
+  }, [team, deel.id]);
+
+  async function terug(revisie) {
+    if (!window.confirm(`De tekst van ${deel.titel} terugzetten naar de versie van ${schrijfDatum(revisie.bewaardOp?.toDate?.() || new Date())}? De tekst die er nu staat wordt bewaard.`)) return;
+    setBezig(revisie.id); setFout("");
+    try {
+      await zetRevisieTerug(team, uid, deel.id, revisie.tekst);
+      klaar(true);
+    } catch (err) {
+      setFout(err.message || "Terugzetten is niet gelukt.");
+      setBezig("");
+    }
+  }
+
+  return <div className="to-bewerk">
+    <p className="tk-label">Vorige versies van {deel.titel}</p>
+    <p className="to-bewerk-uitleg">
+      Bewaard telkens vlak voordat de tekst werd overschreven. Alleen jullie tweeën zien dit.
+    </p>
+    {fout && <p role="alert">{fout}</p>}
+    {lijst === null && !fout && <p className="to-bewerk-uitleg">Laden…</p>}
+    {lijst && !lijst.length && <p className="to-bewerk-uitleg">
+      Nog geen eerdere versies. De eerstvolgende keer dat je deze tekst opslaat, komt de huidige hier te staan.
+    </p>}
+    {lijst && lijst.length > 0 && <ul className="to-ordelijst">
+      {lijst.map((revisie) => <li key={revisie.id} className="to-orderij">
+        <span className="to-ordetitel">
+          {revisie.bewaardOp?.toDate ? schrijfDatum(revisie.bewaardOp.toDate()) : "onbekende datum"}
+          <em> · {revisie.tekst.length} tekens</em>
+        </span>
+        <button type="button" className="tk-knop tk-knop-rand tk-knop-klein"
+          disabled={!!bezig} onClick={() => terug(revisie)}>
+          {bezig === revisie.id ? "Terugzetten…" : "Terugzetten"}
+        </button>
+      </li>)}
+    </ul>}
+    <div className="to-bewerk-knoppen">
+      <button className="tk-knop tk-knop-rand" type="button" onClick={() => klaar(false)}>Sluiten</button>
+    </div>
+  </div>;
+}
+
 /* Wat klopt er niet meer?
 
    Een omgeving veroudert zonder dat er iets afgaat. Vanmiddag stonden er zes
@@ -1024,6 +1087,7 @@ function Omgeving({ team, uid, leden, magInrichten }) {
   const [notities, setNotities] = useState("");
   const [bewerkt, setBewerkt] = useState("");
   const [instelt, setInstelt] = useState("");
+  const [historie, setHistorie] = useState("");
   const [bezig, setBezig] = useState("");
   const [melding, setMelding] = useState("");
   useEffect(() => {
@@ -1221,9 +1285,14 @@ function Omgeving({ team, uid, leden, magInrichten }) {
       <h2 id="to-terugblik-kop">Terugblik en achtergrond</h2>
       <div className="to-achtergronden">
         {achtergrond.length === 0 && <Leeg titel="Nog geen achtergrond" uitleg={`Hier komt te staan waar de afspraken vandaan komen. ${aanvullen}`} />}
-        {achtergrond.map((deel) => (bewerkt === deel.id || instelt === deel.id
+        {achtergrond.map((deel) => (bewerkt === deel.id || instelt === deel.id || historie === deel.id
           ? <div className="to-achtergrond" key={deel.id} id={deel.id}>
-            {bewerkt === deel.id ? bewerkerVoor(deel) : <Instellingen
+            {historie === deel.id ? <Historie
+              team={team}
+              uid={uid}
+              deel={deel}
+              klaar={(bewaard) => { setHistorie(""); if (bewaard) setVersie((v) => v + 1); }}
+            /> : bewerkt === deel.id ? bewerkerVoor(deel) : <Instellingen
               deel={deel}
               opslaan={(wens) => werkTekstenBij(team, uid, wens)}
               klaar={(bewaard) => { setInstelt(""); if (bewaard) setVersie((v) => v + 1); }}
@@ -1252,6 +1321,13 @@ function Omgeving({ team, uid, leden, magInrichten }) {
               onClick={() => { setMelding(""); setInstelt(deel.id); }}
             >
               <span aria-hidden="true">⚙</span> Instellingen
+            </button>}
+            {omgeving.magBeheer && bewerkstand && <button
+              className="to-bewerkknop"
+              type="button"
+              onClick={() => { setMelding(""); setHistorie(deel.id); }}
+            >
+              <span aria-hidden="true">↺</span> Vorige versies
             </button>}
             {omgeving.magBeheer && bewerkstand && <button
               className="to-bewerkknop"

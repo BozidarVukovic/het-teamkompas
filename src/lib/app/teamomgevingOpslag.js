@@ -1,9 +1,10 @@
-import { doc, getDoc, getDocs, collection, writeBatch, updateDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, getDocs, collection, writeBatch, updateDoc, setDoc, deleteDoc, query, orderBy, limit, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 import { controleerPdf, splitsBestand, valideerOmgeving, pasWijzigingToe, maakDocumentregel, verwijderUitLijst, OMGEVING_VERSIE } from "./teamomgeving";
 
 const basis = ({ orgId, teamId }) => `organisaties/${orgId}/teams/${teamId}`;
 const ref = (team, id) => doc(db, `${basis(team)}/teamomgeving/${id}`);
+const revisies = (team, onderdeelId) => collection(db, `${basis(team)}/teamomgevingRevisies/${onderdeelId}/versies`);
 
 export async function heeftOmgeving(team) {
   return (await getDoc(ref(team, "toegang"))).exists();
@@ -94,6 +95,23 @@ export async function werkZichtbaarheidBij(team, uid, id, verborgen) {
 export async function werkTekstenBij(team, uid, wijziging) {
   const huidig = await getDoc(ref(team, "inhoud"));
   if (!huidig.exists()) throw new Error("Deze teamomgeving is nog niet ingericht.");
+
+  // De vorige tekst eerst wegschrijven, dán overschrijven. Bewerken is hier
+  // alles selecteren en plakken; zonder dit bestond de oude tekst daarna
+  // nergens meer. Mislukt het bewaren, dan gaat de wijziging niet door: een
+  // historie met gaten erin is erger dan geen historie, want je vertrouwt hem.
+  if (wijziging && wijziging.onderdeel && typeof wijziging.onderdeel.id === "string") {
+    const was = (huidig.data().onderdelen || []).find((deel) => deel && deel.id === wijziging.onderdeel.id);
+    if (was && typeof was.tekst === "string" && was.tekst !== wijziging.onderdeel.tekst) {
+      await setDoc(doc(revisies(team, was.id)), {
+        onderdeelId: was.id,
+        titel: String(was.titel || "").slice(0, 160),
+        tekst: was.tekst,
+        bewaardOp: serverTimestamp(),
+        bewaardDoor: uid,
+      });
+    }
+  }
 
   const nieuw = pasWijzigingToe(huidig.data(), wijziging);
   valideerOmgeving({ versie: OMGEVING_VERSIE, inhoud: nieuw, beheer: { tekst: "" }, bestanden: [] });
@@ -190,4 +208,26 @@ export async function haalOmgevingPdf(team, bestand) {
 export async function bewaarOmgevingNotities(team, notities) {
   if (notities.length > 20000) throw new Error("De notities zijn te lang (maximaal 20.000 tekens).");
   await updateDoc(ref(team, "beheer"), { notities, bijgewerktOp: serverTimestamp() });
+}
+
+/* ── de historie van één onderdeel ──────────────────────────────
+
+   Alleen de begeleiders lezen dit: er staat ook in wat er ooit per ongeluk
+   heeft gestaan, en dat is geen teaminhoud maar een werkspoor. */
+
+/** De laatste versies van een onderdeel, nieuwste eerst. */
+export async function haalRevisies(team, onderdeelId, hoeveel = 20) {
+  const uit = await getDocs(query(revisies(team, onderdeelId), orderBy("bewaardOp", "desc"), limit(hoeveel)));
+  return uit.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+/** Een eerdere versie terugzetten. Loopt langs dezelfde poort als elke andere
+ *  tekstwijziging, dus de huidige tekst wordt op zijn beurt bewaard. */
+export async function zetRevisieTerug(team, uid, onderdeelId, tekst) {
+  await werkTekstenBij(team, uid, { onderdeel: { id: onderdeelId, tekst } });
+}
+
+/** Een revisie weggooien. */
+export async function verwijderRevisie(team, onderdeelId, revisieId) {
+  await deleteDoc(doc(revisies(team, onderdeelId), revisieId));
 }
