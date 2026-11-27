@@ -2781,8 +2781,20 @@ details.to-afspraak[open] > summary > .to-pijl {
   color: var(--tk-tekst);
 }
 
+/* De inhoud van een open sectie staat op een eigen vlak, ingesprongen onder
+   zijn kop, met een tealrand aan de linkerkant. Zo is in één blik te zien
+   waar een sectie begint en ophoudt -- bij drie open secties achter elkaar
+   was dat anders een doorlopende lap waarin de koppen wegvallen.
+
+   Hetzelfde vlak als een afspraakkaart, maar zonder schaduw: dit is geen kaart
+   die je kunt aanklikken, het is de binnenkant van iets dat al openstaat. */
 .to-sectie-meer {
-  padding: 0 2px 18px 14px;
+  margin: 2px 2px 20px 14px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--tk-rand);
+  border-left: 3px solid var(--tk-teal-rand);
+  border-radius: 12px;
+  background: var(--tk-vlak);
 }
 
 /* De kop staat al in de knop erboven; de eerste alinea hoeft daar niet nog
@@ -2791,14 +2803,22 @@ details.to-afspraak[open] > summary > .to-pijl {
   margin-top: 0;
 }
 
+.to-sectie-meer > :last-child {
+  margin-bottom: 0;
+}
+
 .to-sectie .to-kruis {
   width: 15px;
   height: 15px;
 }
 
 @media (max-width: 420px) {
-  .to-sectie-knop { padding-left: 10px; }
-  .to-sectie-meer { padding-left: 10px; }
+  .to-sectie-knop { padding-left: 8px; }
+  .to-sectie-meer {
+    margin-left: 8px;
+    margin-right: 0;
+    padding: 14px 14px 15px;
+  }
 }
 
 .to-kruis {
