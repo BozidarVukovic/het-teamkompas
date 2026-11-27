@@ -6,6 +6,7 @@ import { magBeheren } from "../../lib/app/teamrollen";
 import { haalOmgeving, haalOmgevingPdf, richtOmgevingIn, bewaarOmgevingNotities, werkOmgevingBij, werkTekstenBij, werkZichtbaarheidBij, voegDocumentToe, verwijderDocument } from "../../lib/app/teamomgevingOpslag";
 import { valideerOmgeving, deelTekst, maakBronPakket, leesTijdlijn, magInklappen, heeftTijdlijnplek, leesBijgewerkt, schrijfDatum, leesPdf, isVerborgen, zichtbareOnderdelen, leesAfspraken, leesVolgendeStap, heeftAfsprakenplek, leesVragen, leesOpenVraag, splitsInSecties, eersteSectieOpen } from "../../lib/app/teamomgeving";
 import { maakSlak, leesHash, maakAdres, sectieAdressen } from "../../lib/app/teamomgevingAdres";
+import { controleerOmgeving } from "../../lib/app/teamomgevingControle";
 import { maakZoekindex, zoek as zoekInOmgeving } from "../../lib/app/teamomgevingZoek";
 import Teamcheck from "../../components/app/Teamcheck";
 import "../../styles/teamomgeving.css";
@@ -913,6 +914,44 @@ function Instellingen({ deel, opslaan, klaar }) {
   </div>;
 }
 
+/* Wat klopt er niet meer?
+
+   Een omgeving veroudert zonder dat er iets afgaat. Vanmiddag stonden er zes
+   zinnen in die weken niet meer klopten -- een blok dat een terugkoppeling
+   beloofde die er allang was, een getal dat niet strookte met het aantal
+   kaarten, een onderdeel met vier koppen dat als lap tekst rendeerde. Ze kwamen
+   pas boven water doordat iemand alles regel voor regel naliep.
+
+   Dit paneel rekent het uit bij het openen van Beheer. Niet om te zeuren: een
+   melding die te vaak onterecht afgaat lees je na twee keer niet meer, dus waar
+   het kan vergelijkt de controle wat de tekst zégt met wat er werkelijk staat. */
+
+function Controle({ inhoud, ga }) {
+  const { fouten, letop } = useMemo(() => controleerOmgeving(inhoud), [inhoud]);
+
+  const regel = (melding, i) => <li key={i} className="to-controleregel">
+    {melding.titel
+      ? <button type="button" className="to-controlenaar" onClick={() => ga(melding.onderdeelId)}>{melding.titel}</button>
+      : <span className="to-controlenaar to-controlenaar-leeg">De omgeving</span>}
+    <span>{melding.tekst}</span>
+  </li>;
+
+  return <div className="to-controle">
+    <p className="tk-label">Wat klopt niet meer</p>
+    {!fouten.length && !letop.length && <p className="to-bewerk-uitleg">
+      Niets gevonden. De teksten, de kaarten en de tijdlijn spreken elkaar niet tegen.
+    </p>}
+    {fouten.length > 0 && <>
+      <p className="to-controlekop to-controlekop-fout">Klopt niet · {fouten.length}</p>
+      <ul className="to-controlelijst">{fouten.map(regel)}</ul>
+    </>}
+    {letop.length > 0 && <>
+      <p className="to-controlekop">Even naar kijken · {letop.length}</p>
+      <ul className="to-controlelijst">{letop.map(regel)}</ul>
+    </>}
+  </div>;
+}
+
 /** Een onderdeel erbij, en de volgorde van de onderdelen. */
 function Onderdeelbeheer({ inhoud, opslaan, herladen }) {
   const onderdelen = Array.isArray(inhoud.onderdelen) ? inhoud.onderdelen : [];
@@ -1282,6 +1321,7 @@ function Omgeving({ team, uid, leden, magInrichten }) {
       </div>
       <DocumentenLijst team={team} uid={uid} documenten={omgeving.inhoud.documenten} herladen={() => setVersie((v) => v + 1)} />
       <DocumentToevoegen team={team} uid={uid} documenten={omgeving.inhoud.documenten} herladen={() => setVersie((v) => v + 1)} />
+      <Controle inhoud={omgeving.inhoud} ga={(id) => { setMelding(""); setGeopend(id); navigeer(maakAdres(id, "")); }} />
       <Onderdeelbeheer
         inhoud={omgeving.inhoud}
         opslaan={(wens) => werkTekstenBij(team, uid, wens)}

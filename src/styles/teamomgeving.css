@@ -585,6 +585,65 @@
   margin-top: 4px;
 }
 
+/* ── het controlepaneel ────────────────────────────────────────── */
+
+.to-controle {
+  margin: 20px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--tk-lijn);
+}
+
+.to-controlekop {
+  margin: 14px 0 6px;
+  font-size: var(--tk-t-fijn);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--tk-zacht);
+}
+
+.to-controlekop-fout {
+  color: var(--tk-fout-tekst);
+}
+
+.to-controlelijst {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.to-controleregel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--tk-lijn) 60%, transparent);
+  font-size: var(--tk-t-klein);
+  line-height: 1.5;
+}
+
+.to-controlenaar {
+  flex: 0 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--tk-teal);
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+
+.to-controlenaar:hover {
+  text-decoration: underline;
+}
+
+.to-controlenaar-leeg {
+  color: var(--tk-zacht);
+  cursor: default;
+}
+
 /* ── instellingen van een onderdeel, en de onderdelenlijst ─────────
    Formuliervelden onder elkaar, rijen met kleine knoppen ernaast. Alles blijft
    binnen de maten die de rest van de pagina al gebruikt. */
