@@ -100,9 +100,19 @@ export async function werkTekstenBij(team, uid, wijziging) {
   // alles selecteren en plakken; zonder dit bestond de oude tekst daarna
   // nergens meer. Mislukt het bewaren, dan gaat de wijziging niet door: een
   // historie met gaten erin is erger dan geen historie, want je vertrouwt hem.
-  if (wijziging && wijziging.onderdeel && typeof wijziging.onderdeel.id === "string") {
-    const was = (huidig.data().onderdelen || []).find((deel) => deel && deel.id === wijziging.onderdeel.id);
-    if (was && typeof was.tekst === "string" && was.tekst !== wijziging.onderdeel.tekst) {
+  //
+  // Eén invulling van "Na de teamdag" raakt meerdere onderdelen, dus kan dit
+  // meerdere revisies opleveren. Die staan los van elkaar: terugzetten gaat per
+  // onderdeel, niet per teamdag. Dat is bewust nog niet opgelost -- een
+  // gezamenlijk kenmerk vraagt een regel erbij, en dat hoort bij fase 2b.
+  const teBewaren = [
+    ...(wijziging && wijziging.onderdeel ? [wijziging.onderdeel] : []),
+    ...(wijziging && Array.isArray(wijziging.onderdelen) ? wijziging.onderdelen : []),
+  ].filter((deel) => deel && typeof deel.id === "string");
+
+  for (const wens of teBewaren) {
+    const was = (huidig.data().onderdelen || []).find((deel) => deel && deel.id === wens.id);
+    if (was && typeof was.tekst === "string" && was.tekst !== wens.tekst) {
       await setDoc(doc(revisies(team, was.id)), {
         onderdeelId: was.id,
         titel: String(was.titel || "").slice(0, 160),

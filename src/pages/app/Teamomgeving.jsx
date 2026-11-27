@@ -7,6 +7,7 @@ import { haalOmgeving, haalOmgevingPdf, richtOmgevingIn, bewaarOmgevingNotities,
 import { valideerOmgeving, deelTekst, maakBronPakket, leesTijdlijn, magInklappen, heeftTijdlijnplek, leesBijgewerkt, schrijfDatum, leesPdf, isVerborgen, zichtbareOnderdelen, leesAfspraken, leesVolgendeStap, heeftAfsprakenplek, leesVragen, leesOpenVraag, splitsInSecties, eersteSectieOpen } from "../../lib/app/teamomgeving";
 import { maakSlak, leesHash, maakAdres, sectieAdressen } from "../../lib/app/teamomgevingAdres";
 import { controleerOmgeving } from "../../lib/app/teamomgevingControle";
+import { vindPlekken, maakWijziging, legeInvoer, legeAfspraak, SOORTEN } from "../../lib/app/teamdagInvoer";
 import { maakZoekindex, zoek as zoekInOmgeving } from "../../lib/app/teamomgevingZoek";
 import Teamcheck from "../../components/app/Teamcheck";
 import "../../styles/teamomgeving.css";
@@ -1076,6 +1077,199 @@ function Onderdeelbeheer({ inhoud, opslaan, herladen }) {
   </div>;
 }
 
+/* ───────────────────────────────────────────────── na de teamdag
+
+   Eén teamdag levert een terugblik op, een stel afspraken en een halte op de
+   tijdlijn. Dat zijn drie onderdelen en drie bewerkroutes, en wie er één
+   vergeet laat een omgeving achter die zichzelf tegenspreekt -- zoals de tekst
+   die weken "drie afspraken" zei terwijl er zes stonden.
+
+   Hier is het één invulling. Het scherm toont eerst wat er gaat veranderen en
+   slaat daarna alles in één schrijfactie op: tussen de eerste en de laatste
+   wijziging kan er dus geen stand bestaan waarin de helft er al staat.
+
+   Welke onderdelen het raakt, staat niet in dit bestand. vindPlekken leidt dat
+   af uit de markeringen in de teksten zelf, zodat dit formulier ook werkt in
+   een omgeving die anders is ingedeeld dan die van de eerste klant. */
+
+function Veld({ label, uitleg, waarde, zet, bezig, regels, lengte }) {
+  return <label className="to-veld">
+    <span className="tk-label">{label}</span>
+    {regels
+      ? <textarea className="tk-tekstvak" rows={regels} maxLength={lengte || 20000} value={waarde}
+        disabled={bezig} onChange={(e) => zet(e.target.value)} />
+      : <input className="tk-invoer" maxLength={lengte || 160} value={waarde}
+        disabled={bezig} onChange={(e) => zet(e.target.value)} />}
+    {uitleg && <span className="to-bewerk-uitleg">{uitleg}</span>}
+  </label>;
+}
+
+function NaDeTeamdag({ inhoud, opslaan, herladen }) {
+  const plekken = useMemo(() => vindPlekken(inhoud), [inhoud]);
+  const beginHaltes = () => (plekken.tijdlijn ? leesTijdlijn(plekken.tijdlijn) : [])
+    .map((h) => ({ wanneer: h.wanneer, wat: h.wat, stand: h.stand }));
+  const [invoer, setInvoer] = useState(() => ({ ...legeInvoer(), haltes: beginHaltes() }));
+  const [kijken, setKijken] = useState(false);
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState("");
+  const [klaar, setKlaar] = useState("");
+
+  const zet = (veld) => (waarde) => { setInvoer((i) => ({ ...i, [veld]: waarde })); setKijken(false); };
+  const zetAfspraak = (i, veld, waarde) => {
+    setInvoer((inv) => ({ ...inv, afspraken: inv.afspraken.map((a, j) => (j === i ? { ...a, [veld]: waarde } : a)) }));
+    setKijken(false);
+  };
+  const zetHalte = (i, veld, waarde) => {
+    setInvoer((inv) => ({ ...inv, haltes: inv.haltes.map((h, j) => (j === i ? { ...h, [veld]: waarde } : h)) }));
+    setKijken(false);
+  };
+
+  const uitkomst = useMemo(() => maakWijziging(inhoud, invoer), [inhoud, invoer]);
+  const ingevuld = Boolean(invoer.datum.trim() || invoer.titel.trim() || invoer.terugblik.trim()
+    || invoer.afspraken.some((a) => a.titel.trim()));
+
+  async function bewaar() {
+    setBezig(true); setFout(""); setKlaar("");
+    try {
+      await opslaan(uitkomst.wijziging);
+      const geraakt = uitkomst.voorbeeld.length;
+      setKlaar(`Opgeslagen. ${geraakt === 1 ? "Één onderdeel is" : `${geraakt} onderdelen zijn`} bijgewerkt;`
+        + " de vorige tekst staat bij Vorige versies.");
+      setInvoer({ ...legeInvoer(), haltes: [] });
+      setKijken(false);
+      herladen();
+    } catch (err) {
+      setFout(err.message || "Opslaan is niet gelukt. Je invulling staat nog in het formulier.");
+    } finally {
+      setBezig(false);
+    }
+  }
+
+  return <details className="to-nadag">
+    <summary className="to-nadag-kop">
+      <span className="tk-label">Na de teamdag</span>
+      <span className="to-pijl" aria-hidden="true" />
+    </summary>
+    <div className="to-nadag-meer">
+      <p className="to-bewerk-uitleg">
+        Vul de dag één keer in. Je ziet eerst wat er verandert; opslaan werkt daarna alle
+        onderdelen in één keer bij. Documenten voeg je los toe, hierboven bij Documenten.
+      </p>
+
+      {!plekken.terugblik && !plekken.afspraken && !plekken.tijdlijn && <p role="alert">
+        In deze omgeving staat geen <code>[afspraken]</code>, geen <code>[tijdlijn]</code> en geen
+        terugblik met een datum boven de kop. Zonder een van die drie weet dit formulier niet
+        waar de inhoud heen moet.
+      </p>}
+
+      {plekken.terugblik && <>
+        <p className="tk-label to-veldkop">De dag · komt bij {plekken.terugblik.titel}</p>
+        <div className="to-nadag-rij">
+          <Veld label="Datum" waarde={invoer.datum} zet={zet("datum")} bezig={bezig} lengte={40}
+            uitleg="Zoals het op het scherm komt, bijvoorbeeld 27 november 2026." />
+          <label className="to-veld"><span className="tk-label">Soort</span>
+            <select className="tk-invoer" value={invoer.soort} disabled={bezig}
+              onChange={(e) => zet("soort")(e.target.value)}>
+              {SOORTEN.map((soort) => <option key={soort} value={soort}>{soort}</option>)}
+            </select>
+          </label>
+        </div>
+        <Veld label="Titel van de dag" waarde={invoer.titel} zet={zet("titel")} bezig={bezig}
+          uitleg="Wordt de kop van de terugblik, bijvoorbeeld “Samen kiezen en afmaken”." />
+        <Veld label="Terugblik" regels={8} waarde={invoer.terugblik} zet={zet("terugblik")} bezig={bezig}
+          uitleg="Gewone alinea's, met een lege regel ertussen. Koppen hoef je niet te typen." />
+      </>}
+
+      {plekken.afspraken && <>
+        <p className="tk-label to-veldkop">Afspraken · komen bij {plekken.afspraken.titel}</p>
+        <p className="to-bewerk-uitleg">
+          Ze worden genummerd achter de afspraken die er al staan. De nummering en de
+          opmaak doet het formulier.
+        </p>
+        {invoer.afspraken.map((afspraak, i) => <div className="to-nadag-kaart" key={i}>
+          <div className="to-nadag-kaartkop">
+            <span className="tk-label">Afspraak {i + 1}</span>
+            <button type="button" className="to-rijknop" disabled={bezig} aria-label={`Afspraak ${i + 1} verwijderen`}
+              onClick={() => { setInvoer((inv) => ({ ...inv, afspraken: inv.afspraken.filter((_, j) => j !== i) })); setKijken(false); }}>×</button>
+          </div>
+          <Veld label="Titel" waarde={afspraak.titel} bezig={bezig} zet={(w) => zetAfspraak(i, "titel", w)} />
+          <Veld label="In één zin" regels={2} lengte={600} waarde={afspraak.samenvatting} bezig={bezig}
+            zet={(w) => zetAfspraak(i, "samenvatting", w)} />
+          <Veld label="Trekker (mag leeg)" waarde={afspraak.trekker} bezig={bezig}
+            zet={(w) => zetAfspraak(i, "trekker", w)}
+            uitleg="Zonder trekker meldt de controle de afspraak als openstaand." />
+          <Veld label="Toelichting (mag leeg)" regels={3} lengte={2000} waarde={afspraak.toelichting} bezig={bezig}
+            zet={(w) => zetAfspraak(i, "toelichting", w)}
+            uitleg="Komt achter het uitklappen van de kaart te staan." />
+        </div>)}
+        <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" disabled={bezig || invoer.afspraken.length >= 12}
+          onClick={() => { setInvoer((inv) => ({ ...inv, afspraken: [...inv.afspraken, legeAfspraak()] })); setKijken(false); }}>
+          Afspraak toevoegen
+        </button>
+      </>}
+
+      {plekken.tijdlijn && <>
+        <p className="tk-label to-veldkop">Tijdlijn · bij {plekken.tijdlijn.titel}</p>
+        <p className="to-bewerk-uitleg">
+          De haltes zoals ze er nu staan. Zet af wat gebeurd is en vul aan wat erbij komt; de eerste
+          halte zonder een stand uit {STANDWOORDEN} wordt &ldquo;Onze volgende stap&rdquo;.
+        </p>
+        {invoer.haltes.map((halte, i) => <div className="to-halterij" key={i}>
+          <input className="tk-invoer" placeholder="Wanneer" maxLength={60} value={halte.wanneer}
+            disabled={bezig} aria-label={`Halte ${i + 1}: wanneer`}
+            onChange={(e) => zetHalte(i, "wanneer", e.target.value)} />
+          <input className="tk-invoer" placeholder="Wat" maxLength={120} value={halte.wat}
+            disabled={bezig} aria-label={`Halte ${i + 1}: wat`}
+            onChange={(e) => zetHalte(i, "wat", e.target.value)} />
+          <input className="tk-invoer" placeholder="Stand" maxLength={60} value={halte.stand}
+            disabled={bezig} aria-label={`Halte ${i + 1}: stand`}
+            onChange={(e) => zetHalte(i, "stand", e.target.value)} />
+          <Rijknoppen index={i} aantal={invoer.haltes.length} wat={`Halte ${i + 1}`}
+            verplaats={(van, naar) => { setInvoer((inv) => ({ ...inv, haltes: verzet(inv.haltes, van, naar) })); setKijken(false); }}
+            verwijder={(j) => { setInvoer((inv) => ({ ...inv, haltes: inv.haltes.filter((_, k) => k !== j) })); setKijken(false); }} />
+        </div>)}
+        <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" disabled={bezig || invoer.haltes.length >= 12}
+          onClick={() => { setInvoer((inv) => ({ ...inv, haltes: [...inv.haltes, { wanneer: "", wat: "", stand: "" }] })); setKijken(false); }}>
+          Halte toevoegen
+        </button>
+      </>}
+
+      {/* Het voorbeeld. De nieuwe teksten bestaan al vóór het opslaan, dus ze
+          kunnen net zo goed eerst worden getoond -- dat is de goedkope helft
+          van concept-en-voorbeeld, zonder een tweede plek om op te slaan. */}
+      {kijken && uitkomst.fouten.length > 0 && <div className="to-nadag-voorbeeld">
+        <p className="to-controlekop to-controlekop-fout">Dit kan nog niet opgeslagen worden</p>
+        <ul className="to-controlelijst">
+          {uitkomst.fouten.map((f, i) => <li key={i} className="to-controleregel"><span>{f}</span></li>)}
+        </ul>
+      </div>}
+
+      {kijken && !uitkomst.fouten.length && <div className="to-nadag-voorbeeld">
+        <p className="to-controlekop">Dit gaat er veranderen</p>
+        {uitkomst.voorbeeld.map((stuk, i) => <div className="to-nadag-stuk" key={i}>
+          <p className="to-nadag-stukkop">{stuk.titel} · {stuk.wat}</p>
+          <pre className="to-nadag-fragment">{stuk.fragment}</pre>
+        </div>)}
+      </div>}
+
+      {fout && <p role="alert">{fout}</p>}
+      {klaar && <p role="status">{klaar}</p>}
+
+      <div className="to-bewerk-knoppen">
+        {!kijken
+          ? <button type="button" className="tk-knop" disabled={bezig || !ingevuld} onClick={() => setKijken(true)}>
+            Bekijk wat er verandert
+          </button>
+          : <button type="button" className="tk-knop" disabled={bezig || uitkomst.fouten.length > 0} onClick={bewaar}>
+            {bezig ? "Opslaan…" : "Opslaan"}
+          </button>}
+        {kijken && <button type="button" className="tk-knop tk-knop-rand" disabled={bezig}
+          onClick={() => setKijken(false)}>Terug naar het formulier</button>}
+      </div>
+    </div>
+  </details>;
+}
+
 function Omgeving({ team, uid, leden, magInrichten }) {
   const { onderdeelId } = useParams();
   const { hash } = useLocation();
@@ -1395,6 +1589,11 @@ function Omgeving({ team, uid, leden, magInrichten }) {
         <button className="tk-knop tk-knop-rand" onClick={exporteerBron}>Brontekst downloaden</button>
         <p>De teksten van alle onderdelen zoals ze in het pakket staan, om na te lezen of te verbeteren. Zonder de bespreeknotities en zonder de pdf&apos;s. Dit bestand bevat teaminhoud: bewaar het net zo zorgvuldig als de rest.</p>
       </div>
+      <NaDeTeamdag
+        inhoud={omgeving.inhoud}
+        opslaan={(wens) => werkTekstenBij(team, uid, wens)}
+        herladen={() => setVersie((v) => v + 1)}
+      />
       <DocumentenLijst team={team} uid={uid} documenten={omgeving.inhoud.documenten} herladen={() => setVersie((v) => v + 1)} />
       <DocumentToevoegen team={team} uid={uid} documenten={omgeving.inhoud.documenten} herladen={() => setVersie((v) => v + 1)} />
       <Controle inhoud={omgeving.inhoud} ga={(id) => { setMelding(""); setGeopend(id); navigeer(maakAdres(id, "")); }} />

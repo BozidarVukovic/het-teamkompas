@@ -585,6 +585,116 @@
   margin-top: 4px;
 }
 
+/* ── na de teamdag ─────────────────────────────────────────────────
+   Het langste formulier in Beheer, en het eerste blok. Dicht als je er niets
+   mee hoeft; open één rustige kolom, met de drie bestemmingen als kopjes zodat
+   je ziet waar wat terechtkomt. Elke afspraak staat in een eigen omkaderd vlak
+   met een tealrand, net als een open sectie: dan is zichtbaar wat bij elkaar
+   hoort zonder dat er lijnen bij hoeven. */
+
+.to-nadag {
+  margin: 20px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--tk-lijn);
+}
+
+.to-nadag-kop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tk-raak, 44px);
+  list-style: none;
+  cursor: pointer;
+}
+
+.to-nadag-kop::-webkit-details-marker {
+  display: none;
+}
+
+.to-nadag-kop > .to-pijl {
+  color: var(--tk-zacht);
+}
+
+details.to-nadag[open] > summary > .to-pijl {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+details.to-nadag > summary:focus-visible {
+  outline: 2px solid var(--tk-teal);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.to-nadag-meer {
+  padding-top: 12px;
+}
+
+.to-nadag-rij {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 640px) {
+  .to-nadag-rij {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.to-nadag-kaart {
+  margin: 0 0 14px;
+  padding: 16px 18px 4px;
+  border: 1px solid var(--tk-rand);
+  border-left: 3px solid var(--tk-teal-rand);
+  border-radius: 12px;
+  background: var(--tk-vlak);
+}
+
+.to-nadag-kaartkop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.to-nadag-voorbeeld {
+  margin: 22px 0 18px;
+  padding: 4px 18px 18px;
+  border: 1px solid var(--tk-rand);
+  border-left: 3px solid var(--tk-teal-rand);
+  border-radius: 12px;
+  background: var(--tk-vlak);
+}
+
+.to-nadag-stuk + .to-nadag-stuk {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--tk-lijn) 60%, transparent);
+}
+
+.to-nadag-stukkop {
+  margin: 0 0 8px;
+  font-size: var(--tk-t-klein);
+  font-weight: 650;
+}
+
+/* De gegenereerde tekst zoals hij wordt opgeslagen: de inspringing van een
+   afspraakkaart is geen opmaak maar betekenis, dus die moet te zien zijn. */
+.to-nadag-fragment {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--tk-lijn) 35%, transparent);
+  color: var(--tk-zacht);
+  font-size: var(--tk-t-klein);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* ── het controlepaneel ────────────────────────────────────────── */
 
 .to-controle {

@@ -68,7 +68,9 @@ test("zonder markering verandert er niets aan het onderdeel", () => {
 });
 
 test("een onderdeel zonder tekst levert geen kaarten op", () => {
-  assert.deepEqual(leesAfspraken(undefined), { kaarten: [], rest: "" });
+  // plek en eind wijzen de grenzen van de lijst aan, geteld in alinea's; -1 is
+  // "er is hier geen lijst", en daar hoort niets achter te worden ingevoegd.
+  assert.deepEqual(leesAfspraken(undefined), { kaarten: [], rest: "", plek: -1, eind: -1 });
   assert.equal(heeftAfsprakenplek(null), false);
 });
 

@@ -404,6 +404,25 @@ export function schrijfDatum(datum, taal = "nl-NL") {
   }
 }
 
+/* ── getallen in woorden ───────────────────────────────────────
+
+   Een tekst zegt "zes afspraken" en de lijst eronder telt er vijf. Om dat te
+   kunnen signaleren én voorstellen te doen, moet de app getal en woord beide
+   kennen. Die vertaling stond op twee plekken en hoort op één: twee lijsten
+   lopen uiteen zodra er iemand "elf" aan de ene toevoegt. */
+
+export const TELWOORD = {
+  een: 1, één: 1, twee: 2, drie: 3, vier: 4, vijf: 5, zes: 6,
+  zeven: 7, acht: 8, negen: 9, tien: 10, elf: 11, twaalf: 12,
+};
+
+/** Het telwoord bij een getal, of een leeg woord boven de twaalf. */
+export function telwoordVan(aantal) {
+  if (aantal === 1) return "één";
+  const woord = Object.keys(TELWOORD).find((w) => TELWOORD[w] === aantal && w !== "een");
+  return woord || "";
+}
+
 // Eén wijziging op de inhoud, zonder de rest aan te raken.
 //
 // De teksten waren alleen te corrigeren door het hele pakket opnieuw aan te
@@ -451,6 +470,20 @@ export function pasWijzigingToe(inhoud, wijziging) {
     const lijst = vindLijst(uit, wens.onderdeel.id);
     const tekst = schoon(wens.onderdeel.tekst === undefined ? "" : wens.onderdeel.tekst);
     uit.onderdelen = lijst.map((deel) => (deel && deel.id === wens.onderdeel.id ? { ...deel, tekst } : deel));
+  }
+
+  /* Meerdere teksten in één keer. Eén teamdag levert een terugblik, een paar
+     afspraken en een halte op de tijdlijn op -- drie onderdelen die naar
+     dezelfde dag verwijzen. Los opgeslagen staat de omgeving tussen de eerste
+     en de laatste schrijfactie zichzelf tegen te spreken, en breekt er één
+     dan blijft dat zo. Samen in deze ene wijziging is het één updateDoc. */
+  if (Array.isArray(wens.onderdelen)) {
+    for (const wijzig of wens.onderdelen) {
+      if (!wijzig || typeof wijzig.id !== "string") continue;
+      const lijst = vindLijst(uit, wijzig.id);
+      const tekst = schoon(wijzig.tekst === undefined ? "" : wijzig.tekst);
+      uit.onderdelen = lijst.map((deel) => (deel && deel.id === wijzig.id ? { ...deel, tekst } : deel));
+    }
   }
 
   /* ── alles aan een onderdeel behalve zijn tekst ─────────────────
@@ -709,11 +742,11 @@ function schoonRegel(regel) {
  */
 function leesGenummerd(tekst, PLEK) {
   const bron = typeof tekst === "string" ? tekst.replace(/\r\n?/g, "\n") : "";
-  if (!PLEK.test(bron)) return { kaarten: [], rest: bron };
+  if (!PLEK.test(bron)) return { kaarten: [], rest: bron, plek: -1, eind: -1 };
 
   const blokken = bron.split(/\n{2,}/);
   const plek = blokken.findIndex((b) => PLEK.test(b.trim()) && !b.trim().replace(PLEK, "").trim());
-  if (plek < 0) return { kaarten: [], rest: bron };
+  if (plek < 0) return { kaarten: [], rest: bron, plek: -1, eind: -1 };
 
   const kaarten = [];
   let i = plek + 1;
@@ -748,12 +781,17 @@ function leesGenummerd(tekst, PLEK) {
     i += 1;
   }
 
-  if (kaarten.length === 0) return { kaarten: [], rest: bron };
+  if (kaarten.length === 0) return { kaarten: [], rest: bron, plek, eind: -1 };
 
   const rest = [...blokken.slice(0, plek), ...blokken.slice(i)].join("\n\n").replace(/\n{3,}/g, "\n\n").trim();
   return {
     kaarten: kaarten.map((k) => ({ ...k, toelichting: k.toelichting.join("\n\n") })),
     rest,
+    // Waar de lijst begint en ophoudt, geteld in alinea's. Wie er een kaart bij
+    // wil zetten, moet hem vóór de kop erna invoegen en niet onderaan de tekst:
+    // achter een ### leest de parser de lijst niet meer.
+    plek,
+    eind: i,
   };
 }
 
