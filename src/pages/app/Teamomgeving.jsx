@@ -682,7 +682,11 @@ function VolgendeStap({ stap, team }) {
   </section>
 }
 
-/** Eén onderdeel uit de terugblik: kop, eerste regel, en de tekst erachter. */
+/** Eén onderdeel uit de terugblik: kop, eerste regel, en de tekst erachter.
+ *
+ * De eerste regel staat er als samenvatting zodat je dicht al ziet waar het
+ * onderdeel over gaat. Open staat diezelfde regel bovenaan de tekst zelf, dus
+ * dan laten we hem hier weg -- anders leest de lezer hem twee keer. */
 function Achtergrond({ deel, open, wissel, magBewerken, bewerk, children }) {
   const samenvatting = eersteRegelVan(deel.tekst);
   return <div className="to-achtergrond" id={deel.id} data-open={open ? "ja" : undefined}>
@@ -690,7 +694,7 @@ function Achtergrond({ deel, open, wissel, magBewerken, bewerk, children }) {
       <button type="button" className="to-achtergrond-knop" aria-expanded={open} onClick={wissel}>
         <span className="to-achtergrond-tekst">
           <span className="to-achtergrond-titel">{deel.titel}</span>
-          {samenvatting && <span className="to-achtergrond-zin">{samenvatting}</span>}
+          {!open && samenvatting && <span className="to-achtergrond-zin">{samenvatting}</span>}
         </span>
         <span className="to-kruis" aria-hidden="true" />
       </button>
