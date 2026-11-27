@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { magBewegen, wachttijd } from "../../lib/beweging";
 import {
-  STELLINGEN, OPEN_VRAAG, SCHAAL, RONDES, DREMPEL,
+  SCHAAL, RONDES, DREMPEL, vragensetOf,
   gemiddelde, verdeling, magTonen, respons, sterkste, meestVerdeeld,
   isCompleet, maakEigenDownload, leesRonde,
 } from "../../lib/app/teamcheck";
@@ -85,7 +85,7 @@ function Vraag({ stelling, waarde, kies }) {
 }
 
 /** De wizard: vijf stellingen, dan de open vraag met de naamkeuze. */
-function Formulier({ afspraken, bestaand, naam, bezig, bewaren }) {
+function Formulier({ afspraken, bestaand, naam, bezig, bewaren, set }) {
   const [stap, setStap] = useState(0);
   // Zelfde afspraak als in de gratis teamscan: kiezen is doorgaan, behalve als
   // je terugbladert naar iets dat je al beantwoord had. Dan ben je aan het
@@ -96,13 +96,13 @@ function Formulier({ afspraken, bestaand, naam, bezig, bewaren }) {
   const [open, setOpen] = useState(() => (bestaand && bestaand.open) || "");
   const [naamErbij, setNaamErbij] = useState(() => Boolean(bestaand && bestaand.naamErbij));
 
-  const laatste = STELLINGEN.length; // de open vraag is stap 5 (nul-geteld)
-  const stelling = STELLINGEN[stap] || null;
+  const laatste = set.stellingen.length; // de open vraag is de stap daarna
+  const stelling = set.stellingen[stap] || null;
   const gekozen = stelling ? scores[stelling.id] : undefined;
   const heeftKeuze = stelling ? Object.prototype.hasOwnProperty.call(scores, stelling.id) : true;
 
   useEffect(() => {
-    const nu = STELLINGEN[stap];
+    const nu = set.stellingen[stap];
     setNakijken(Boolean(nu) && Object.prototype.hasOwnProperty.call(scores, nu.id));
     return () => { if (klok.current) clearTimeout(klok.current); };
     // Alleen bij een stapwissel: het antwoord dat je nú geeft telt niet als
@@ -132,7 +132,7 @@ function Formulier({ afspraken, bestaand, naam, bezig, bewaren }) {
       ? <Vraag stelling={stelling} waarde={gekozen} kies={kies} />
       : <>
         <p className="to-eyebrow">Tot slot</p>
-        <h3 className="tc-stelling">{OPEN_VRAAG}</h3>
+        <h3 className="tc-stelling">{set.openVraag}</h3>
         <textarea
           className="tk-tekstvak"
           value={open}
@@ -235,10 +235,10 @@ function Balk({ stelling, uit, eerder }) {
 }
 
 /** Het teambeeld. Alleen voor de twee aangewezen begeleiders. */
-function Overzicht({ antwoorden, aantalLeden, vorige, vorigeRonde }) {
-  const [gekozen, setGekozen] = useState(STELLINGEN[0].id);
-  const compleet = useMemo(() => antwoorden.filter(isCompleet), [antwoorden]);
-  const telling = respons(antwoorden, aantalLeden);
+function Overzicht({ antwoorden, aantalLeden, vorige, vorigeRonde, set }) {
+  const [gekozen, setGekozen] = useState(set.stellingen[0].id);
+  const compleet = useMemo(() => antwoorden.filter((a) => isCompleet(a, set)), [antwoorden, set]);
+  const telling = respons(antwoorden, aantalLeden, set);
 
   if (!magTonen(compleet.length)) {
     return <section className="tc-overzicht">
@@ -254,8 +254,8 @@ function Overzicht({ antwoorden, aantalLeden, vorige, vorigeRonde }) {
     </section>;
   }
 
-  const beste = sterkste(compleet);
-  const verdeeld = meestVerdeeld(compleet);
+  const beste = sterkste(compleet, set);
+  const verdeeld = meestVerdeeld(compleet, set);
   const detail = verdeling(compleet, gekozen);
   const stemmen = compleet.filter((a) => (a.open || "").trim());
 
@@ -284,7 +284,7 @@ function Overzicht({ antwoorden, aantalLeden, vorige, vorigeRonde }) {
     <h4 className="tc-kop">De ontwikkeling in beeld</h4>
     <p className="tk-fijn">Gemiddelde per stelling, op een schaal van 1 tot 5. Wie niet kon oordelen telt niet mee.</p>
     <ul className="tc-balken">
-      {STELLINGEN.map((stelling) => <Balk
+      {set.stellingen.map((stelling) => <Balk
         key={stelling.id}
         stelling={stelling}
         uit={gemiddelde(compleet, stelling.id)}
@@ -302,7 +302,7 @@ function Overzicht({ antwoorden, aantalLeden, vorige, vorigeRonde }) {
     </p>
     <label className="tk-label" htmlFor="tc-verdeling">Bekijk de verdeling</label>
     <select id="tc-verdeling" className="tk-invoer tc-kiezer" value={gekozen} onChange={(e) => setGekozen(e.target.value)}>
-      {STELLINGEN.map((s) => <option key={s.id} value={s.id}>{s.thema}</option>)}
+      {set.stellingen.map((s) => <option key={s.id} value={s.id}>{s.thema}</option>)}
     </select>
     <ul className="tc-verdeling">
       {SCHAAL.map((stap) => {
@@ -374,7 +374,10 @@ function Overzicht({ antwoorden, aantalLeden, vorige, vorigeRonde }) {
   </section>;
 }
 
-export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden }) {
+export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden, vragenset }) {
+  // Komt uit de brontekst van dit onderdeel; zonder [vragen] zijn het de vijf
+  // uit teamcheck.js. useMemo omdat de set in een useMemo-lijst hieronder staat.
+  const set = useMemo(() => vragensetOf(vragenset), [vragenset]);
   const [rondes, setRondes] = useState(null);
   const [ronde, setRonde] = useState(RONDE_IDS[0]);
   const [eigen, setEigen] = useState(null);
@@ -413,7 +416,7 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden }) {
   async function bewaren(antwoord) {
     setBezig(true); setMelding("");
     try {
-      await bewaarAntwoord(team, ronde, uid, antwoord);
+      await bewaarAntwoord(team, ronde, uid, antwoord, set);
       setWijzigen(false);
       setMelding("Je antwoorden zijn opgeslagen.");
       setVersie((v) => v + 1);
@@ -446,7 +449,7 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden }) {
 
   function download() {
     const datum = eigen && eigen.ingevuldOp && eigen.ingevuldOp.toDate ? schrijfDatum(eigen.ingevuldOp.toDate()) : "";
-    const tekst = maakEigenDownload(eigen, ronde, datum);
+    const tekst = maakEigenDownload(eigen, ronde, datum, set);
     const url = URL.createObjectURL(new Blob([tekst], { type: "text/plain;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url; a.download = `mijn-teamcheck-${ronde}.txt`; a.click();
@@ -497,7 +500,7 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden }) {
             dat betekent ook dat de begeleiders, als beheerders, technisch bij de gegevens kunnen.
             Het teambeeld verschijnt pas vanaf {DREMPEL} antwoorden.
           </p>
-          <Formulier afspraken={[]} bestaand={eigen} naam={naam} bezig={bezig} bewaren={bewaren} />
+          <Formulier afspraken={[]} bestaand={eigen} naam={naam} bezig={bezig} bewaren={bewaren} set={set} />
         </>
         : <p className="tc-wacht">Deze ronde is gesloten en je hebt hem niet ingevuld.</p>)}
 
@@ -506,6 +509,7 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden }) {
       aantalLeden={aantalLeden}
       vorige={vorige}
       vorigeRonde={leesRonde(RONDE_IDS[RONDE_IDS.indexOf(ronde) - 1])}
+      set={set}
     />}
   </section>;
 }

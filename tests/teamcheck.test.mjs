@@ -4,7 +4,7 @@ import {
   STELLINGEN, SCHAAL, RONDES, DREMPEL, OPEN_VRAAG,
   leesRonde, leesStelling, isCompleet, valideerAntwoord,
   gemiddelde, verdeling, spreiding, magTonen, respons,
-  sterkste, meestVerdeeld, maakEigenDownload,
+  sterkste, meestVerdeeld, maakEigenDownload, vragensetOf,
 } from '../src/lib/app/teamcheck.js';
 
 const antwoord = (scores, extra = {}) => ({ scores, open: '', ...extra });
@@ -189,4 +189,57 @@ test('een overgeslagen stelling is iets anders dan niet kunnen oordelen', () => 
   delete zonder.opbrengst;
   const tekst = maakEigenDownload(antwoord(zonder), 'd30');
   assert.match(tekst, /Jouw antwoord: Niet ingevuld/);
+});
+
+/* ── een eigen vragenset per team ──────────────────────────────── */
+
+const eigenSet = {
+  stellingen: [
+    { id: 'ogsm', thema: 'Prioriteiten', tekst: 'De prioriteiten uit onze OGSM helpen ons kiezen.' },
+    { id: 'kalender', thema: 'Kalender', tekst: 'De HR-kalender maakt eigenaren duidelijk.' },
+  ],
+};
+
+test('zonder eigen set gelden de vijf uit de code', () => {
+  const set = vragensetOf(undefined);
+  assert.equal(set.stellingen.length, 5);
+  assert.equal(set.openVraag, OPEN_VRAAG);
+  assert.equal(vragensetOf({ stellingen: [] }).stellingen.length, 5, 'een lege lijst is geen set');
+  assert.equal(vragensetOf({ openVraag: '   ' }).openVraag, OPEN_VRAAG, 'witruimte is geen open vraag');
+});
+
+test('met een eigen set telt alleen die set', () => {
+  const set = vragensetOf(eigenSet);
+  assert.deepEqual(set.stellingen.map((s) => s.id), ['ogsm', 'kalender']);
+  assert.equal(set.openVraag, OPEN_VRAAG, 'de open vraag valt los terug');
+  assert.equal(leesStelling('ogsm', eigenSet).thema, 'Prioriteiten');
+  assert.equal(leesStelling('duidelijkheid', eigenSet), null, 'een vraag buiten de set bestaat niet');
+});
+
+test('compleet en respons rekenen met de eigen set', () => {
+  const vol = antwoord({ ogsm: 4, kalender: 5 });
+  assert.equal(isCompleet(vol, eigenSet), true);
+  assert.equal(isCompleet(vol), false, 'tegen de vijf standaardvragen is dit niet compleet');
+  assert.deepEqual(respons([vol], 3, eigenSet), { ingevuld: 1, totaal: 3 });
+});
+
+test('een antwoord op een vraag buiten de set wordt geweigerd', () => {
+  assert.throws(() => valideerAntwoord(antwoord({ duidelijkheid: 4 }), eigenSet), /niet bij deze teamcheck/);
+  assert.doesNotThrow(() => valideerAntwoord(antwoord({ ogsm: 4 }), eigenSet));
+});
+
+test('sterkste en meestVerdeeld kijken alleen naar de eigen set', () => {
+  const vier = [
+    antwoord({ ogsm: 5, kalender: 1 }), antwoord({ ogsm: 5, kalender: 5 }),
+    antwoord({ ogsm: 5, kalender: 1 }), antwoord({ ogsm: 5, kalender: 5 }),
+  ];
+  assert.equal(sterkste(vier, eigenSet).id, 'ogsm');
+  assert.equal(meestVerdeeld(vier, eigenSet).id, 'kalender');
+});
+
+test('de eigen download toont de vragen die iemand echt kreeg', () => {
+  const tekst = maakEigenDownload(antwoord({ ogsm: 4, kalender: null }), 'd30', '1 december 2026', eigenSet);
+  assert.match(tekst, /De prioriteiten uit onze OGSM helpen ons kiezen\./);
+  assert.match(tekst, /Kan ik nog niet beoordelen/);
+  assert.doesNotMatch(tekst, /teamafspraken van mij vragen/, 'geen stelling uit de standaardset');
 });

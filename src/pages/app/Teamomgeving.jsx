@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import { useApp } from "../../lib/app/AppContext";
 import { magBeheren } from "../../lib/app/teamrollen";
 import { haalOmgeving, haalOmgevingPdf, richtOmgevingIn, bewaarOmgevingNotities, werkOmgevingBij, werkTekstenBij, werkZichtbaarheidBij, voegDocumentToe, verwijderDocument } from "../../lib/app/teamomgevingOpslag";
-import { valideerOmgeving, deelTekst, maakBronPakket, leesTijdlijn, magInklappen, heeftTijdlijnplek, leesBijgewerkt, schrijfDatum, leesPdf, isVerborgen, zichtbareOnderdelen, leesAfspraken, leesVolgendeStap, heeftAfsprakenplek } from "../../lib/app/teamomgeving";
+import { valideerOmgeving, deelTekst, maakBronPakket, leesTijdlijn, magInklappen, heeftTijdlijnplek, leesBijgewerkt, schrijfDatum, leesPdf, isVerborgen, zichtbareOnderdelen, leesAfspraken, leesVolgendeStap, heeftAfsprakenplek, leesVragen, leesOpenVraag } from "../../lib/app/teamomgeving";
 import { maakSlak, leesHash, maakAdres } from "../../lib/app/teamomgevingAdres";
 import { maakZoekindex, zoek as zoekInOmgeving } from "../../lib/app/teamomgevingZoek";
 import Teamcheck from "../../components/app/Teamcheck";
@@ -939,6 +939,7 @@ function Omgeving({ team, uid, leden, magInrichten }) {
               naam={(leden.find((l) => l.uid === uid) || {}).naam || ""}
               magBeheer={omgeving.magBeheer}
               aantalLeden={leden.length}
+              vragenset={{ stellingen: leesVragen(deel.tekst), openVraag: leesOpenVraag(deel.tekst) }}
             />}
             {deel.id === "experimenten" && <Link className="tk-knop tk-knop-rand tk-knop-klein" to="/app/ik">Mijn experimenten in de app</Link>}
             {omgeving.magBeheer && bewerkstand && <button

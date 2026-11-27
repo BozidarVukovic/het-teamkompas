@@ -46,8 +46,34 @@ export const RONDES = [
   { id: "d90", dagen: 90, naam: "Vasthouden", vraag: "Wat blijft werken?" },
 ];
 
-const IDS = STELLINGEN.map((s) => s.id);
 const OPEN_MAX = 2000;
+
+/* De vragenset komt van buiten, met deze vijf als terugval.
+ *
+ * De stellingen stonden hier vast. Dat houdt op zodra een team op zijn eigen
+ * afspraken wil meten: bij HR Business & Beleid gaat het over de OGSM, de
+ * HR-kalender en de hulplijnen, en die vragen slaan bij het volgende team
+ * nergens op. De brontekst van het onderdeel wijst ze nu aan met [vragen];
+ * leesVragen in teamomgeving.js haalt ze eruit.
+ *
+ * Elke functie hieronder neemt de set als laatste argument en valt terug op
+ * deze vijf. Een team dat niets instelt merkt daar niets van, en een aanroep
+ * die vergeet de set mee te geven rekent op de verkeerde vragen in plaats van
+ * stuk te lopen -- vandaar dat de teamcheck hem overal expliciet doorgeeft. */
+const STANDAARD = { stellingen: STELLINGEN, openVraag: OPEN_VRAAG };
+
+/** De vragenset die geldt: de meegegeven set, of de vijf uit dit bestand. */
+export function vragensetOf(set) {
+  const stellingen = Array.isArray(set && set.stellingen) && set.stellingen.length
+    ? set.stellingen
+    : STANDAARD.stellingen;
+  const openVraag = typeof (set && set.openVraag) === "string" && set.openVraag.trim()
+    ? set.openVraag.trim()
+    : STANDAARD.openVraag;
+  return { stellingen, openVraag };
+}
+
+const idsVan = (set) => vragensetOf(set).stellingen.map((s) => s.id);
 
 /** De ronde bij een id, of null. */
 export function leesRonde(id) {
@@ -55,8 +81,8 @@ export function leesRonde(id) {
 }
 
 /** De stelling bij een id, of null. */
-export function leesStelling(id) {
-  return STELLINGEN.find((s) => s.id === id) || null;
+export function leesStelling(id, set) {
+  return vragensetOf(set).stellingen.find((s) => s.id === id) || null;
 }
 
 /**
@@ -67,9 +93,9 @@ export function leesStelling(id) {
  * allebei als "leeg" behandelt, en dan weet je bij het overzicht niet of
  * iemand de vraag niet kon beantwoorden of hem niet heeft gezien.
  */
-export function isCompleet(antwoord) {
+export function isCompleet(antwoord, set) {
   const scores = (antwoord && antwoord.scores) || {};
-  return IDS.every((id) => Object.prototype.hasOwnProperty.call(scores, id));
+  return idsVan(set).every((id) => Object.prototype.hasOwnProperty.call(scores, id));
 }
 
 /**
@@ -78,12 +104,13 @@ export function isCompleet(antwoord) {
  * Draait in de client voordat er iets naar Firestore gaat. De regels in
  * Firestore bewaken wie er mag schrijven; dit bewaakt wat er in staat.
  */
-export function valideerAntwoord(antwoord) {
+export function valideerAntwoord(antwoord, set) {
+  const toegestaan = idsVan(set);
   if (!antwoord || typeof antwoord !== "object") throw new Error("Dit antwoord is niet geldig.");
   const scores = antwoord.scores;
   if (!scores || typeof scores !== "object") throw new Error("Er zijn geen antwoorden ingevuld.");
   for (const id of Object.keys(scores)) {
-    if (!IDS.includes(id)) throw new Error("Dit antwoord hoort niet bij deze teamcheck.");
+    if (!toegestaan.includes(id)) throw new Error("Dit antwoord hoort niet bij deze teamcheck.");
     const waarde = scores[id];
     if (waarde === null) continue;
     if (!Number.isInteger(waarde) || waarde < 1 || waarde > 5) throw new Error("Een antwoord valt buiten de schaal.");
@@ -159,17 +186,17 @@ export function magTonen(aantal) {
 }
 
 /** Hoeveel van de teamleden hebben ingevuld. */
-export function respons(antwoorden, aantalLeden) {
-  const ingevuld = (antwoorden || []).filter((a) => isCompleet(a)).length;
+export function respons(antwoorden, aantalLeden, set) {
+  const ingevuld = (antwoorden || []).filter((a) => isCompleet(a, set)).length;
   const totaal = Number.isInteger(aantalLeden) && aantalLeden > 0 ? aantalLeden : 0;
   return { ingevuld, totaal };
 }
 
 /** De stelling die er het beste uit komt. Null als er te weinig antwoorden zijn. */
-export function sterkste(antwoorden) {
+export function sterkste(antwoorden, set) {
   if (!magTonen((antwoorden || []).length)) return null;
   let beste = null;
-  for (const stelling of STELLINGEN) {
+  for (const stelling of vragensetOf(set).stellingen) {
     const { gemiddelde: gem, n } = gemiddelde(antwoorden, stelling.id);
     if (gem === null) continue;
     if (!beste || gem > beste.gemiddelde) beste = { ...stelling, gemiddelde: gem, n };
@@ -183,10 +210,10 @@ export function sterkste(antwoorden) {
  * Met opzet niet "de laagste score". Waar een team het onderling oneens is,
  * valt meer te bespreken dan waar iedereen hetzelfde matige cijfer geeft.
  */
-export function meestVerdeeld(antwoorden) {
+export function meestVerdeeld(antwoorden, set) {
   if (!magTonen((antwoorden || []).length)) return null;
   let raakste = null;
-  for (const stelling of STELLINGEN) {
+  for (const stelling of vragensetOf(set).stellingen) {
     const sp = spreiding(antwoorden, stelling.id);
     if (sp === null) continue;
     if (!raakste || sp > raakste.spreiding) raakste = { ...stelling, spreiding: sp, ...gemiddelde(antwoorden, stelling.id) };
@@ -201,7 +228,8 @@ export function meestVerdeeld(antwoorden) {
  * tekst en geen pdf: dit hoort iets te zijn dat je kunt teruglezen en bewaren,
  * niet iets dat eruitziet als een rapport over jou.
  */
-export function maakEigenDownload(antwoord, rondeId, datum) {
+export function maakEigenDownload(antwoord, rondeId, datum, set) {
+  const { stellingen, openVraag } = vragensetOf(set);
   const ronde = leesRonde(rondeId);
   const scores = (antwoord && antwoord.scores) || {};
   const regels = [
@@ -212,7 +240,7 @@ export function maakEigenDownload(antwoord, rondeId, datum) {
     "Dit zijn alleen jouw eigen antwoorden. Wat anderen invulden staat er niet in.",
     "",
   ];
-  for (const stelling of STELLINGEN) {
+  for (const stelling of stellingen) {
     const waarde = scores[stelling.id];
     const gekozen = waarde === null || waarde === undefined
       ? (Object.prototype.hasOwnProperty.call(scores, stelling.id) ? "Kan ik nog niet beoordelen" : "Niet ingevuld")
@@ -220,6 +248,6 @@ export function maakEigenDownload(antwoord, rondeId, datum) {
     regels.push(`${stelling.thema}`, stelling.tekst, `Jouw antwoord: ${gekozen}`, "");
   }
   const open = ((antwoord && antwoord.open) || "").trim();
-  regels.push(OPEN_VRAAG, open || "(niet ingevuld)", "");
+  regels.push(openVraag, open || "(niet ingevuld)", "");
   return regels.filter((r, i) => !(r === "" && regels[i - 1] === "")).join("\n");
 }
