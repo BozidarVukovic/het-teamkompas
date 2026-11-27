@@ -1585,15 +1585,17 @@ function Omgeving({ team, uid, leden, magInrichten }) {
       <h2>Beheer</h2>
       <p className="to-privacy">Alleen zichtbaar voor de twee aangewezen begeleiders. Andere teamleden kunnen deze inhoud ook niet rechtstreeks opvragen.</p>
       <Tekst>{omgeving.beheer?.tekst}</Tekst>
-      <div className="to-bronexport">
-        <button className="tk-knop tk-knop-rand" onClick={exporteerBron}>Brontekst downloaden</button>
-        <p>De teksten van alle onderdelen zoals ze in het pakket staan, om na te lezen of te verbeteren. Zonder de bespreeknotities en zonder de pdf&apos;s. Dit bestand bevat teaminhoud: bewaar het net zo zorgvuldig als de rest.</p>
-      </div>
+      {/* Wat je het vaakst doet staat bovenaan. De export eronder is er voor
+          het zeldzame geval dat je alles ineens wilt nalezen. */}
       <NaDeTeamdag
         inhoud={omgeving.inhoud}
         opslaan={(wens) => werkTekstenBij(team, uid, wens)}
         herladen={() => setVersie((v) => v + 1)}
       />
+      <div className="to-bronexport">
+        <button className="tk-knop tk-knop-rand" onClick={exporteerBron}>Brontekst downloaden</button>
+        <p>De teksten van alle onderdelen zoals ze in het pakket staan, om na te lezen of te verbeteren. Zonder de bespreeknotities en zonder de pdf&apos;s. Dit bestand bevat teaminhoud: bewaar het net zo zorgvuldig als de rest.</p>
+      </div>
       <DocumentenLijst team={team} uid={uid} documenten={omgeving.inhoud.documenten} herladen={() => setVersie((v) => v + 1)} />
       <DocumentToevoegen team={team} uid={uid} documenten={omgeving.inhoud.documenten} herladen={() => setVersie((v) => v + 1)} />
       <Controle inhoud={omgeving.inhoud} ga={(id) => { setMelding(""); setGeopend(id); navigeer(maakAdres(id, "")); }} />
