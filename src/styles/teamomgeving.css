@@ -2715,6 +2715,92 @@ details.to-afspraak[open] > summary > .to-pijl {
   padding: 0 0 22px;
 }
 
+/* ── secties binnen een onderdeel ──────────────────────────────────
+   Ondergeschikt aan de onderdeelkop: kleinere titel, lichtere lijn, en
+   ingesprongen zodat je in één blik ziet wat waar bij hoort. */
+
+.to-secties {
+  margin-top: 2px;
+}
+
+.to-sectie + .to-sectie {
+  border-top: 1px solid color-mix(in srgb, var(--tk-lijn) 60%, transparent);
+}
+
+.to-sectie {
+  scroll-margin-top: 96px;
+}
+
+.to-sectie-kop {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.to-sectie-knop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: var(--tk-raak, 44px);
+  padding: 11px 2px 11px 14px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.to-sectie-knop:focus-visible {
+  outline: 2px solid var(--tk-teal);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.to-sectie-tekst {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.to-sectie-boven {
+  color: var(--tk-teal);
+  font-size: var(--tk-t-mini);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.to-sectie-titel {
+  font-size: var(--tk-t-basis, 1rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tk-tekst);
+}
+
+.to-sectie-meer {
+  padding: 0 2px 18px 14px;
+}
+
+/* De kop staat al in de knop erboven; de eerste alinea hoeft daar niet nog
+   een marge bij op te tellen. */
+.to-sectie-meer > :first-child {
+  margin-top: 0;
+}
+
+.to-sectie .to-kruis {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 420px) {
+  .to-sectie-knop { padding-left: 10px; }
+  .to-sectie-meer { padding-left: 10px; }
+}
+
 .to-kruis {
   position: relative;
   flex: 0 0 auto;

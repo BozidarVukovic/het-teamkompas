@@ -4,8 +4,8 @@ import ReactMarkdown from "react-markdown";
 import { useApp } from "../../lib/app/AppContext";
 import { magBeheren } from "../../lib/app/teamrollen";
 import { haalOmgeving, haalOmgevingPdf, richtOmgevingIn, bewaarOmgevingNotities, werkOmgevingBij, werkTekstenBij, werkZichtbaarheidBij, voegDocumentToe, verwijderDocument } from "../../lib/app/teamomgevingOpslag";
-import { valideerOmgeving, deelTekst, maakBronPakket, leesTijdlijn, magInklappen, heeftTijdlijnplek, leesBijgewerkt, schrijfDatum, leesPdf, isVerborgen, zichtbareOnderdelen, leesAfspraken, leesVolgendeStap, heeftAfsprakenplek, leesVragen, leesOpenVraag } from "../../lib/app/teamomgeving";
-import { maakSlak, leesHash, maakAdres } from "../../lib/app/teamomgevingAdres";
+import { valideerOmgeving, deelTekst, maakBronPakket, leesTijdlijn, magInklappen, heeftTijdlijnplek, leesBijgewerkt, schrijfDatum, leesPdf, isVerborgen, zichtbareOnderdelen, leesAfspraken, leesVolgendeStap, heeftAfsprakenplek, leesVragen, leesOpenVraag, splitsInSecties, eersteSectieOpen } from "../../lib/app/teamomgeving";
+import { maakSlak, leesHash, maakAdres, sectieAdressen } from "../../lib/app/teamomgevingAdres";
 import { maakZoekindex, zoek as zoekInOmgeving } from "../../lib/app/teamomgevingZoek";
 import Teamcheck from "../../components/app/Teamcheck";
 import "../../styles/teamomgeving.css";
@@ -682,6 +682,70 @@ function VolgendeStap({ stap, team }) {
   </section>
 }
 
+/* ════════════════════════════════════════════════ secties uitklappen
+
+   Een onderdeel met drie teamdagen erin was één lap tekst: je kreeg alles of
+   niets, en wie 8 oktober zocht scrolde langs juni. De zoekindex ging er al van
+   uit dat een inklapbaar onderdeel per sectie een adres heeft; alleen het
+   scherm deed er niets mee.
+
+   Nu krijgt elke ### een eigen regel die je openklapt. De inleiding -- alles
+   vóór de eerste kop -- blijft staan, want dat is waar het onderdeel over gaat
+   en dat hoort niet achter een klik.
+
+   Welke sectie open begint, bepaalt het pakket met eersteOpen. En een link met
+   een hash opent zijn eigen sectie, ook als die dichtstond: anders kom je uit
+   op een dichte regel en denk je dat de link stuk is. */
+
+function Sectieblok({ sectie, adres, open, wissel, haltes }) {
+  return <div className="to-sectie" id={adres || undefined} data-open={open ? "ja" : undefined}>
+    <h4 className="to-sectie-kop">
+      <button type="button" className="to-sectie-knop" aria-expanded={open} onClick={wissel}>
+        <span className="to-sectie-tekst">
+          {sectie.bovenkopje && <span className="to-sectie-boven">{sectie.bovenkopje}</span>}
+          <span className="to-sectie-titel">{sectie.kop}</span>
+        </span>
+        <span className="to-kruis" aria-hidden="true" />
+      </button>
+    </h4>
+    {open && <div className="to-sectie-meer"><Tekst tijdlijn={haltes}>{sectie.tekst}</Tekst></div>}
+  </div>;
+}
+
+function Secties({ deel }) {
+  const { hash } = useLocation();
+  const { inleiding, secties } = useMemo(() => splitsInSecties(deel.tekst || ""), [deel.tekst]);
+  const adressen = useMemo(() => sectieAdressen(secties), [secties]);
+  const haltes = useMemo(() => leesTijdlijn(deel), [deel]);
+  const [open, setOpen] = useState(() => (eersteSectieOpen(deel) && adressen.length ? [adressen[0]] : []));
+
+  const slak = leesHash(hash);
+  useEffect(() => {
+    if (slak && adressen.includes(slak)) setOpen((o) => (o.includes(slak) ? o : [...o, slak]));
+  }, [slak, adressen]);
+
+  // Een onderdeel zonder koppen valt terug op de doorlopende weergave: er is
+  // dan niets om in te klappen, en drie regels tekst achter een knop verbergen
+  // helpt niemand.
+  if (!secties.length) {
+    return <Tekst tijdlijn={haltes} plaatsBoven={!heeftTijdlijnplek(deel.tekst)}>{deel.tekst}</Tekst>;
+  }
+
+  return <>
+    {inleiding && <Tekst tijdlijn={haltes} plaatsBoven={!heeftTijdlijnplek(deel.tekst)}>{inleiding}</Tekst>}
+    <div className="to-secties">
+      {secties.map((sectie, i) => <Sectieblok
+        key={adressen[i] || i}
+        sectie={sectie}
+        adres={adressen[i]}
+        haltes={haltes}
+        open={open.includes(adressen[i])}
+        wissel={() => setOpen((o) => (o.includes(adressen[i]) ? o.filter((a) => a !== adressen[i]) : [...o, adressen[i]]))}
+      />)}
+    </div>
+  </>;
+}
+
 /** Eén onderdeel uit de terugblik: kop, eerste regel, en de tekst erachter.
  *
  * De eerste regel staat er als samenvatting zodat je dicht al ziet waar het
@@ -704,7 +768,9 @@ function Achtergrond({ deel, open, wissel, magBewerken, bewerk, children }) {
         <strong>Niet zichtbaar voor het team.</strong> Alleen jullie zien dit onderdeel.
       </p>}
       {deel.tekst && deel.tekst.trim()
-        ? <Tekst tijdlijn={leesTijdlijn(deel)} plaatsBoven={!heeftTijdlijnplek(deel.tekst)}>{deel.tekst}</Tekst>
+        ? (magInklappen(deel)
+          ? <Secties deel={deel} />
+          : <Tekst tijdlijn={leesTijdlijn(deel)} plaatsBoven={!heeftTijdlijnplek(deel.tekst)}>{deel.tekst}</Tekst>)
         : <Leeg titel="Hier staat nog niets" uitleg="Dit onderdeel is ingericht maar heeft nog geen inhoud." />}
       {children}
       {magBewerken && <div className="to-kopknoppen">
