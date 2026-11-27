@@ -154,6 +154,10 @@ export function deelTekst(tekst) {
   for (let i = 0; i < blokken.length; i += 1) {
     // Een regel [tijdlijn] is geen tekst maar een plek: hier hoort de lijn.
     if (TIJDLIJNPLEK.test(blokken[i].trim())) { delen.push({ soort: "tijdlijn" }); continue; }
+    // [vragen] is een aanwijzing voor de teamcheck en geen zin om te lezen. De
+    // lijst eronder blijft wel staan: het team hoort de vragen te zien.
+    if (VRAGENPLEK.test(blokken[i].trim()) && !blokken[i].trim().replace(VRAGENPLEK, "").trim()) continue;
+    if (OPENVRAAGPLEK.test(blokken[i].trim()) && !blokken[i].trim().replace(OPENVRAAGPLEK, "").trim()) continue;
     const eerste = alsRij(blokken[i]);
     const rijen = Array.isArray(eerste) ? [eerste] : [];
     let j = i + 1;
@@ -574,6 +578,8 @@ export async function controleerPdf(bestand) {
    Staat de markering er niet, dan verandert er aan het onderdeel niets. */
 
 const AFSPRAKENPLEK = /^[ \t]*\[afspraken\][ \t]*$/m;
+const VRAGENPLEK = /^[ \t]*\[vragen\][ \t]*$/m;
+const OPENVRAAGPLEK = /^[ \t]*\[openvraag\][ \t]*$/m;
 const LIJSTITEM = /^\s{0,3}(\d{1,2})[.)]\s+(.+?)\s*$/;
 const TREKKERREGEL = /^\s*\**\s*(trekker|actieteam|eigenaar|aanspreekpunt)\s*:\s*(.+?)\s*\**\s*$/i;
 // Waar een genummerde lijst ophoudt: een kop, een nieuwe opsomming, een streep.
@@ -581,6 +587,10 @@ const NA_DE_LIJST = /^\s{0,3}(#{1,6}\s|[-*+]\s|>\s|---|___|\*\*\*|\|)/;
 
 export function heeftAfsprakenplek(tekst) {
   return typeof tekst === "string" && AFSPRAKENPLEK.test(tekst);
+}
+
+export function heeftVragenplek(tekst) {
+  return typeof tekst === "string" && VRAGENPLEK.test(tekst);
 }
 
 function schoonRegel(regel) {
@@ -597,12 +607,12 @@ function schoonRegel(regel) {
  *
  * @returns {{kaarten: Array, rest: string}}
  */
-export function leesAfspraken(tekst) {
+function leesGenummerd(tekst, PLEK) {
   const bron = typeof tekst === "string" ? tekst.replace(/\r\n?/g, "\n") : "";
-  if (!AFSPRAKENPLEK.test(bron)) return { kaarten: [], rest: bron };
+  if (!PLEK.test(bron)) return { kaarten: [], rest: bron };
 
   const blokken = bron.split(/\n{2,}/);
-  const plek = blokken.findIndex((b) => AFSPRAKENPLEK.test(b.trim()) && !b.trim().replace(AFSPRAKENPLEK, "").trim());
+  const plek = blokken.findIndex((b) => PLEK.test(b.trim()) && !b.trim().replace(PLEK, "").trim());
   if (plek < 0) return { kaarten: [], rest: bron };
 
   const kaarten = [];
@@ -645,6 +655,72 @@ export function leesAfspraken(tekst) {
     kaarten: kaarten.map((k) => ({ ...k, toelichting: k.toelichting.join("\n\n") })),
     rest,
   };
+}
+
+export function leesAfspraken(tekst) {
+  return leesGenummerd(tekst, AFSPRAKENPLEK);
+}
+
+/* ════════════════════════════════════════════════ de vragen van de pulse
+
+   De vijf stellingen van de teamcheck zaten in de code. Dat werkt zolang elk
+   team dezelfde vraag genoeg vindt, maar bij Evides staat in de werkaanpak dat
+   er gemeten wordt op de OGSM, de HR-kalender en de hulplijnen -- vragen die
+   bij het volgende team nergens op slaan.
+
+   Dus wijst de brontekst ze aan, net als [tijdlijn] en [afspraken]: de
+   genummerde lijst die op [vragen] volgt, wordt de stellingen. De regel achter
+   het nummer is het thema, de alinea eronder de stelling zelf. Staat de
+   markering er niet, dan blijven de vijf uit de code staan -- een team dat
+   niets instelt, merkt hier niets van.
+
+   Het id komt uit het thema en niet uit de volgorde. Antwoorden worden op id
+   bewaard, en een vraag die van plek 3 naar plek 5 verhuist hoort niet de
+   antwoorden van een andere vraag te erven. */
+
+function alsSleutel(thema, bezet) {
+  const kaal = String(thema || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
+  const basis = kaal || "vraag";
+  let id = basis;
+  let n = 2;
+  while (bezet.has(id)) { id = `${basis}-${n}`; n += 1; }
+  bezet.add(id);
+  return id;
+}
+
+/**
+ * De stellingen uit een onderdeel, in de vorm die de teamcheck verwacht.
+ *
+ * Geeft een lege lijst als de markering er niet staat of als er geen bruikbare
+ * items onder staan. De teamcheck valt dan terug op zijn eigen vijf.
+ *
+ * @returns {Array<{id: string, thema: string, tekst: string}>}
+ */
+export function leesVragen(tekst) {
+  const { kaarten } = leesGenummerd(tekst, VRAGENPLEK);
+  const bezet = new Set();
+  return kaarten
+    .filter((k) => k.titel && k.samenvatting)
+    .map((k) => ({ id: alsSleutel(k.titel, bezet), thema: k.titel, tekst: k.samenvatting }));
+}
+
+/**
+ * De open vraag uit een onderdeel: de alinea onder [openvraag].
+ *
+ * Geeft een lege string als de markering er niet staat. De teamcheck valt dan
+ * terug op zijn eigen open vraag.
+ */
+export function leesOpenVraag(tekst) {
+  const bron = typeof tekst === "string" ? tekst.replace(/\r\n?/g, "\n") : "";
+  if (!OPENVRAAGPLEK.test(bron)) return "";
+  const blokken = bron.split(/\n{2,}/);
+  const plek = blokken.findIndex((b) => OPENVRAAGPLEK.test(b.trim()) && !b.trim().replace(OPENVRAAGPLEK, "").trim());
+  if (plek < 0) return "";
+  const volgende = (blokken[plek + 1] || "").trim();
+  if (!volgende || NA_DE_LIJST.test(volgende)) return "";
+  return schoonRegel(volgende.replace(/\n\s+/g, " "));
 }
 
 /** Het onderdeel waar de afspraken in staan, of niets. */

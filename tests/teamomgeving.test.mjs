@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { valideerOmgeving, splitsBestand, controleerPdf, normaliseerTekst, deelTekst, maakBronPakket, maakOnderdelenlijst, leesTijdlijn, splitsInSecties, magInklappen, eersteSectieOpen, heeftTijdlijnplek } from '../src/lib/app/teamomgeving.js';
+import { valideerOmgeving, splitsBestand, controleerPdf, normaliseerTekst, deelTekst, maakBronPakket, maakOnderdelenlijst, leesTijdlijn, splitsInSecties, magInklappen, eersteSectieOpen, heeftTijdlijnplek, leesVragen, heeftVragenplek, leesAfspraken, leesOpenVraag } from '../src/lib/app/teamomgeving.js';
 import { createHash } from 'node:crypto';
 const geldig = () => ({ versie:1, inhoud:{titel:'Testteam',onderdelen:[{id:'overzicht',titel:'Overzicht',tekst:'Alleen teamleden'}]},beheer:{tekst:'Apart'},bestanden:[] });
 test('geldige teamomgeving wordt geaccepteerd', () => assert.equal(valideerOmgeving(geldig()).versie,1));
@@ -398,4 +398,79 @@ test('eersteOpen blijft behouden in de geexporteerde brontekst', () => {
   const uit = maakBronPakket(omgeving).inhoud.onderdelen[0];
   assert.equal(uit.inklapbaar, true);
   assert.equal(uit.eersteOpen, true);
+});
+
+/* ── de vragenset uit de brontekst ─────────────────────────────── */
+
+const metVragen = `### De vragen van de pulse
+
+Inleiding.
+
+[vragen]
+
+1. Prioriteiten
+
+   De prioriteiten uit onze OGSM helpen ons om keuzes te maken.
+
+2. Kalender
+
+   De HR-kalender maakt eigenaren en termijnen voldoende duidelijk.
+
+### Open vraag
+
+Wat helpt je het meest?
+`;
+
+test('zonder [vragen] komt er geen vragenset uit', () => {
+  assert.equal(heeftVragenplek('### Kop\n\n1. Een\n\n   Twee\n'), false);
+  assert.deepEqual(leesVragen('### Kop\n\n1. Een\n\n   Twee\n'), []);
+});
+
+test('de genummerde lijst onder [vragen] wordt de stellingen', () => {
+  assert.equal(heeftVragenplek(metVragen), true);
+  const vragen = leesVragen(metVragen);
+  assert.equal(vragen.length, 2);
+  assert.deepEqual(vragen[0], {
+    id: 'prioriteiten',
+    thema: 'Prioriteiten',
+    tekst: 'De prioriteiten uit onze OGSM helpen ons om keuzes te maken.',
+  });
+  assert.equal(vragen[1].id, 'kalender');
+});
+
+test('een vraag zonder stelling telt niet mee', () => {
+  const vragen = leesVragen('[vragen]\n\n1. Alleen een thema\n\n### Daarna\n');
+  assert.deepEqual(vragen, []);
+});
+
+test('twee keer hetzelfde thema levert geen dubbel id op', () => {
+  const vragen = leesVragen('[vragen]\n\n1. Focus\n\n   Eerste.\n\n2. Focus\n\n   Tweede.\n\n### Daarna\n');
+  assert.deepEqual(vragen.map((v) => v.id), ['focus', 'focus-2']);
+});
+
+test('het id houdt geen accenten of leestekens over', () => {
+  const vragen = leesVragen('[vragen]\n\n1. Afhankelijkheden & café\n\n   Een stelling.\n\n### Daarna\n');
+  assert.equal(vragen[0].id, 'afhankelijkheden-cafe');
+});
+
+test('de afsprakenlezer trekt zich niets aan van [vragen]', () => {
+  assert.deepEqual(leesAfspraken(metVragen).kaarten, []);
+  const afspraken = '[afspraken]\n\n1. Titel\n\n   Zin.\n\n   Trekker: Jan\n\n### Daarna\n';
+  assert.equal(leesAfspraken(afspraken).kaarten.length, 1);
+  assert.deepEqual(leesVragen(afspraken), []);
+});
+
+test('de open vraag komt uit de alinea onder [openvraag]', () => {
+  assert.equal(leesOpenVraag('### Open vraag\n\n[openvraag]\n\nWat helpt je het meest?\n'), 'Wat helpt je het meest?');
+  assert.equal(leesOpenVraag('### Open vraag\n\nWat helpt je het meest?\n'), '', 'zonder markering geen eigen vraag');
+  assert.equal(leesOpenVraag('[openvraag]\n\n### Meteen een kop\n'), '', 'een kop is geen open vraag');
+  assert.equal(leesOpenVraag('[openvraag]\n'), '', 'zonder alinea erna geen open vraag');
+});
+
+test('de markeringen komen niet in de leesbare tekst terecht', () => {
+  const uit = JSON.stringify(deelTekst('Zin.\n\n[vragen]\n\n1. Thema\n\n   Stelling.\n\n[openvraag]\n\nEen vraag?\n'));
+  assert.ok(!uit.includes('[vragen]'));
+  assert.ok(!uit.includes('[openvraag]'));
+  assert.ok(uit.includes('Stelling.'), 'de lijst zelf blijft wel staan');
+  assert.ok(uit.includes('Een vraag?'), 'de open vraag blijft wel staan');
 });

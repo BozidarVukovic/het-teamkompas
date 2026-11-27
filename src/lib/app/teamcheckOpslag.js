@@ -46,8 +46,8 @@ export async function haalEigenAntwoord(team, ronde, uid) {
  * je vorige antwoord in plaats van er een tweede naast te zetten. Bijstellen
  * kan dus zolang de ronde open is, en dubbel invullen kan niet.
  */
-export async function bewaarAntwoord(team, ronde, uid, antwoord) {
-  valideerAntwoord(antwoord);
+export async function bewaarAntwoord(team, ronde, uid, antwoord, vragenset) {
+  valideerAntwoord(antwoord, vragenset);
   const naamErbij = antwoord.naamErbij === true;
   await setDoc(antwoordRef(team, controleerRonde(ronde), uid), {
     scores: antwoord.scores,
