@@ -1,5 +1,35 @@
 [
   {
+    "slug": "wie-houdt-de-draad-vast",
+    "title": "Een klant, één vraag, wie houdt de draad vast?",
+    "seoTitle": "",
+    "excerpt": "Vanuit de organisatie zijn het drie contactmomenten. Voor de klant is het één vraag. Over eigenaarschap dat met de klant meereist.",
+    "publishDate": "2026-12-15",
+    "modifiedDate": "2026-12-15",
+    "image": "/blog/images/wie-houdt-de-draad-vast.jpg",
+    "imageAlt": "Illustratie bij het artikel over eigenaarschap bij overdrachten tussen kanalen",
+    "category": "Samenwerking",
+    "tags": [
+      "samenwerking",
+      "eigenaarschap",
+      "teamcultuur"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/eigenaarschap-in-teams",
+      "/kennis/teamcultuur",
+      "/kleine-experimenten"
+    ],
+    "relatedServices": [
+      "/teamcoaching",
+      "/teamontwikkeling"
+    ],
+    "lead": "Een klant stuurt via WhatsApp een vraag over een lopende melding. De bot geeft een algemeen antwoord. Omdat de vraag openblijft, belt de klant de volgende ochtend.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 591
+  },
+  {
     "slug": "wat-scenarioplanning-vandaag-oplevert",
     "title": "Wat scenarioplanning je vandaag al oplevert",
     "seoTitle": "",
