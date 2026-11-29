@@ -1,5 +1,35 @@
 [
   {
+    "slug": "de-behoefte-achter-het-standpunt",
+    "title": "Mary Parker Follett, de behoefte achter het standpunt",
+    "seoTitle": "",
+    "excerpt": "Zolang het gesprek over dat ene raam gaat, blijft de derde mogelijkheid buiten beeld. Over het verschil tussen een compromis en een nieuwe oplossing.",
+    "publishDate": "2026-12-06",
+    "modifiedDate": "2026-12-06",
+    "image": "/blog/images/de-behoefte-achter-het-standpunt.jpg",
+    "imageAlt": "Illustratie bij het artikel over de behoefte achter een standpunt",
+    "category": "Samenwerking",
+    "tags": [
+      "samenwerking",
+      "teamcultuur",
+      "leiderschap"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/teamcultuur",
+      "/kennis/eigenaarschap-in-teams",
+      "/psychologische-veiligheid"
+    ],
+    "relatedServices": [
+      "/teamcoaching",
+      "/teamdag"
+    ],
+    "lead": "We hebben meer ruimte nodig in het rooster, zegt het zorgteam. We moeten de bezetting rond krijgen, zegt de planning. Voor je het weet gaat het gesprek over wie moet inleveren.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 603
+  },
+  {
     "slug": "wat-draagt-dit-overleg-bij",
     "title": "Peter Drucker, wat draagt dit overleg bij?",
     "seoTitle": "",
