@@ -1057,6 +1057,12 @@
     <priority>0.75</priority>
   </url>
   <url>
+    <loc>https://www.mijnteamkompas.nl/blog/ruimte-voor-experimenten-in-de-planning</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
     <loc>https://www.mijnteamkompas.nl/kennisbank</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
