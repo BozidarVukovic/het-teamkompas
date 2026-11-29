@@ -1,5 +1,35 @@
 [
   {
+    "slug": "creeer-eerst-de-voorwaarden-voor-succes",
+    "title": "Sun Tzu, creëer eerst de voorwaarden voor succes",
+    "seoTitle": "",
+    "excerpt": "Er wordt hard gewerkt en de voortgang blijft achter. Dan volgt meer overleg en strakker sturen, terwijl de vraag een stap eerder ligt.",
+    "publishDate": "2026-12-10",
+    "modifiedDate": "2026-12-10",
+    "image": "/blog/images/creeer-eerst-de-voorwaarden-voor-succes.jpg",
+    "imageAlt": "Illustratie bij het artikel over voorwaarden scheppen voordat een team begint",
+    "category": "Verandering",
+    "tags": [
+      "verandering",
+      "leiderschap",
+      "werkdruk"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/verandermanagement",
+      "/kleine-experimenten",
+      "/kennis/eigenaarschap-in-teams"
+    ],
+    "relatedServices": [
+      "/teamcoaching",
+      "/teamdag"
+    ],
+    "lead": "Een besluit is genomen. De planning staat. Toch blijkt al snel dat mensen verschillende beelden hebben van het doel, dat niemand precies weet wie waarover beslist, en dat het nieuwe werk boven op een volle agenda komt.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 734
+  },
+  {
     "slug": "kijk-eerst-naar-het-systeem",
     "title": "W. Edwards Deming, kijk eerst naar het systeem",
     "seoTitle": "",
