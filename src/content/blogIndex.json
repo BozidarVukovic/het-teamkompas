@@ -1,5 +1,35 @@
 [
   {
+    "slug": "door-de-mist-heen-kijken",
+    "title": "Door de mist heen kijken",
+    "seoTitle": "",
+    "excerpt": "Wie bepaalt eigenlijk wat ruis is? Over richting geven zonder alles te weten, en het risico dat je alleen blijft zien wat je al geloofde.",
+    "publishDate": "2026-12-08",
+    "modifiedDate": "2026-12-08",
+    "image": "/blog/images/door-de-mist-heen-kijken.jpg",
+    "imageAlt": "Illustratie bij het artikel over richting houden wanneer het zicht beperkt is",
+    "category": "Verandering",
+    "tags": [
+      "verandering",
+      "leiderschap",
+      "teamcultuur"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/verandermanagement",
+      "/kennis/teamcultuur",
+      "/psychologische-veiligheid"
+    ],
+    "relatedServices": [
+      "/teamcoaching",
+      "/teamscan"
+    ],
+    "lead": "Bij veranderingen verlangen we naar overzicht. We willen weten waar we aan toe zijn, welke risico's we lopen en of de gekozen richting klopt. Juist wanneer dat overzicht ontbreekt, wordt leiderschap zichtbaar.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 698
+  },
+  {
     "slug": "de-kalebas-die-geen-schep-was",
     "title": "Zhuangzi, de kalebas die geen schep was",
     "seoTitle": "",
