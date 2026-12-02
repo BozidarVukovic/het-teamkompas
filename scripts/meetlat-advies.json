@@ -1,0 +1,63 @@
+{
+  "paren": 50,
+  "situaties": 16,
+  "adviezen": 800,
+  "adviezenZonderBlokken": 16,
+  "blokken": 2304,
+  "contrastblokken": 1778,
+  "aandeelContrast": 0.7717013888888888,
+  "blokkenZonderUitleg": 0,
+  "uniekeBlokkenPerPaar": 9.94,
+  "parenDieUitgeputRaken": 49,
+  "gemiddeldUitgeputNa": 2.9,
+  "perKenmerk": {
+    "tempo": {
+      "contrast": 56,
+      "behoefte": 141
+    },
+    "context": {
+      "contrast": 289,
+      "behoefte": 4
+    },
+    "structuur": {
+      "contrast": 28,
+      "behoefte": 146
+    },
+    "denken": {
+      "contrast": 348,
+      "behoefte": 7
+    },
+    "contact": {
+      "contrast": 350,
+      "behoefte": 7
+    },
+    "feedback": {
+      "contrast": 215,
+      "behoefte": 5
+    },
+    "spanning": {
+      "contrast": 255,
+      "behoefte": 6
+    },
+    "besluitvorming": {
+      "contrast": 178,
+      "behoefte": 5
+    },
+    "energieverlies": {
+      "contrast": 18,
+      "behoefte": 81
+    },
+    "misverstand": {
+      "contrast": 27,
+      "behoefte": 72
+    },
+    "aanspreken": {
+      "contrast": 3,
+      "behoefte": 30
+    },
+    "energie": {
+      "contrast": 11,
+      "behoefte": 22
+    }
+  }
+}

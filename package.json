@@ -22,7 +22,8 @@
     "valideer:foutafhandeling": "node scripts/valideer-foutafhandeling.mjs",
     "valideer:klantinhoud": "node scripts/valideer-klantinhoud.mjs",
     "valideer:regeldekking": "node scripts/valideer-regeldekking.mjs",
-    "lint": "eslint src scripts tests functions api"
+    "lint": "eslint src scripts tests functions api",
+    "meet:advies": "node scripts/meet-adviesmotor.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
