@@ -254,7 +254,34 @@ export const CONTRASTEN = {
     },
   },
   context: {
+    detail: {
+      veel: {
+        duiding: "Jij begint bij het concrete; je collega wil eerst snappen hoe het samenhangt. Een rij details zonder kader komt dan over als losse opdrachten.",
+        suggestie: "Zeg in twee zinnen waar dit vandaan komt voordat je naar het praktische gaat.",
+        voorbeeldzin: "Dit komt voort uit wat we in het najaar hebben afgesproken. Concreet betekent het dit.",
+      },
+      detail: {
+        duiding: "Jullie beginnen allebei bij het concrete. Dat werkt snel, maar jullie kunnen zo veel afspreken zonder dat iemand de vraag erachter heeft gesteld.",
+        suggestie: "Vraag een keer waar dit eigenlijk voor nodig is, voordat jullie het inrichten.",
+        voorbeeldzin: "Voordat we dit uitwerken: wat willen we er eigenlijk mee bereiken?",
+      },
+      kort: {
+        duiding: "Jij gaat graag de details in; je collega heeft aan een korte aanleiding genoeg. Wat voor jou zorgvuldig is, kan voor de ander te veel worden om te volgen.",
+        suggestie: "Geef de kern en zeg erbij dat de details er zijn wanneer de ander ze wil.",
+        voorbeeldzin: "Dit is de kern. De uitwerking staat in het document als je die wilt zien.",
+      },
+    },
     kort: {
+      detail: {
+        duiding: "Jij hebt aan een korte aanleiding genoeg; je collega wil weten wat het praktisch betekent. Jouw samenvatting laat dan precies weg wat de ander nodig heeft.",
+        suggestie: "Zeg er een zin bij over wat dit in het werk verandert.",
+        voorbeeldzin: "Kort gezegd gaat het hierom. Voor jouw werk betekent het dit.",
+      },
+      kort: {
+        duiding: "Jullie hebben allebei genoeg aan een korte aanleiding. Dat gaat snel, maar aannames blijven zo makkelijk onbesproken.",
+        suggestie: "Vraag een keer na of jullie hetzelfde voor ogen hebben voordat jullie verdergaan.",
+        voorbeeldzin: "We zijn er snel uit. Bedoelen we hetzelfde?",
+      },
       veel: {
         duiding: "Jij hebt aan een korte aanleiding genoeg; je collega wil eerst het grotere geheel. Wat voor jou volledig voelt, kan voor de ander te dun zijn.",
         suggestie: "Neem twee minuten extra voor het waarom voordat je je vraag stelt.",
@@ -262,6 +289,16 @@ export const CONTRASTEN = {
       },
     },
     veel: {
+      veel: {
+        duiding: "Jullie willen allebei eerst het grotere geheel. Dat geeft een gedeeld beeld, maar een gesprek kan daardoor pas aan het eind bij de vraag aankomen.",
+        suggestie: "Zeg aan het begin welke vraag er uiteindelijk ligt, en schets daarna de samenhang.",
+        voorbeeldzin: "Ik kom straks uit op een vraag. Eerst even waar dit vandaan komt.",
+      },
+      detail: {
+        duiding: "Jij begint bij het grotere geheel; je collega wil weten wat er praktisch verandert. Je achtergrond landt pas wanneer duidelijk is waar het in het werk over gaat.",
+        suggestie: "Noem eerst wat er concreet anders wordt, en geef de samenhang daarna.",
+        voorbeeldzin: "Concreet verandert dit voor jou. Als je wilt weten waarom, vertel ik dat erbij.",
+      },
       kort: {
         duiding: "Jij geeft graag het hele plaatje; je collega heeft aan een korte aanleiding genoeg. Je uitleg kan dan overkomen als omslachtig.",
         suggestie: "Begin bij je vraag en bied de achtergrond aan in plaats van hem te geven.",
@@ -535,7 +572,34 @@ export const CONTRASTEN = {
     },
   },
   feedback: {
+    voorbeeld: {
+      direct: {
+        duiding: "Jij bouwt het op met een voorbeeld; je collega hoort liever meteen waar het over gaat. Het voorbeeld voelt dan als een aanloop die het spannender maakt dan nodig.",
+        suggestie: "Zeg je punt in de eerste zin en gebruik het voorbeeld daarna als onderbouwing.",
+        voorbeeldzin: "Ik vond je reactie dinsdag te kort door de bocht. Ik leg uit waarom.",
+      },
+      voorbeeld: {
+        duiding: "Jullie werken allebei met concrete situaties. Dat maakt een gesprek precies, maar het kan ook blijven hangen bij wie wat wanneer deed.",
+        suggestie: "Spreek af dat het voorbeeld dient om af te spreken wat jullie de volgende keer doen.",
+        voorbeeldzin: "We weten nu allebei wat er gebeurd is. Wat doen we de volgende keer anders?",
+      },
+      rustig: {
+        duiding: "Jij brengt het met een voorbeeld erbij; je collega hoort feedback liever rustig en onder vier ogen. Een voorbeeld waar anderen bij waren, kan dan voelen als een afrekening.",
+        suggestie: "Kies een moment zonder anderen erbij, ook wanneer het voorbeeld uit een overleg komt.",
+        voorbeeldzin: "Heb je straks even? Ik wil terugkomen op dinsdag.",
+      },
+    },
     direct: {
+      direct: {
+        duiding: "Jullie zeggen het allebei graag zonder omhaal. Dat voorkomt misverstanden, maar een kort gesprek kan harder aankomen dan jullie allebei bedoelen.",
+        suggestie: "Zeg er een zin bij over waarom je het aankaart, dan blijft het een gesprek en geen oordeel.",
+        voorbeeldzin: "Ik zeg het direct, omdat ik denk dat je daar meer aan hebt.",
+      },
+      voorbeeld: {
+        duiding: "Jij zegt het graag in een zin; je collega heeft een concrete situatie nodig om het te plaatsen. Zonder dat voorbeeld klinkt jouw samenvatting als een oordeel.",
+        suggestie: "Noem een situatie en beschrijf wat je zag, voordat je zegt wat je ervan vindt.",
+        voorbeeldzin: "Dinsdag in het overleg zag ik iets gebeuren. Mag ik daarover iets zeggen?",
+      },
       rustig: {
         duiding: "Jij zegt het graag direct; je collega hoort feedback liever rustig en onder vier ogen. Dezelfde boodschap komt dan heel anders aan.",
         suggestie: "Kies het moment zorgvuldiger dan de woorden.",
@@ -543,6 +607,16 @@ export const CONTRASTEN = {
       },
     },
     rustig: {
+      voorbeeld: {
+        duiding: "Jij neemt er rustig de tijd voor; je collega wil weten over welke situatie het precies gaat. Zonder voorbeeld blijft jouw zorgvuldigheid vaag.",
+        suggestie: "Noem de situatie vroeg in het gesprek, dan weet de ander waar het over gaat.",
+        voorbeeldzin: "Ik wil het hebben over hoe dinsdag ging. Heb je daar even tijd voor?",
+      },
+      rustig: {
+        duiding: "Jullie willen er allebei rustig de tijd voor nemen. Dat is prettig, maar een gesprek kan daardoor blijven opschuiven tot het niet meer actueel is.",
+        suggestie: "Zet het in de agenda in plaats van te wachten op een goed moment.",
+        voorbeeldzin: "Zullen we er donderdag een half uur voor nemen?",
+      },
       direct: {
         duiding: "Jij brengt feedback graag rustig; je collega hoort het liever zonder omhaal. Je zorgvuldige aanloop kan dan spannender maken dan nodig.",
         suggestie: "Zeg in de eerste zin waar het over gaat.",

@@ -13,7 +13,7 @@ import { BEHOEFTEN, CONTRASTEN } from '../src/data/app/adviesblokken.js';
 // De vier kenmerken die in de meeste adviezen opduiken. Hier is de dekking
 // volledig gemaakt; raakt er één zoek, dan valt een advies ongemerkt terug op
 // de algemene tekst en merkt niemand dat de kwaliteit zakt.
-const VOLLEDIG = ['contact', 'spanning', 'denken', 'besluitvorming'];
+const VOLLEDIG = ['contact', 'spanning', 'denken', 'besluitvorming', 'feedback', 'context'];
 
 const paren = (kenmerk) => {
   const opties = Object.keys(BEHOEFTEN[kenmerk]);
