@@ -11,6 +11,8 @@ import { KAN_VASTHOUDEN, LOOPTIJD_DAGEN } from "../../lib/app/experimenten";
 import { beoordeelAdviessessie, logAdviessessie } from "../../lib/app/opslag";
 import { vraagAdvies, vraagDuoadvies, vraagGroepsadvies } from "../../lib/app/advies/adviesService";
 import { blokIdsVan, vergelijkMetEerder } from "../../lib/app/advies/eerderGezien";
+import { VOORBEHOUD } from "../../data/app/waarom";
+import "../../styles/samenwerken.css";
 import { situatiesPerGroep, titelVan } from "../../data/app/situaties";
 import { collegasVan, onderscheidendeZinnen } from "../../lib/app/collegas";
 import { MINIMUM_GROEP } from "../../lib/app/advies/groepsregels";
@@ -815,26 +817,41 @@ export default function Samenwerken() {
               </details>
             )}
 
+            {/* Niet iedereen wil weten waarom. Wie vlak voor een gesprek even
+                kijkt heeft genoeg aan wat hij kan doen; wie voor de vierde
+                keer advies vraagt over dezelfde collega heeft die drie punten
+                al gezien, en vindt de waarde juist hier. Vandaar een uitklap
+                en niet nog een alinea in het advies zelf. */}
             {advies.soort !== "groep" && (
               <details className="tk-verdieping">
-                <summary>Waarop is dit advies gebaseerd?</summary>
-                <ul style={{ margin: "10px 0 0", paddingLeft: 20, lineHeight: 1.75 }}>
-                  {(advies.blokken || []).map((b) => (
-                    <li key={b.kenmerkId} style={{ marginBottom: 6 }}>
-                      <strong>{b.kenmerk}</strong>
-                      {" — "}
-                      {b.zelfGedeeld
-                        ? "zelf gedeeld met dit team"
-                        : "afgeleid uit een toegevoegd profiel, niet bevestigd"}
-                    </li>
-                  ))}
-                </ul>
-                {(advies.blokken || []).length === 0 && (
+                <summary>Waarom dit advies bij jullie past</summary>
+                {(advies.blokken || []).length === 0 ? (
                   <p style={{ margin: "10px 0 0", lineHeight: 1.7 }}>
                     Er is nog niets gedeeld waar dit advies op kan rusten.
                   </p>
+                ) : (
+                  <ol className="sw-waarom">
+                    {advies.blokken.map((b) => (
+                      <li key={b.kenmerkId} className="sw-waarom-punt">
+                        <p className="sw-waarom-kop">
+                          {b.kenmerk}
+                          <span className="sw-waarom-bron">
+                            {b.soort === "contrast" ? "jullie allebei · " : ""}
+                            {b.zelfGedeeld ? "zelf gedeeld" : "afgeleid uit een profiel, niet bevestigd"}
+                          </span>
+                        </p>
+                        {b.waarom && <p className="sw-waarom-werking">{b.waarom.werking}</p>}
+                        {b.waarom && (
+                          <p className="sw-waarom-theorie">
+                            <strong>{b.waarom.theorie}</strong> — {b.waarom.grond}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
                 )}
-                <p className="tk-fijn" style={{ margin: "12px 0 0" }}>{advies.transparantie}</p>
+                <p className="tk-fijn" style={{ margin: "14px 0 0" }}>{advies.transparantie}</p>
+                <p className="tk-fijn" style={{ margin: "8px 0 0" }}>{VOORBEHOUD}</p>
               </details>
             )}
 

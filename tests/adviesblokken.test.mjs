@@ -9,6 +9,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BEHOEFTEN, CONTRASTEN } from '../src/data/app/adviesblokken.js';
+import { WAAROM, VOORBEHOUD } from '../src/data/app/waarom.js';
+import { steltAdviesSamen } from '../src/lib/app/advies/regels.js';
 
 // De vier kenmerken die in de meeste adviezen opduiken. Hier is de dekking
 // volledig gemaakt; raakt er één zoek, dan valt een advies ongemerkt terug op
@@ -81,5 +83,55 @@ test('een duiding benoemt allebei de kanten', () => {
           `${kenmerk}: ${mijn} x ${hun} -- een contrast hoort over jullie samen te gaan, niet alleen over de ander`);
       }
     }
+  }
+});
+
+/* ─────────────────────────────── de verdiepingslaag */
+
+test('elk kenmerk met adviesteksten heeft ook een uitleg waarom het werkt', () => {
+  const zonder = Object.keys(BEHOEFTEN).filter((k) => !WAAROM[k]);
+  assert.deepEqual(zonder, [], 'zonder uitleg blijft de uitklap bij dit punt leeg');
+});
+
+test('een uitleg is compleet en noemt de theorie bij naam', () => {
+  for (const [kenmerk, u] of Object.entries(WAAROM)) {
+    for (const veld of ['werking', 'theorie', 'grond']) {
+      assert.equal(typeof u[veld], 'string', `${kenmerk} mist ${veld}`);
+      assert.ok(u[veld].trim().length > 0, `${kenmerk} heeft een lege ${veld}`);
+    }
+    assert.ok(u.theorie.length <= 70, `${kenmerk}: de theorienaam is te lang voor een regel`);
+  }
+});
+
+// Insights Discovery is beschermd materiaal en bovendien zelf gebouwd op
+// oudere psychologie. Wat hier staat is die oudere laag; het mag nooit op
+// naam van Insights komen te staan, en Insights-tekst hoort hier niet.
+test('de verdieping presenteert geen algemene psychologie als Insights Discovery', () => {
+  for (const [kenmerk, u] of Object.entries(WAAROM)) {
+    const alles = `${u.werking} ${u.theorie} ${u.grond}`.toLowerCase();
+    assert.ok(!/insights/.test(alles), `${kenmerk} noemt Insights in de theorie-onderbouwing`);
+    for (const kleur of ['fiery red', 'sunshine yellow', 'earth green', 'cool blue', 'kleurenergie']) {
+      assert.ok(!alles.includes(kleur), `${kenmerk} gebruikt beschermde terminologie: ${kleur}`);
+    }
+  }
+});
+
+test('het voorbehoud staat er en zegt dat dit geen vaststelling is', () => {
+  assert.ok(VOORBEHOUD.length > 40);
+  assert.ok(/geen uitspraak over hoe iemand in elkaar zit/.test(VOORBEHOUD));
+});
+
+test('de uitleg komt mee met de blokken van een advies', () => {
+  const zelf = (kenmerkId, waarde) => ({ kenmerkId, waarde, bron: 'user_confirmation' });
+  const advies = steltAdviesSamen({
+    mijnKenmerken: [zelf('tempo', 'snel'), zelf('contact', 'taak')],
+    hunKenmerken: [zelf('tempo', 'bedachtzaam'), zelf('contact', 'relatie')],
+    situatieId: 'besluit-nemen',
+    naamAnder: 'Anouk',
+  });
+  assert.ok(advies.blokken.length > 0);
+  for (const b of advies.blokken) {
+    assert.ok(b.waarom, `blok ${b.kenmerkId} heeft geen uitleg`);
+    assert.equal(typeof b.waarom.werking, 'string');
   }
 });

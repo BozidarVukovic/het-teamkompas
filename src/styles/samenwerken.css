@@ -1,0 +1,57 @@
+/* Het samenwerkscherm.
+
+   Dit scherm leunde volledig op app.css. De verdiepingslaag hieronder is
+   alleen hier van toepassing, dus die staat apart -- zoals beheer.css en
+   teamomgeving.css dat ook doen. */
+
+/* ── waarom dit advies bij jullie past ──────────────────────────────
+   De verdiepingslaag. Per punt drie dingen onder elkaar: waar het over gaat
+   en waar het vandaan komt, waarom de aanpak werkt, en welke theorie eronder
+   ligt. Die laatste regel staat bewust lichter: wie hem overslaat mist niets
+   van het praktische. */
+
+.sw-waarom {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.sw-waarom-punt + .sw-waarom-punt {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--tk-lijn) 60%, transparent);
+}
+
+.sw-waarom-kop {
+  margin: 0 0 6px;
+  font-weight: 650;
+}
+
+/* Waar dit punt vandaan komt hoort bij de kop, maar mag die niet overstemmen.
+   Op een smal scherm onder de naam in plaats van erachter. */
+.sw-waarom-bron {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--tk-zacht);
+  font-size: var(--tk-t-mini);
+  font-weight: 400;
+}
+
+@media (max-width: 520px) {
+  .sw-waarom-bron {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+.sw-waarom-werking {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.sw-waarom-theorie {
+  margin: 8px 0 0;
+  color: var(--tk-zacht);
+  font-size: var(--tk-t-klein);
+  line-height: 1.65;
+}

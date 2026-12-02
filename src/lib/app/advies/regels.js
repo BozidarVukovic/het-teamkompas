@@ -30,6 +30,7 @@ import { situatie } from "../../../data/app/situaties.js";
 import { sectie } from "../../../data/app/handleiding.js";
 import { BEHOEFTEN, CONTRASTEN, ADVIESKADER } from "../../../data/app/adviesblokken.js";
 import { actieVoor } from "../../../data/app/acties.js";
+import { waaromBij } from "../../../data/app/waarom.js";
 
 // Drie punten die helpen, hooguit twee dingen om op te letten. Meer dan dat
 // onthoudt niemand vlak voor een gesprek.
@@ -254,6 +255,10 @@ export function steltAdviesSamen({
     kenmerkId: b.kenmerkId,
     hunWaarde: b.hunWaarde,
     zelfGedeeld: b.zelfGedeeld !== false,
+    // Waarom deze aanpak werkt, en welke theorie eronder ligt. Gaat mee met
+    // het blok in plaats van dat het scherm het opzoekt: dan is het mee te
+    // testen en hoeft de interface niets te weten van de inhoud.
+    waarom: waaromBij(b.kenmerkId),
     duiding: metNaam(b.zelfGedeeld === false && b.duidingAfgeleid ? b.duidingAfgeleid : b.duiding, naamAnder),
     suggestie: metNaam(b.suggestie, naamAnder),
     voorbeeldzin: b.voorbeeldzin,
