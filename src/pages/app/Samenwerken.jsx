@@ -10,6 +10,7 @@ import { useApp } from "../../lib/app/AppContext";
 import { KAN_VASTHOUDEN, LOOPTIJD_DAGEN } from "../../lib/app/experimenten";
 import { beoordeelAdviessessie, logAdviessessie } from "../../lib/app/opslag";
 import { vraagAdvies, vraagDuoadvies, vraagGroepsadvies } from "../../lib/app/advies/adviesService";
+import { blokIdsVan, vergelijkMetEerder } from "../../lib/app/advies/eerderGezien";
 import { situatiesPerGroep, titelVan } from "../../data/app/situaties";
 import { collegasVan, onderscheidendeZinnen } from "../../lib/app/collegas";
 import { MINIMUM_GROEP } from "../../lib/app/advies/groepsregels";
@@ -174,6 +175,7 @@ export default function Samenwerken() {
   const [advies, setAdvies] = useState(null);
   const [sessieId, setSessieId] = useState(null);
   const [beoordeeld, setBeoordeeld] = useState(null);
+  const [eerderGezien, setEerderGezien] = useState(null);
   const [toelichting, setToelichting] = useState("");
   const [toelichtingVerstuurd, setToelichtingVerstuurd] = useState(false);
 
@@ -326,11 +328,21 @@ export default function Samenwerken() {
       setAdvies(uitkomst);
       setBeoordeeld(null);
       setExperimentGestart(false);
+
+      // Wat hiervan al eerder over deze collega langskwam, weten we van het
+      // apparaat zelf. Over wie een advies ging wordt nergens bewaard, en dat
+      // blijft zo -- dit komt niet verder dan deze browser.
+      const getoond = blokIdsVan(uitkomst);
+      setEerderGezien(
+        !isDuo && !isGroep && geselecteerd[0] ? vergelijkMetEerder(geselecteerd[0].sleutel, getoond) : null
+      );
+
       try {
         const id = await logAdviessessie({
           uid: gebruiker.uid,
           situatieId: situatie,
           aantalBlokken: (uitkomst.blokken || uitkomst.uiteen || []).length,
+          blokken: getoond,
         });
         setSessieId(id);
       } catch {
@@ -420,14 +432,15 @@ export default function Samenwerken() {
     setAdvies(null);
     setSessieId(null);
     setBeoordeeld(null);
+    setEerderGezien(null);
     setToelichting("");
     setToelichtingVerstuurd(false);
   };
 
-  const beoordeel = async (bruikbaar) => {
-    setBeoordeeld(bruikbaar);
+  const beoordeel = async (bruikbaar, reden) => {
+    setBeoordeeld(reden === "bekend" ? "bekend" : bruikbaar);
     try {
-      await beoordeelAdviessessie(sessieId, bruikbaar);
+      await beoordeelAdviessessie(sessieId, bruikbaar, "", reden);
     } catch {
       /* een oordeel is prettig om te weten, maar nooit blokkerend */
     }
@@ -1049,12 +1062,31 @@ export default function Samenwerken() {
             )}
           </div>
 
+          {/* Eerlijk zijn over het plafond. Over één collega weet de motor een
+              begrensd aantal dingen; wie dat zelf moet ontdekken concludeert
+              dat de app niets nieuws meer weet. Dit komt van dit apparaat --
+              over wie een advies ging staat nergens opgeslagen. */}
+          {eerderGezien && gekozen && (
+            <p className="tk-fijn" style={{ marginTop: 16 }}>
+              {eerderGezien.allesBekend
+                ? `Deze punten kreeg je eerder ook over ${voornaam(gekozen.naam, "je collega")}. Een andere situatie kiezen helpt niet altijd: wat hier staat komt uit wat jullie allebei gedeeld hebben. Vul je profiel of je handleiding aan, dan heeft dit advies meer om mee te werken.`
+                : `${eerderGezien.bekend.length === 1 ? "Eén punt hiervan zag" : `${eerderGezien.bekend.length} punten hiervan zag`} je eerder al over ${voornaam(gekozen.naam, "je collega")}; de rest is nieuw.`}
+            </p>
+          )}
+
           <div className="tk-kaart">
             <h2>Heb je hier iets aan?</h2>
             {beoordeeld === null ? (
+              /* Drie knoppen en niet twee. Een advies dat klopt maar dat je al
+                 kende is niet onbruikbaar, dus met alleen ja en nee drukt
+                 iedereen op ja -- en dan is juist de klacht waar het om gaat
+                 onzichtbaar in de cijfers. */
               <div className="tk-knoppen">
                 <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={() => beoordeel(true)}>
                   Ja, hier kan ik mee verder
+                </button>
+                <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={() => beoordeel(true, "bekend")}>
+                  Dit kende ik al
                 </button>
                 <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={() => beoordeel(false)}>
                   Nee, niet echt
@@ -1063,9 +1095,11 @@ export default function Samenwerken() {
             ) : (
               <>
                 <p style={{ marginBottom: 0 }}>
-                  {beoordeeld
-                    ? "Fijn. We bewaren alleen dát je het bruikbaar vond, niet waar het over ging."
-                    : "Duidelijk. We bewaren alleen dát het niet paste, niet waar het over ging."}
+                  {beoordeeld === "bekend"
+                    ? "Goed om te weten. Dat je dit al kende is precies wat we willen horen; we bewaren alleen dát, niet waar het over ging."
+                    : beoordeeld
+                      ? "Fijn. We bewaren alleen dát je het bruikbaar vond, niet waar het over ging."
+                      : "Duidelijk. We bewaren alleen dát het niet paste, niet waar het over ging."}
                 </p>
 
                 {/* Dát iets niet paste zegt weinig; wat er miste zegt alles.

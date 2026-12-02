@@ -18,6 +18,7 @@ import MijnHandleiding from "./MijnHandleiding";
 import MijnTeam from "./MijnTeam";
 import MijnDoelen from "./MijnDoelen";
 import Beheer from "./Beheer";
+import Adviescijfers from "./Adviescijfers";
 import { isAan } from "../../lib/app/onderdelen";
 import Teamomgeving from "./Teamomgeving";
 import Teambeeld from "./Teambeeld";
@@ -140,6 +141,9 @@ function Poort() {
         <Route path="handleiding" element={<MijnHandleiding />} />
         <Route path="doelen" element={<AlsOnderdeelAan id="kwartaaldoelen"><MijnDoelen /></AlsOnderdeelAan>} />
         <Route path="beheer" element={<Beheer />} />
+        {/* Alleen de makers; het scherm stuurt een ander meteen terug, en de
+            databaseregels laten een ander de cijfers sowieso niet lezen. */}
+        <Route path="adviescijfers" element={<Adviescijfers />} />
         <Route path="team" element={<MijnTeam />} />
         <Route path="teamomgeving" element={<Teamomgeving />} />
         <Route path="teamomgeving/:onderdeelId" element={<Teamomgeving />} />

@@ -716,21 +716,38 @@ export async function verwijderProfiellid({ orgId, teamId, id }) {
 /**
  * Legt vast dát er advies is gevraagd, nooit wát er geadviseerd is en over wie.
  * Bedoeld om te leren of de app werkt, niet om gedrag te volgen.
+ *
+ * `blokken` zijn de id's van de getoonde tekstblokken -- "tempo", "contact".
+ * Dat is geen uitzondering op de regel hierboven: een blok-id is de naam van
+ * een algemene tekst uit adviesblokken.js en wijst niemand aan. Zonder deze
+ * id's is niet vast te stellen dat dezelfde twaalf teksten blijven rondgaan,
+ * en dat is precies wat we willen weten.
  */
-export async function logAdviessessie({ uid, situatieId, aantalBlokken }) {
+export async function logAdviessessie({ uid, situatieId, aantalBlokken, blokken }) {
   const ref = doc(collection(db, "adviessessies"));
   await setDoc(ref, {
     uid,
     situatieId,
     aantalBlokken: aantalBlokken || 0,
+    blokken: (Array.isArray(blokken) ? blokken : [])
+      .filter((id) => typeof id === "string" && id)
+      .slice(0, 12),
     opgevraagdOp: serverTimestamp(),
   });
   return ref.id;
 }
 
-export async function beoordeelAdviessessie(sessieId, bruikbaar, toelichting) {
+/**
+ * Het oordeel over een advies.
+ *
+ * `reden` onderscheidt "klopt wel maar kende ik al" van een gewoon ja. Zonder
+ * dat onderscheid verdwijnt juist de klacht waar het om gaat: een herhaald
+ * advies is niet onjuist, dus wie alleen ja of nee kan kiezen drukt op ja.
+ */
+export async function beoordeelAdviessessie(sessieId, bruikbaar, toelichting, reden) {
   if (!sessieId) return;
   const velden = { bruikbaar };
+  if (reden === "bekend") velden.reden = "bekend";
   // Alleen wat iemand echt heeft ingetypt slaan we op; een leeg veld is geen
   // antwoord en hoort niet als lege string in de database te belanden.
   const tekst = String(toelichting || "").trim();
@@ -835,8 +852,14 @@ export async function haalAdviessessies() {
       uid: g.uid || null,
       situatieId: g.situatieId || null,
       bruikbaar: typeof g.bruikbaar === "boolean" ? g.bruikbaar : null,
+      reden: g.reden || null,
+      blokken: Array.isArray(g.blokken) ? g.blokken : [],
       toelichting: g.toelichting || "",
-      opgevraagdOp: g.opgevraagdOp || null,
+      // Een Firestore-tijdstempel sorteert niet als tekst. Voor de cijfers is
+      // alleen de volgorde nodig, dus hier meteen naar ISO.
+      opgevraagdOp: g.opgevraagdOp && g.opgevraagdOp.toDate
+        ? g.opgevraagdOp.toDate().toISOString()
+        : g.opgevraagdOp || null,
     };
   });
 }

@@ -1,0 +1,91 @@
+/* Wat de adviezen doen -- alleen voor de makers.
+
+   Een leesscherm, geen dashboard om in te werken: staven die zich verhouden
+   tot de hoogste waarde in hun eigen lijst, zodat je in één blik ziet of er
+   één tekst bovenuit steekt. Geen kleuren per categorie -- het gaat hier om
+   verhoudingen en niet om soorten. */
+
+.ac-kerncijfers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.ac-kerncijfers li {
+  font-size: var(--tk-t-klein);
+  color: var(--tk-zacht);
+}
+
+.ac-kerncijfers strong {
+  display: block;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--tk-tekst);
+}
+
+.ac-lijst {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ac-rij {
+  display: grid;
+  grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 2.5em;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.ac-label {
+  overflow: hidden;
+  font-size: var(--tk-t-klein);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-baan {
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tk-lijn) 60%, transparent);
+}
+
+.ac-staaf {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--tk-teal);
+}
+
+.ac-aantal {
+  font-size: var(--tk-t-klein);
+  color: var(--tk-zacht);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-toelichtingen {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.ac-toelichtingen li {
+  margin-bottom: 8px;
+  font-size: var(--tk-t-klein);
+}
+
+/* Op een smal scherm past een label van elf tekens naast een staaf niet meer
+   zonder dat allebei onleesbaar worden. Dan het label erboven. */
+@media (max-width: 560px) {
+  .ac-rij {
+    grid-template-columns: minmax(0, 1fr) 2.5em;
+  }
+
+  .ac-label {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+}
