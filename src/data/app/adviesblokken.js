@@ -270,7 +270,34 @@ export const CONTRASTEN = {
     },
   },
   denken: {
+    wisselend: {
+      alleen: {
+        duiding: "Bij jou hangt het van het onderwerp af; je collega denkt eerst voor zichzelf na. Begin je hardop, dan loop je vooruit op iemand die nog niet zover is.",
+        suggestie: "Geef het onderwerp vooraf mee, ook wanneer je zelf wel meteen kunt.",
+        voorbeeldzin: "Denk er rustig over na, ik hoor het morgen wel.",
+      },
+      wisselend: {
+        duiding: "Bij jullie allebei hangt het van het onderwerp af. Dat geeft ruimte, maar jullie kunnen er ook allebei van uitgaan dat de ander het wel aangeeft.",
+        suggestie: "Zeg aan het begin welke van de twee dit voor jou is.",
+        voorbeeldzin: "Dit is er voor mij een om even over na te denken.",
+      },
+      hardop: {
+        duiding: "Bij jou hangt het van het onderwerp af; je collega denkt het beste in gesprek. Kom je met een afgerond voorstel, dan valt er voor de ander niets meer te denken.",
+        suggestie: "Laat bewust een stuk open wanneer het onderwerp zich daarvoor leent.",
+        voorbeeldzin: "Ik heb een richting, maar nog geen uitgewerkt plan. Denk je mee?",
+      },
+    },
     hardop: {
+      wisselend: {
+        duiding: "Jij denkt het beste in gesprek; bij je collega hangt het van het onderwerp af. Hardop denken komt dan soms over als een standpunt terwijl je nog zoekt.",
+        suggestie: "Zeg erbij dat je nog aan het denken bent.",
+        voorbeeldzin: "Ik denk even hardop, dit is nog geen conclusie.",
+      },
+      hardop: {
+        duiding: "Jullie denken allebei het beste in gesprek. Dat levert veel op, maar zelden een besluit, en achteraf weet niemand precies wat er is afgesproken.",
+        suggestie: "Schrijf aan het eind op waar jullie op uitkomen, al is het een regel.",
+        voorbeeldzin: "Even vastleggen: waar komen we op uit?",
+      },
       alleen: {
         duiding: "Jij denkt hardop; je collega denkt eerst voor zichzelf. In een gesprek betekent dat vaak dat jij het woord hebt en de ander later pas met een reactie komt.",
         suggestie: "Stel je vraag en laat daarna een stilte vallen, ook als die ongemakkelijk voelt.",
@@ -278,6 +305,16 @@ export const CONTRASTEN = {
       },
     },
     alleen: {
+      alleen: {
+        duiding: "Jullie denken allebei eerst voor jezelf na. Een overleg kan dan stil verlopen terwijl jullie allebei iets te zeggen hebben, alleen nog niet.",
+        suggestie: "Stuur het onderwerp vooraf en bespreek het pas daarna.",
+        voorbeeldzin: "Ik stuur je vooraf waar het over gaat, dan hebben we er allebei over nagedacht.",
+      },
+      wisselend: {
+        duiding: "Jij denkt eerst voor jezelf na; bij je collega hangt het van het onderwerp af. Daar valt niet naar te raden.",
+        suggestie: "Vraag aan het begin of dit iets is om nu te bespreken of om eerst apart over na te denken.",
+        voorbeeldzin: "Wil je hier nu over sparren, of zal ik het je eerst sturen?",
+      },
       hardop: {
         duiding: "Jij denkt eerst voor jezelf; je collega denkt hardop. Wat hij of zij zegt is dan niet altijd een standpunt, maar denkwerk.",
         suggestie: "Vraag of iets een gedachte of een conclusie is voordat je erop reageert.",
@@ -286,7 +323,34 @@ export const CONTRASTEN = {
     },
   },
   contact: {
+    beide: {
+      relatie: {
+        duiding: "Jij begint met iets persoonlijks en gaat dan naar de inhoud; je collega heeft aan dat eerste stuk meer. Stap je te snel over, dan komt het zakelijk over terwijl je dat niet bedoelt.",
+        suggestie: "Wacht met de overstap tot de ander ook iets heeft teruggevraagd.",
+        voorbeeldzin: "En hoe gaat het verder met jou?",
+      },
+      beide: {
+        duiding: "Jullie doen allebei hetzelfde: eerst even persoonlijk, dan de inhoud. Dit is de combinatie waar het zelden misgaat.",
+        suggestie: "Let er alleen op dat het bij drukte niet het eerste is wat wegvalt; juist dan is het de moeite.",
+        voorbeeldzin: "Even kort: hoe gaat het? En dan door naar het onderwerp.",
+      },
+      taak: {
+        duiding: "Jij begint graag met iets persoonlijks; je collega liever meteen bij de inhoud. Dat de ander snel ter zake komt is geen afstandelijkheid.",
+        suggestie: "Houd de opening kort en bewaar het bijpraten voor na afloop.",
+        voorbeeldzin: "Ik begin meteen bij het onderwerp, dan hebben we achteraf nog even tijd.",
+      },
+    },
     taak: {
+      beide: {
+        duiding: "Jij begint het liefst meteen bij de inhoud; je collega heeft eerst een kort persoonlijk moment nodig. Die ene minuut kost jou weinig en scheelt de ander veel.",
+        suggestie: "Stel een vraag over hoe het gaat en wacht het antwoord af voordat je begint.",
+        voorbeeldzin: "Hoe is je week tot nu toe? Daarna wil ik het over het voorstel hebben.",
+      },
+      taak: {
+        duiding: "Jullie gaan allebei meteen van start. Dat werkt efficiënt, maar als er iets tussen jullie scheef zit komt dat zo niet snel ter sprake.",
+        suggestie: "Plan een keer een overleg zonder agenda.",
+        voorbeeldzin: "Zullen we een keer bijpraten zonder onderwerp?",
+      },
       relatie: {
         duiding: "Jij begint graag meteen bij de inhoud; voor je collega hoort even bijpraten bij goed samenwerken. Meteen ter zake komen kan dan afstandelijk overkomen.",
         suggestie: "Neem de eerste minuut voor hoe het gaat. Dat kost weinig en verandert de rest van het gesprek.",
@@ -294,6 +358,16 @@ export const CONTRASTEN = {
       },
     },
     relatie: {
+      relatie: {
+        duiding: "Jullie beginnen allebei graag met even bijpraten. Dat maakt het contact makkelijk, maar een overleg van een half uur kan er zo voor de helft aan opgaan.",
+        suggestie: "Spreek af tot hoe laat het bijpraten duurt, dan hoeft niemand het gesprek af te kappen.",
+        voorbeeldzin: "Zullen we eerst even bijpraten en om kwart over bij het onderwerp beginnen?",
+      },
+      beide: {
+        duiding: "Jij praat graag eerst even bij; je collega doet dat ook, maar korter. Dat gaat meestal goed, tot jij nog in dat gesprek zit terwijl de ander al is overgestapt.",
+        suggestie: "Laat de ander het moment van overstappen bepalen en ga daarin mee.",
+        voorbeeldzin: "Zeg het maar wanneer je naar het onderwerp wilt.",
+      },
       taak: {
         duiding: "Jij begint graag persoonlijk; je collega wil meteen bij de inhoud. Je opening kan dan aanvoelen als uitstel.",
         suggestie: "Benoem kort waar het gesprek over gaat en houd het bijpraten voor daarna.",
@@ -302,7 +376,61 @@ export const CONTRASTEN = {
     },
   },
   spanning: {
+    uitleg: {
+      stiller: {
+        duiding: "Jij gaat meer uitleggen; je collega wordt stiller. Je vult de stilte met uitleg, en de ander komt er steeds minder tussen.",
+        suggestie: "Stel een vraag en laat de stilte staan tot er antwoord komt.",
+        voorbeeldzin: "Ik heb veel gezegd. Wat vind jij ervan?",
+      },
+      sneller: {
+        duiding: "Jij gaat meer uitleggen; je collega wordt directer. Jouw uitleg klinkt dan als verdediging, en de reactie wordt nog korter.",
+        suggestie: "Zeg je punt in een zin en wacht af.",
+        voorbeeldzin: "Kort gezegd: dit is wat ik ervan vind.",
+      },
+      terugtrekken: {
+        duiding: "Jij gaat meer uitleggen; je collega heeft ruimte nodig. Meer woorden maken het dan juist moeilijker om terug te komen.",
+        suggestie: "Rond af en spreek een moment af, in plaats van het nu helemaal uit te praten.",
+        voorbeeldzin: "Ik laat het hierbij. Zullen we er later deze week op terugkomen?",
+      },
+      uitleg: {
+        duiding: "Jullie gaan allebei meer uitleggen als het spannend wordt. Het gesprek wordt dan lang zonder dat er iets wordt besloten.",
+        suggestie: "Spreek af dat jullie allebei eerst in een zin zeggen wat je wilt, en pas daarna toelichten.",
+        voorbeeldzin: "Zullen we allebei eerst in een zin zeggen wat we willen?",
+      },
+    },
+    terugtrekken: {
+      stiller: {
+        duiding: "Jij hebt ruimte nodig; je collega wordt stiller. Stap je uit het gesprek, dan blijft de ander met een onuitgesproken punt achter.",
+        suggestie: "Zeg dat je even ruimte neemt en wanneer je terugkomt, anders leest de ander het als afhaken.",
+        voorbeeldzin: "Ik wil hier even over nadenken. Morgenochtend kom ik erop terug.",
+      },
+      sneller: {
+        duiding: "Jij hebt ruimte nodig; je collega wordt juist directer. Hoe meer afstand jij neemt, hoe steviger de ander aandringt.",
+        suggestie: "Benoem dat je niet afhaakt maar tijd nodig hebt.",
+        voorbeeldzin: "Ik loop niet weg voor dit gesprek. Ik heb even tijd nodig om het goed te zeggen.",
+      },
+      terugtrekken: {
+        duiding: "Jullie nemen allebei afstand wanneer het spannend wordt. Dan is het gesprek voorbij zonder dat iemand het heeft beeindigd, en komt het er vaak niet meer van.",
+        suggestie: "Leg vast wanneer jullie verdergaan voordat jullie uit elkaar gaan.",
+        voorbeeldzin: "Laten we hier nu mee stoppen en het vrijdag afmaken.",
+      },
+      uitleg: {
+        duiding: "Jij hebt ruimte nodig; je collega gaat meer uitleggen. Die uitleg houdt het gesprek gaande op het moment dat jij er juist even uit wilt.",
+        suggestie: "Zeg wat je nodig hebt in plaats van het gesprek te laten doorlopen.",
+        voorbeeldzin: "Je hoeft het me niet verder uit te leggen, ik snap het. Ik wil er even over nadenken.",
+      },
+    },
     sneller: {
+      sneller: {
+        duiding: "Jullie worden allebei directer als het spannend wordt. Dat klinkt al snel hard terwijl geen van beiden boos is.",
+        suggestie: "Spreek af dat jullie bij een verhitte uitwisseling pauzeren in plaats van door te gaan.",
+        voorbeeldzin: "We gaan allebei op scherp. Vijf minuten pauze?",
+      },
+      uitleg: {
+        duiding: "Jij wordt directer; je collega gaat meer uitleggen. Jouw kortheid klinkt dan als ongeduld, en daar komt nog meer uitleg van.",
+        suggestie: "Laat merken dat je het begrepen hebt voordat je je eigen punt maakt.",
+        voorbeeldzin: "Ik volg je. Mag ik zeggen hoe ik het zie?",
+      },
       stiller: {
         duiding: "Jij wordt directer als de spanning oploopt; je collega wordt stiller. Dat versterkt elkaar: hoe directer jij wordt, hoe stiller de ander.",
         suggestie: "Vertraag bewust en stel een vraag in plaats van je punt te herhalen.",
@@ -315,6 +443,21 @@ export const CONTRASTEN = {
       },
     },
     stiller: {
+      stiller: {
+        duiding: "Jullie worden allebei stiller wanneer de spanning oploopt. Dan lijkt het alsof iets is uitgepraat terwijl er niets is gezegd.",
+        suggestie: "Spreek af dat wie als eerste merkt dat het stil wordt, dat hardop benoemt.",
+        voorbeeldzin: "We worden allebei stil. Zal ik beginnen met wat ik lastig vind?",
+      },
+      terugtrekken: {
+        duiding: "Jij wordt stiller; je collega heeft ruimte nodig. Jullie wachten dan allebei af, en het blijft liggen tot het groter is geworden.",
+        suggestie: "Spreek een moment af om erop terug te komen voordat jullie uit elkaar gaan.",
+        voorbeeldzin: "Laten we er nu geen conclusie aan verbinden. Donderdag verder?",
+      },
+      uitleg: {
+        duiding: "Jij wordt stiller; je collega gaat juist meer uitleggen. Hoe stiller jij wordt, hoe meer de ander praat, en dat versterkt zichzelf.",
+        suggestie: "Onderbreek vriendelijk en zeg wat je nodig hebt, al is het alleen even tijd.",
+        voorbeeldzin: "Ik snap wat je bedoelt. Ik heb even een moment nodig om te zeggen hoe ik het zie.",
+      },
       sneller: {
         duiding: "Jij wordt stiller als de spanning oploopt; je collega wordt directer. Jouw stilte wordt dan makkelijk gelezen als instemming.",
         suggestie: "Zeg hardop dat je even nodig hebt, in plaats van te zwijgen.",
@@ -323,7 +466,34 @@ export const CONTRASTEN = {
     },
   },
   besluitvorming: {
+    waarom: {
+      meepraten: {
+        duiding: "Jij wilt weten waarom; je collega wil erover kunnen meepraten. Een goede uitleg achteraf komt voor de ander te laat.",
+        suggestie: "Vraag wat de ander ervan vindt voordat het besluit vastligt.",
+        voorbeeldzin: "Voordat ik hier een knoop over doorhak: wat vind jij ervan?",
+      },
+      waarom: {
+        duiding: "Jullie willen allebei de afweging kennen. Dat voorkomt misverstanden, maar het gesprek kan lang bij het waarom blijven hangen.",
+        suggestie: "Spreek af wanneer het van uitleggen naar kiezen gaat.",
+        voorbeeldzin: "We snappen allebei de afweging. Zullen we nu kiezen?",
+      },
+      knoop: {
+        duiding: "Jij wilt de afweging kennen; je collega wil vooral een besluit. Jouw vragen klinken dan als twijfel terwijl je alleen wilt begrijpen.",
+        suggestie: "Zeg erbij waarom je het vraagt.",
+        voorbeeldzin: "Ik ben niet tegen, ik wil alleen snappen waarom we dit zo doen.",
+      },
+    },
     knoop: {
+      waarom: {
+        duiding: "Jij hebt liever een besluit dan een lang gesprek; je collega wil de afweging kennen. Hak je snel de knoop door, dan haakt de ander af omdat hij niet weet waarop.",
+        suggestie: "Noem in twee zinnen waarom je hiervoor kiest voordat je om instemming vraagt.",
+        voorbeeldzin: "Ik kies hiervoor omdat het anders tot februari blijft liggen. Kun je daarin mee?",
+      },
+      knoop: {
+        duiding: "Jullie hakken allebei liever snel de knoop door. Dat gaat lekker, tot blijkt dat jullie iets hebben besloten zonder dat iemand de nadelen heeft genoemd.",
+        suggestie: "Vraag een keer hardop wat er mis kan gaan voordat jullie het vastleggen.",
+        voorbeeldzin: "We zijn er snel uit. Wat zou er mis kunnen gaan?",
+      },
       meepraten: {
         duiding: "Jij hakt liever een knoop door; je collega wil erover meegepraat hebben. Een snel besluit kan dan later alsnog terugkomen.",
         suggestie: "Vraag om een reactie voordat je besluit, ook als het maar vijf minuten kost.",
@@ -331,6 +501,16 @@ export const CONTRASTEN = {
       },
     },
     meepraten: {
+      meepraten: {
+        duiding: "Jullie willen allebei kunnen meepraten voordat er iets vastligt. Dat werkt, zolang duidelijk is wie het besluit uiteindelijk neemt.",
+        suggestie: "Spreek vooraf af wie de knoop doorhakt als jullie er samen niet uitkomen.",
+        voorbeeldzin: "Als we er vrijdag niet uit zijn, beslis jij dan?",
+      },
+      waarom: {
+        duiding: "Jij wilt kunnen meepraten; je collega wil vooral weten waarom. Leg je alleen de uitkomst uit, dan mist de ander de afweging en jij het gesprek.",
+        suggestie: "Deel je afweging hardop, dan krijgen jullie allebei waar je op zit te wachten.",
+        voorbeeldzin: "Dit is hoe ik ertegenaan kijk en waarom. Wat zie jij?",
+      },
       knoop: {
         duiding: "Jij wilt meepraten over besluiten; je collega hakt liever door. Je inbreng komt dan soms te laat.",
         suggestie: "Zeg vooraf dat je wilt meedenken en wanneer je dat doet.",
