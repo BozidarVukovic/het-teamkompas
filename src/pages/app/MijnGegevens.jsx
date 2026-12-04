@@ -8,6 +8,7 @@ import { useApp } from "../../lib/app/AppContext";
 import { exporteerEigenGegevens, haalProfielleden, haalTeamleden } from "../../lib/app/opslag";
 import { magAllesVerwijderen } from "../../lib/app/teamrollen";
 import { gedeeldeKenmerken as gedeeldeKenmerkenVoor } from "../../lib/app/telling";
+import { alsLeesbarePagina } from "../../lib/app/gegevensExport";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
 
@@ -67,19 +68,46 @@ export default function MijnGegevens() {
   ).size;
   const geschrevenSecties = Object.values(handleiding).filter((s) => s && s.tekst).length;
 
-  const exporteer = () =>
-    voerUit("je gegevens downloaden", async () => {
-      const gegevens = await exporteerEigenGegevens(gebruiker.uid);
-      const blob = new Blob([JSON.stringify(gegevens, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "mijn-teamkompas-gegevens.json";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, "Je gegevens zijn gedownload.");
+  const bewaarBestand = (inhoud, type, bestandsnaam) => {
+    const blob = new Blob([inhoud], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = bestandsnaam;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  // Twee bestanden uit dezelfde gegevens. De pagina is om te lezen: hij opent
+  // in elke browser en gaat met Cmd+P naar PDF. Het JSON-bestand is om mee te
+  // nemen naar een ander systeem, en dat is wat de AVG met overdraagbaarheid
+  // bedoelt. Dat laatste stond hier als enige knop, waardoor "meenemen wat van
+  // jou is" een bestand opleverde dat niemand kon openen.
+  const exporteer = (vorm) =>
+    voerUit(
+      "je gegevens downloaden",
+      async () => {
+        const gegevens = await exporteerEigenGegevens(gebruiker.uid);
+        if (vorm === "json") {
+          bewaarBestand(
+            JSON.stringify(gegevens, null, 2),
+            "application/json",
+            "mijn-teamkompas-gegevens.json"
+          );
+          return;
+        }
+        bewaarBestand(
+          alsLeesbarePagina(gegevens, { naam, email: gebruiker && gebruiker.email }),
+          "text/html;charset=utf-8",
+          "mijn-teamkompas-gegevens.html"
+        );
+      },
+      vorm === "json"
+        ? "Je gegevens zijn gedownload als JSON-bestand."
+        : "Je gegevens zijn gedownload. Open het bestand in je browser; printen naar pdf kan met Cmd+P."
+    );
 
   return (
     <div className="tk-inhoud">
@@ -179,10 +207,26 @@ export default function MijnGegevens() {
 
       <div className="tk-kaart">
         <h2>Meenemen</h2>
-        <p>Download alles wat er van je bewaard wordt als één bestand.</p>
-        <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={exporteer} disabled={bezig}>
+        <p>
+          Download alles wat er van je bewaard wordt als één pagina: je punten, je handleiding, met
+          wie je wat deelt, en wanneer je advies hebt opgevraagd. Je kunt hem openen in je browser
+          en printen of opslaan als pdf.
+        </p>
+        <button
+          type="button"
+          className="tk-knop tk-knop-rand tk-knop-klein"
+          onClick={() => exporteer("pagina")}
+          disabled={bezig}
+        >
           Mijn gegevens downloaden
         </button>
+        <p className="tk-fijn" style={{ marginTop: 12, marginBottom: 0 }}>
+          Wil je ze meenemen naar een ander systeem?{" "}
+          <button type="button" className="tk-tekstknop" onClick={() => exporteer("json")} disabled={bezig}>
+            Download ze als JSON-bestand
+          </button>
+          . Daarin staat precies hetzelfde, in een vorm die software kan lezen.
+        </p>
       </div>
 
       <div className="tk-kaart">
