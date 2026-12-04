@@ -17,7 +17,7 @@ export default function Melding({ melding, onSluiten = null }) {
 
   return (
     <div
-      className={`tk-melding ${fout ? "tk-melding-fout" : "tk-melding-goed"}`}
+      className={`tk-melding tk-melding-rij ${fout ? "tk-melding-fout" : "tk-melding-goed"}`}
       role={fout ? "alert" : "status"}
     >
       <span>{inhoud.tekst}</span>

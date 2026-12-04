@@ -25,7 +25,18 @@ export const BRONNEN = [
 
 export const BRON_GEWICHT = Object.fromEntries(BRONNEN.map((b) => [b.id, b.gewicht]));
 
-/** Antwoord op de vraag of een afgeleid kenmerk klopt. */
+/**
+ * Hoe stellig een kenmerk is bevestigd.
+ *
+ * Het scherm vraagt dit niet meer apart: je kiest één van de drie regels en
+ * daarmee is het punt beantwoord ("sterk"). Twee keuzes achter elkaar voor één
+ * vraag maakten er negen mogelijkheden van, en dat is precies waar mensen op
+ * afhaken.
+ *
+ * "soms" blijft hier staan omdat er profielen zijn waarin het is opgeslagen;
+ * de adviesregels wegen het nog steeds. "nee" blijft de uitweg voor wie zich in
+ * geen van de drie regels herkent.
+ */
 export const BEVESTIGING = [
   { id: "sterk", label: "Ja, dat klopt", gewicht: 1 },
   { id: "soms", label: "Soms", gewicht: 0.6 },
@@ -45,7 +56,7 @@ export const KENMERKEN = [
     id: "tempo",
     categorie: "werkritme",
     label: "Tempo bij besluiten",
-    vraag: "Je profiel suggereert dat je bij belangrijke besluiten graag eerst tijd hebt om na te denken. Herken je dit?",
+    vraag: "Werk je bij belangrijke besluiten graag vlot naar een knoop toe, of wil je eerst tijd om na te denken?",
     opties: [
       { id: "snel", label: "Ik werk graag snel naar een besluit toe", deelbaarAls: "Ik werk graag vlot naar een besluit toe." },
       { id: "gemiddeld", label: "Dat hangt van het onderwerp af", deelbaarAls: "Hoe snel ik wil beslissen hangt bij mij van het onderwerp af." },

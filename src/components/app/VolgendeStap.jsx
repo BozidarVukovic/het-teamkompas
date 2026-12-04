@@ -36,7 +36,15 @@ function Stippen({ nu }) {
   );
 }
 
-export default function VolgendeStap({ variant = "klein", verbergAls = null }) {
+/**
+ * De volgende stap onder een scherm.
+ *
+ * `klaarTerug` is voor de schermen van je eigen profiel. Daar eindigde dit blok
+ * met "Samenwerken met...", en dat las als advies over het invullen van het
+ * scherm waar je op stond. Wie klaar is met zijn profiel wil terug naar het
+ * overzicht, niet door naar een adviesvraag.
+ */
+export default function VolgendeStap({ variant = "klein", verbergAls = null, klaarTerug = false }) {
   const {
     gebruiker,
     kenmerken,
@@ -62,6 +70,26 @@ export default function VolgendeStap({ variant = "klein", verbergAls = null }) {
 
   // Op de pagina waar de stap toch al naartoe wijst, voegt hij niets toe.
   if (verbergAls && verbergAls === stap.id) return null;
+
+  if (klaarTerug && stap.klaar) {
+    return (
+      <div
+        className="tk-kaart"
+        style={{ borderColor: "rgba(0,168,150,0.35)", background: "var(--tk-navy-3)", marginTop: 26 }}
+      >
+        <div className="tk-label" style={{ color: "var(--tk-teal)", marginBottom: 8 }}>
+          Klaar met dit deel
+        </div>
+        <h2 style={{ margin: "0 0 6px" }}>Dit staat</h2>
+        <p>Je kunt het altijd nog aanpassen. Terug naar het overzicht om te zien wat er nog open staat.</p>
+        <div className="tk-knoppen">
+          <Link className="tk-knop" to="/app/ik">
+            Terug naar Ik
+          </Link>
+        </div>
+      </div>
+    );
+  }
   if (teamOverzicht.laden && variant === "groot") {
     return (
       <div className="tk-kaart">

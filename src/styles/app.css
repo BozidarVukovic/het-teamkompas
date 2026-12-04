@@ -1831,7 +1831,10 @@ a.tk-optie {
 }
 
 /* Een melding heeft ruimte voor een kruisje rechts. */
-.tk-melding {
+/* Alleen een melding mét kruisje is een rij. Zonder deze grens kreeg elk blok
+   dat .tk-melding als omhulsel gebruikt zijn inhoud naast elkaar in plaats van
+   onder elkaar -- zo stonden de regels uit het Insights-profiel in kolommen. */
+.tk-melding-rij {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -2109,6 +2112,34 @@ a.tk-optie {
    lopende zin, en een raakvlak van 44 duwt de regel uit elkaar. Een woord in
    een zin tik je aan zoals je een link in een zin aantikt — daar geldt de
    regel voor losstaande knoppen niet. */
+/* Het i'tje bij "delen met je team". Klein, rond en stil: het is een uitleg
+   voor wie hem zoekt, geen tweede knop naast de keuze. */
+.tk-waarom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin-left: 2px;
+  border: 1px solid var(--tk-lijn);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tk-zacht);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.tk-waarom:hover,
+.tk-waarom:focus-visible {
+  border-color: var(--tk-teal);
+  color: var(--tk-teal);
+}
+
 .tk-tekstknop {
   /* Geen vulling maar wel hoogte: het raakvlak hoort 44 pixels te zijn, ook
      als de tekst er maar de helft van vult. De negatieve zijmarge houdt de

@@ -11,19 +11,21 @@
 //   3. gedeeld   — je teamgenoten kunnen er rekening mee houden
 //
 // Twaalf kenmerken maal drie is zesendertig punten. Wie zijn Insights-profiel
-// uploadt zit meteen op een derde; wie alles naloopt op twee derde; wie deelt op
-// honderd procent. Die volgorde is precies de volgorde waarin het werkt.
+// uploadt zit meteen op de helft; wie alles naloopt op honderd procent.
 //
-// Eén uitzondering: wie een team begeleidt, doet er zelf niet aan mee. Delen is
-// dan niet iets wat je nog moet doen maar iets wat niet van toepassing is. Voor
-// die persoon telt de derde stap niet mee — anders staat er "je deelt er 0 van
-// de 12" over een team waar hij helemaal niet in zit.
+// Delen telt bewust niet mee in dat getal. Het deed dat wel, en dan kwam wie
+// niets deelde nooit boven de 67 uit: een percentage dat zich als een oordeel
+// laat lezen, terwijl privé houden een geldige keuze is. Je profiel is af als
+// het is ingevuld en nagelopen. Hoeveel je deelt staat er los naast, want het
+// zegt iets anders: niet hoe af jouw profiel is, maar hoeveel je teamgenoten
+// eraan hebben.
 
 import { KENMERK_IDS } from "../../data/app/kenmerken.js";
 import { SECTIES } from "../../data/app/handleiding.js";
 import { telKenmerken, sleutelVan } from "./telling.js";
 
-export const STAPPEN_PER_KENMERK = 3;
+// Invullen en nalopen. Delen is de derde stap in de app, maar niet in dit getal.
+export const STAPPEN_PER_KENMERK = 2;
 
 export const TE_DOEN = ["ingevuld", "nagelopen", "gedeeld"];
 
@@ -64,9 +66,8 @@ export function bepaalVoortgang({
   (kenmerken || []).forEach((k) => {
     if (k && k.kenmerkId) perId[k.kenmerkId] = k;
   });
-  const stappen = ikBegeleid ? STAPPEN_PER_KENMERK - 1 : STAPPEN_PER_KENMERK;
-  const behaald = ingevuld + nagelopen + (ikBegeleid ? 0 : gedeeld);
-  const totaal = van * stappen;
+  const behaald = ingevuld + nagelopen;
+  const totaal = van * STAPPEN_PER_KENMERK;
   const percentage = totaal === 0 ? 0 : Math.round((behaald / totaal) * 100);
 
   const secties = SECTIES.filter((s) => handleiding[s.id] && handleiding[s.id].tekst).length;
@@ -77,6 +78,7 @@ export function bepaalVoortgang({
       label: "Ingevuld",
       aantal: ingevuld,
       van,
+      telMee: true,
       uitleg: "Bij hoeveel van de twaalf punten staat een antwoord.",
       knop: "Invullen wat nog leeg is",
       naar: "/app/profiel?doen=ingevuld",
@@ -86,7 +88,8 @@ export function bepaalVoortgang({
       label: "Nagelopen",
       aantal: nagelopen,
       van,
-      uitleg: "Hoeveel punten jij hebt bevestigd. Wat uit je Insights-profiel komt is een suggestie tot jij zegt dat het klopt.",
+      telMee: true,
+      uitleg: "Hoeveel punten je zelf hebt nagelopen. Wat uit je Insights-profiel komt is een suggestie tot jij er een regel bij kiest.",
       knop: "Nalopen wat nog open staat",
       naar: "/app/profiel?doen=nagelopen",
     },
@@ -99,8 +102,9 @@ export function bepaalVoortgang({
             label: "Gedeeld",
             aantal: gedeeld,
             van,
+            telMee: false,
             uitleg:
-              "Hoeveel punten je teamgenoten kunnen zien. Zonder delen kan niemand er rekening mee houden.",
+              "Hoeveel punten je teamgenoten kunnen zien. Hoe meer je deelt, hoe gerichter het advies dat zij over de samenwerking met jou krijgen. Dit telt niet mee in de 100%: privé houden is een keuze, geen onvoltooide stap.",
             knop: "Delen wat nog niet gedeeld is",
             naar: "/app/profiel?doen=gedeeld",
           },
@@ -140,15 +144,18 @@ export function bepaalVoortgang({
 export function voortgangInEenZin(voortgang) {
   if (!voortgang || voortgang.percentage === 0) return "Je profiel is nog leeg.";
   if (voortgang.compleet) {
-    return voortgang.ikBegeleid
-      ? "Je profiel is compleet. Je begeleidt dit team, dus je deelt er zelf niets mee."
-      : "Je profiel is compleet en gedeeld met je team.";
+    if (voortgang.ikBegeleid) {
+      return "Je profiel is compleet. Je begeleidt dit team, dus je deelt er zelf niets mee.";
+    }
+    return voortgang.gedeeld >= voortgang.van
+      ? "Je profiel is compleet en je deelt alles met je team."
+      : `Je profiel is compleet. Je deelt er ${voortgang.gedeeld} van de ${voortgang.van} met je team.`;
   }
   if (voortgang.ingevuld < voortgang.van) {
     return `Er staat bij ${voortgang.ingevuld} van de ${voortgang.van} punten een antwoord.`;
   }
   if (voortgang.nagelopen < voortgang.van) {
-    return `Alles is ingevuld. Je hebt ${voortgang.nagelopen} van de ${voortgang.van} punten zelf bevestigd.`;
+    return `Alles is ingevuld. Je hebt ${voortgang.nagelopen} van de ${voortgang.van} punten zelf nagelopen.`;
   }
   return `Alles is ingevuld en nagelopen. Je deelt er ${voortgang.gedeeld} van de ${voortgang.van}.`;
 }

@@ -141,7 +141,7 @@ function Experiment({ experiment, opTerugblik }) {
       {experiment.terugblikOp && uitkomstLabel && (
         <p style={{ marginBottom: 0 }}>
           <strong>{uitkomstLabel}</strong>
-          {experiment.tekst ? ` — ${experiment.tekst}` : ""}
+          {experiment.tekst ? `: ${experiment.tekst}` : ""}
         </p>
       )}
 
@@ -347,7 +347,9 @@ export default function Ik() {
         <h2 className="tk-groep-kop">Over mij</h2>
         <div className="tk-groep-lijst">
           <Regel
-            naar="/app/profiel"
+            // Niet naar het profiel maar naar de stap die aan de beurt is. Wie
+            // hier klikt wil verder, niet eerst zoeken waar hij gebleven was.
+            naar={voortgang.volgende ? voortgang.volgende.naar : "/app/profiel"}
             titel="Mijn profiel"
             uitleg={
               ikBegeleid

@@ -170,7 +170,7 @@ export default function MijnGegevens() {
         </div>
         <p className="tk-fijn" style={{ marginTop: 12 }}>
           Van een adviessessie bewaren we dát je advies hebt opgevraagd, bij welke situatie, en of
-          je het bruikbaar vond — nooit over wie het ging of wat er stond. Vond je een advies niet
+          je het bruikbaar vond. Nooit over wie het ging of wat er stond. Vond je een advies niet
           bruikbaar, dan kun je er één zin bij schrijven; die lezen de makers van de app om het
           advies te verbeteren. Je teamgenoten en je beheerder zien daar niets van. Er is geen
           scoring, geen ranglijst en geen profilering.
@@ -198,7 +198,7 @@ export default function MijnGegevens() {
         {ophalenMislukt && (
           <p className="tk-fijn">
             Je teams konden niet worden nagekeken, dus deze knop blijft dicht. Probeer het straks
-            opnieuw — verwijderen zonder die controle kan een team achterlaten dat niemand meer kan
+            opnieuw. Verwijderen zonder die controle kan een team achterlaten dat niemand meer kan
             beheren.
           </p>
         )}

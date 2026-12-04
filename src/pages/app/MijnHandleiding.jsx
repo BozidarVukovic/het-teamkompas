@@ -1,7 +1,7 @@
 // Mijn hand-in-handleiding: tien korte stukjes in je eigen woorden.
 //
-// Volledig optioneel. Wie hem invult, krijgt per stukje een concept op basis
-// van de kenmerken die al bekend zijn — als startpunt, nooit als eindtekst.
+// Volledig optioneel. Wie hem invult, vindt per stukje al een concept op basis
+// van de kenmerken die al bekend zijn: een startpunt, nooit een eindtekst.
 
 import { useMemo, useState } from "react";
 import { useApp } from "../../lib/app/AppContext";
@@ -12,10 +12,17 @@ import { SECTIES, conceptVoorSectie } from "../../data/app/handleiding";
 import { bepaalWaarden } from "../../lib/app/advies/regels";
 
 function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatschappen, bewaar }) {
-  const [tekst, setTekst] = useState((opgeslagen && opgeslagen.tekst) || "");
+  // Staat er nog niets, dan begint het vak met het concept uit je profiel. Niet
+  // als grijze suggestie eronder maar als tekst waar je in kunt typen: wie hier
+  // komt, hoeft alleen nog te bevestigen of bij te stellen.
+  const bewaardeTekst = (opgeslagen && opgeslagen.tekst) || "";
+  const [tekst, setTekst] = useState(bewaardeTekst || concept || "");
   const { bezig, melding, voerUit, wisMelding } = useActie();
   const [bewaardOp, setBewaardOp] = useState(false);
   const [toonProfiel, setToonProfiel] = useState(false);
+
+  // Nog niet bewaard en nog niet aangeraakt: wat je ziet is het concept.
+  const isConcept = Boolean(concept) && !bewaardeTekst && tekst === concept;
 
   const gedeeldMet = (opgeslagen && opgeslagen.gedeeldMet) || [];
 
@@ -29,7 +36,11 @@ function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatsc
     );
     if (!gelukt) return;
     setBewaardOp(true);
-    setTimeout(() => setBewaardOp(false), 2200);
+  };
+
+  const schrijf = (nieuweTekst) => {
+    setTekst(nieuweTekst);
+    setBewaardOp(false);
   };
 
   return (
@@ -55,7 +66,7 @@ function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatsc
             <button
               type="button"
               className="tk-knop tk-knop-rand tk-knop-klein"
-              onClick={() => setTekst(klaargezet.tekst)}
+              onClick={() => schrijf(klaargezet.tekst)}
             >
               In het tekstvak zetten
             </button>
@@ -63,7 +74,7 @@ function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatsc
               <button
                 type="button"
                 className="tk-knop tk-knop-rand tk-knop-klein"
-                onClick={() => setTekst(`${tekst.trim()} ${klaargezet.tekst}`)}
+                onClick={() => schrijf(`${tekst.trim()} ${klaargezet.tekst}`)}
               >
                 Eronder plakken
               </button>
@@ -75,22 +86,38 @@ function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatsc
       <textarea
         className="tk-tekstvak"
         value={tekst}
-        onChange={(e) => setTekst(e.target.value)}
+        onChange={(e) => schrijf(e.target.value)}
         placeholder={sectie.voorbeeld}
         aria-label={sectie.titel}
       />
 
+      {isConcept && (
+        <p className="tk-fijn" style={{ margin: "8px 0 0" }}>
+          Dit is een concept op basis van je profiel. Het staat pas in je handleiding als je het
+          bewaart. Pas het aan in je eigen woorden, of maak het leeg.
+        </p>
+      )}
+
       <div className="tk-knoppen" style={{ marginTop: 12 }}>
         <button type="button" className="tk-knop tk-knop-klein" onClick={() => opslaan()} disabled={bezig}>
-          {bewaardOp ? "Bewaard" : "Bewaren"}
+          {bewaardOp ? "Bewaard" : isConcept ? "Zo bewaren" : "Bewaren"}
         </button>
-        {concept && (
+        {tekst && (
           <button
             type="button"
             className="tk-knop tk-knop-rand tk-knop-klein"
-            onClick={() => setTekst(concept)}
+            onClick={() => schrijf("")}
           >
-            Concept overnemen
+            Leegmaken
+          </button>
+        )}
+        {concept && tekst !== concept && (
+          <button
+            type="button"
+            className="tk-knop tk-knop-rand tk-knop-klein"
+            onClick={() => schrijf(concept)}
+          >
+            Concept terugzetten
           </button>
         )}
       </div>
@@ -116,7 +143,7 @@ function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatsc
                     type="button"
                     className="tk-knop tk-knop-rand tk-knop-klein"
                     style={{ flex: "0 0 auto", padding: "3px 10px", fontSize: "var(--tk-t-fijn)" }}
-                    onClick={() => setTekst(tekst ? `${tekst.trim()} ${punt}` : punt)}
+                    onClick={() => schrijf(tekst ? `${tekst.trim()} ${punt}` : punt)}
                   >
                     Neem over
                   </button>
@@ -126,12 +153,6 @@ function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatsc
             </div>
           )}
         </div>
-      )}
-
-      {concept && !tekst && (
-        <p className="tk-fijn" style={{ marginTop: 10 }}>
-          Concept op basis van je profiel: “{concept}”
-        </p>
       )}
 
       {tekst && (
@@ -179,7 +200,16 @@ export default function MijnHandleiding() {
   const deelbareTeams = (lidmaatschappen || []).filter(
     (l) => !(begeleideTeams || []).includes(`${l.orgId}/${l.teamId}`)
   );
-  const uitProfiel = (profiel && profiel.insightsTeksten) || {};
+  // Hoogstens drie regels per stukje. Bij "hoe je mij het beste bereikt" stonden
+  // er acht en bij het stukje ernaast geen enkele; dat leest als willekeur en
+  // maakt het stukje dat er wél een rij heeft meteen te zwaar.
+  const alleProfielteksten = (profiel && profiel.insightsTeksten) || {};
+  const uitProfiel = Object.fromEntries(
+    Object.entries(alleProfielteksten).map(([id, regels]) => [
+      id,
+      Array.isArray(regels) ? regels.slice(0, 3) : regels,
+    ])
+  );
 
   const waarden = useMemo(() => bepaalWaarden(kenmerken), [kenmerken]);
 
@@ -217,7 +247,7 @@ export default function MijnHandleiding() {
               )
             }
           >
-            Ik ben ze langsgelopen — weghalen
+            Ik ben ze langsgelopen, weghalen
           </button>
         </div>
       )}
@@ -239,7 +269,7 @@ export default function MijnHandleiding() {
         />
       ))}
 
-      <VolgendeStap />
+      <VolgendeStap klaarTerug />
 
       <p className="tk-fijn tk-voetnoot">
         Wat je hier deelt, komt woordelijk bij je teamgenoten terecht. Schrijf dus op wat je ook

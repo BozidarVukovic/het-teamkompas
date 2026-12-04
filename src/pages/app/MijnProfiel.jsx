@@ -9,12 +9,12 @@
 // Beide leiden tot dezelfde twaalf kenmerken, en in beide gevallen geldt: bij
 // elk punt staat waar het vandaan komt, en jij bepaalt per punt of je het deelt.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import Vingerafdruk from "../../components/app/Vingerafdruk";
 import { kleurenOmTeDelen } from "../../lib/app/vingerafdruk";
-import { BEVESTIGING, BRONNEN, CATEGORIEEN, KENMERKEN } from "../../data/app/kenmerken";
+import { BRONNEN, CATEGORIEEN, KENMERKEN } from "../../data/app/kenmerken";
 import { KLEUREN, insightsSamenvatting, kleur } from "../../lib/app/insights";
 import InsightsUpload from "../../components/app/InsightsUpload";
 import Voortgang from "../../components/app/Voortgang";
@@ -85,9 +85,13 @@ function KenmerkRij({
   open,
   onOpen,
   onKies,
-  onBevestig,
+  onGeenVan,
   onDelen,
 }) {
+  // Eén zin uitleg bij het delen, op te vragen met het i'tje. Hoveren werkt op
+  // een laptop; op een telefoon is er niets om overheen te gaan, dus een tik
+  // moet hem ook openen.
+  const [uitlegOpen, setUitlegOpen] = useState(false);
   const gekozenOptie = huidig && huidig.waarde ? kenmerk.opties.find((o) => o.id === huidig.waarde) : null;
   const ingevuld = gekozenOptie && huidig.bevestigd !== "nee";
 
@@ -98,7 +102,7 @@ function KenmerkRij({
 
   // Dicht is er ruimte voor één woord rechts. Wat je moet weten in volgorde:
   // is het ingevuld, klopt het volgens jou, en wie ziet het.
-  const stand = !ingevuld ? "" : !huidig.bevestigd ? "Nog bevestigen" : zichtbaarheid.label;
+  const stand = !ingevuld ? "" : !huidig.bevestigd ? "Nog nalopen" : zichtbaarheid.label;
   const standKlaar = Boolean(ingevuld && huidig.bevestigd && zichtbaarheid.gedeeld);
 
   return (
@@ -143,20 +147,18 @@ function KenmerkRij({
             ))}
           </div>
 
-          {gekozenOptie && (
-            <div className="tk-knoppen" style={{ marginTop: 12 }}>
-              {BEVESTIGING.map((b) => (
-                <button
-                  key={b.id}
-                  type="button"
-                  className={`tk-knop tk-knop-klein ${huidig.bevestigd === b.id ? "" : "tk-knop-rand"}`}
-                  onClick={() => onBevestig(kenmerk.id, b.id)}
-                >
-                  {b.label}
-                </button>
-              ))}
-            </div>
-          )}
+          {/* De uitweg die eerst "Nee, dat klopt niet" heette. Stil, want hij is
+              er voor de uitzondering. Als derde even grote knop maakte hij van
+              één keuze er negen: drie regels maal drie bevestigingen, terwijl er
+              maar één vraag ligt. */}
+          <button
+            type="button"
+            className="tk-tekstknop"
+            style={{ marginTop: 10 }}
+            onClick={() => onGeenVan(kenmerk.id)}
+          >
+            {ingevuld ? "Toch geen van deze drie" : "Geen van deze drie past bij mij"}
+          </button>
 
           {ingevuld && deelbareTeams.length > 0 && (
             <div style={{ marginTop: 12 }}>
@@ -173,6 +175,22 @@ function KenmerkRij({
                   </label>
                 );
               })}
+              <button
+                type="button"
+                className="tk-waarom"
+                aria-expanded={uitlegOpen}
+                title="Waarom delen ertoe doet"
+                onClick={() => setUitlegOpen((aan) => !aan)}
+              >
+                <span aria-hidden="true">i</span>
+                <span className="tk-verborgen">Waarom delen ertoe doet</span>
+              </button>
+              {uitlegOpen && (
+                <p className="tk-fijn" style={{ margin: "8px 0 0" }}>
+                  Je teamgenoten krijgen alleen advies over de samenwerking met jou op basis van wat
+                  je deelt. Hoe meer punten open staan, hoe raker dat advies is. Uitvinken kan altijd.
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -205,11 +223,11 @@ function Kleurenkeuze() {
     <h2>Je kleuren bij je naam</h2>
     <div className="tk-kleurenrij">
       <Vingerafdruk kleuren={aan ? kleuren : null} naam="" />
-      {!aan && <span className="tk-fijn">Staat uit — je teamgenoten zien geen kleuren bij je naam.</span>}
+      {!aan && <span className="tk-fijn">Staat uit. Je teamgenoten zien geen kleuren bij je naam.</span>}
     </div>
     <p>
       {aan
-        ? "Dit staat achter je naam in de ledenlijst van je team. Je teamgenoten zien de verhouding tussen de vier kleuren en de volgorde — niet je type, niet de tekst van je profiel, en niet wat eruit is afgeleid."
+        ? "Dit staat achter je naam in de ledenlijst van je team. Je teamgenoten zien de verhouding tussen de vier kleuren en de volgorde. Niet je type, niet de tekst van je profiel, en niet wat eruit is afgeleid."
         : "Je teamgenoten zien alleen je naam. De kleuren blijven op je eigen account staan en worden voor de vertaling naar samenwerkingspunten gewoon gebruikt."}
     </p>
     <div className="tk-knoppen">
@@ -324,13 +342,42 @@ export default function MijnProfiel() {
           ? "delen"
           : null;
 
+  // Waar de punten beginnen. Zonder dit stond je na elke keuze weer bovenaan,
+  // terwijl het werk eronder ligt: "alle twaalf punten tonen" liet de knop zien
+  // die je net had ingedrukt, en niet de punten. Dat was de lus die Dennis vond.
+  const puntenRef = useRef(null);
+
+  const naarDePunten = () => {
+    const el = puntenRef.current;
+    if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start" });
+  };
+
+  // Kom je binnen op een stap ("nalopen wat nog open staat"), dan begint het
+  // scherm bij die stap en niet bij de samenvatting erboven.
+  useEffect(() => {
+    if (!doen) return;
+    naarDePunten();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [doen]);
+
   const toonAlles = () => {
     zoekParams.delete("doen");
     setZoekParams(zoekParams, { replace: true });
+    naarDePunten();
   };
 
   /* --------------------------------------------------------------- acties */
 
+  // De sleutels van de teams waar dit punt standaard mee wordt gedeeld. Delen
+  // staat aan tenzij je het uitzet: een profiel dat niemand kan zien levert geen
+  // advies op, en dat is waar het hele onderdeel voor bestaat. De keuze blijft
+  // van jou -- per punt een vinkje, en intrekken kan altijd.
+  const standaardGedeeld = () => deelbareTeams.map((l) => `${l.orgId}/${l.teamId}`);
+
+  // Zodra je zelf een regel aanwijst, is het punt beantwoord. Er komt geen
+  // tweede vraag achteraan: kiezen is bevestigen. Wat je al had gekozen bepaalt
+  // of het delen aan blijft staan, zodat een later ander antwoord niet stilletjes
+  // weer gaat delen wat je bewust had dichtgezet.
   const kiesWaarde = async (kenmerkId, waarde) => {
     setOpenPunt(null);
     const bestaand = perId[kenmerkId] || {};
@@ -339,18 +386,21 @@ export default function MijnProfiel() {
       waarde,
       bron: "manual",
       bevestigd: "sterk",
-      gedeeldMet: bestaand.gedeeldMet || [],
+      gedeeldMet: bestaand.bevestigd ? bestaand.gedeeldMet || [] : standaardGedeeld(),
     });
   };
 
-  const zetBevestiging = async (kenmerkId, bevestigd) => {
+  // Herkent iemand zich in geen van de drie, dan telt het punt niet mee en wordt
+  // het ook niet gedeeld. Het blijft wel beantwoord: het vraagt nergens meer
+  // aandacht, en je kunt er later alsnog een regel bij kiezen.
+  const geenVanDeze = async (kenmerkId) => {
     const bestaand = perId[kenmerkId];
-    if (!bestaand || !bestaand.waarde) return;
-    await bewaarKenmerk({
-      ...bestaand,
-      bevestigd,
-      gedeeldMet: bevestigd === "nee" ? [] : bestaand.gedeeldMet || [],
-    });
+    if (!bestaand || !bestaand.waarde) {
+      setOpenPunt(null);
+      return;
+    }
+    setOpenPunt(null);
+    await bewaarKenmerk({ ...bestaand, bevestigd: "nee", gedeeldMet: [] });
   };
 
   const wisselDelen = async (kenmerkId, teamSleutel) => {
@@ -374,7 +424,14 @@ export default function MijnProfiel() {
     if (open.length === 0) return;
     await voerUit(
       "je punten bevestigen",
-      () => bewaarMeerKenmerken(open.map((k) => ({ ...k, bevestigd: "sterk" }))),
+      () =>
+        bewaarMeerKenmerken(
+          open.map((k) => ({
+            ...k,
+            bevestigd: "sterk",
+            gedeeldMet: (k.gedeeldMet || []).length ? k.gedeeldMet : standaardGedeeld(),
+          }))
+        ),
       `${open.length} ${open.length === 1 ? "punt" : "punten"} bevestigd. Loop ze gerust nog een keer na; aanpassen kan altijd.`
     );
   };
@@ -408,7 +465,7 @@ export default function MijnProfiel() {
       soort: "goed",
       tekst:
         aantal > 0
-          ? `Klaar — ${aantal} punten ingevuld op basis van je profiel. Loop ze hieronder na en pas aan wat niet klopt.`
+          ? `Klaar. ${aantal} punten ingevuld op basis van je profiel. Loop ze hieronder na en pas aan wat niet klopt.`
           : "Je profiel is bewaard. Je eigen antwoorden hebben we laten staan.",
     });
   };
@@ -452,7 +509,7 @@ export default function MijnProfiel() {
     <div className="tk-inhoud">
       <h1 className="tk-kop">Mijn profiel</h1>
       <p className="tk-onderkop">
-        Niets hiervan is zichtbaar voor anderen, behalve wat je zelf deelt — en de
+        Niets hiervan is zichtbaar voor anderen, behalve wat je zelf deelt, en de
         kleuren van je profiel, die bij je naam in het team staan. Hieronder zie je
         wat dat is en kun je het uitzetten.
       </p>
@@ -472,7 +529,7 @@ export default function MijnProfiel() {
               : `Nog ${openPunten.length} ${openPunten.length === 1 ? "punt" : "punten"} te gaan`}
           </h2>
           <p>
-            Je ziet alleen de punten die hier nog om vragen — {onderdeel.aantal} van de{" "}
+            Je ziet alleen de punten die hier nog om vragen. {onderdeel.aantal} van de{" "}
             {onderdeel.van} zijn al {onderdeel.label.toLowerCase()}.
           </p>
           <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={toonAlles}>
@@ -487,9 +544,9 @@ export default function MijnProfiel() {
         <div className="tk-kaart tk-kaart-klaar">
           <h2>Klopt dit allemaal?</h2>
           <p>
-            Er staan {nalopen.open} {nalopen.open === 1 ? "punt" : "punten"} die je nog niet hebt
-            bevestigd. Herken je jezelf erin, bevestig ze dan in één keer — aanpassen kan daarna
-            nog steeds, punt voor punt.
+            Er staan nog {nalopen.open} {nalopen.open === 1 ? "punt" : "punten"} open uit je
+            Insights-profiel. Herken je jezelf erin, neem ze dan in één keer over. Aanpassen kan
+            daarna nog steeds, punt voor punt.
           </p>
           <div className="tk-knoppen">
             <button type="button" className="tk-knop tk-knop-klein" disabled={bezig} onClick={bevestigAlles}>
@@ -529,7 +586,7 @@ export default function MijnProfiel() {
                 if (aantal) {
                   setMelding({
                     soort: "goed",
-                    tekst: `Overgenomen — ${aantal} punten ingevuld. Loop ze hieronder na.`,
+                    tekst: `Overgenomen. ${aantal} punten ingevuld. Loop ze hieronder na.`,
                   });
                 }
               }}
@@ -578,6 +635,7 @@ export default function MijnProfiel() {
 
       {/* Vier lijsten van regels in plaats van vier volle kaarten met twaalf
           formulieren erin. Wat je ziet is je profiel; het invullen zit erachter. */}
+      <div ref={puntenRef}>
       {CATEGORIEEN.map((categorie) => {
         const groep = openPunten.filter((k) => k.categorie === categorie.id);
         if (groep.length === 0) return null;
@@ -596,7 +654,7 @@ export default function MijnProfiel() {
                   open={openPunt === k.id}
                   onOpen={() => setOpenPunt((h) => (h === k.id ? null : k.id))}
                   onKies={kiesWaarde}
-                  onBevestig={zetBevestiging}
+                  onGeenVan={geenVanDeze}
                   onDelen={wisselDelen}
                 />
               ))}
@@ -605,12 +663,14 @@ export default function MijnProfiel() {
         );
       })}
 
+      </div>
+
       {ikBegeleid && actiefTeam && (
         <div className="tk-kaart">
           <h2>Je begeleidt {actiefTeam.teamNaam || "dit team"}</h2>
           <p style={{ marginBottom: 0 }}>
             Je doet zelf niet mee in dit team, dus je deelt er niets mee. Je profiel blijft
-            gewoon van jou — en in teams waar je wél aan meedoet, kun je het delen zoals altijd.
+            gewoon van jou, en in teams waar je wél aan meedoet, kun je het delen zoals altijd.
           </p>
         </div>
       )}
@@ -619,8 +679,9 @@ export default function MijnProfiel() {
         <div className="tk-kaart">
           <h2>Klaar? Deel het met {actiefTeam.teamNaam || "je team"}</h2>
           <p>
-            Dit is de laatste stap. Je teamgenoten zien alleen wat je deelt, en altijd als leesbare
-            zin — nooit als score of etiket. Intrekken kan op elk moment.
+            Je teamgenoten zien alleen wat je deelt, en altijd als leesbare zin. Nooit als score of
+            etiket. Hoe meer je deelt, hoe gerichter het advies dat zij over de samenwerking met jou
+            krijgen. Intrekken kan op elk moment.
           </p>
           <p style={{ marginBottom: 12 }}>
             <strong>
@@ -645,11 +706,9 @@ export default function MijnProfiel() {
                 Niets delen
               </button>
             )}
-            {gedeeld > 0 && (
-              <Link className="tk-knop tk-knop-rand tk-knop-klein" to="/app/samenwerken">
-                Advies vragen
-              </Link>
-            )}
+            <Link className="tk-knop tk-knop-rand tk-knop-klein" to="/app/ik">
+              Terug naar Ik
+            </Link>
           </div>
         </div>
       )}

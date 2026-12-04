@@ -1,4 +1,4 @@
-// Hoe compleet is je profiel — als balk, met de drie onderdelen eronder.
+// Hoe compleet is je profiel: als balk, met de stappen eronder.
 //
 // Dezelfde component op het startscherm en boven aan je profiel, zodat het
 // getal overal gelijk is en je ziet dat je opschiet.
@@ -58,9 +58,8 @@ function Onderdeel({ onderdeel }) {
 
 export default function Voortgang({ variant = "groot", toonOnderdelen = true }) {
   const { kenmerken, actiefTeam, handleiding, ikBegeleid } = useApp();
-  // Begeleid je dit team, dan telt "gedeeld" niet mee — je doet er niet aan mee
-  // en deelt er dus niets. Zonder dit stond hier 67% met "je deelt er 0 van de
-  // 12" over een team waar de gebruiker helemaal niet in zit.
+  // Begeleid je dit team, dan staat het deelblok er niet: je doet er niet aan
+  // mee en deelt er dus niets.
   const voortgang = bepaalVoortgang({ kenmerken, actiefTeam, handleiding, ikBegeleid });
 
   return (
@@ -86,11 +85,28 @@ export default function Voortgang({ variant = "groot", toonOnderdelen = true }) 
 
       {toonOnderdelen && (
         <div style={{ marginTop: 8 }}>
-          {voortgang.onderdelen.map((o) => (
-            <Onderdeel key={o.id} onderdeel={o} />
-          ))}
+          {voortgang.onderdelen
+            .filter((o) => o.telMee)
+            .map((o) => (
+              <Onderdeel key={o.id} onderdeel={o} />
+            ))}
         </div>
       )}
+
+      {/* Delen staat los van het percentage en hoort dus ook los op het scherm:
+          een eigen kopje onder een eigen streep. Het zegt niet hoe af je profiel
+          is, maar hoeveel je teamgenoten eraan hebben. */}
+      {toonOnderdelen &&
+        voortgang.onderdelen
+          .filter((o) => !o.telMee)
+          .map((o) => (
+            <div key={o.id} style={{ marginTop: 18, paddingTop: 16, borderTop: "2px solid var(--tk-lijn)" }}>
+              <h3 style={{ margin: "0 0 2px", fontSize: "var(--tk-t-basis)" }}>
+                Wat je teamgenoten zien
+              </h3>
+              <Onderdeel onderdeel={{ ...o, label: "Gedeeld" }} />
+            </div>
+          ))}
 
       {voortgang.volgende && variant === "groot" && (
         <div className="tk-knoppen" style={{ marginTop: 16 }}>
