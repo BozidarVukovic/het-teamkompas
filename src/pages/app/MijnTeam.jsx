@@ -22,6 +22,12 @@ import {
 import { bewaarProfiellid, hernoemProfiellid, verwijderProfiellid } from "../../lib/app/opslag";
 import { sectiesAlsLijst } from "../../lib/app/gedeeldeKopie";
 import {
+  boodschapNaKlaarzetten,
+  kanKlaarzetten,
+  mogelijkeOntvangers,
+  voorstelUitProfiellid,
+} from "../../lib/app/profiellidVoorstel";
+import {
   BEGELEIDER,
   BEHEERDER,
   LID,
@@ -161,6 +167,9 @@ export default function MijnTeam() {
   const [tekstVoor, setTekstVoor] = useState(null);
   const [tekstBijProfiel, setTekstBijProfiel] = useState(null);
   const [naamBijProfiel, setNaamBijProfiel] = useState(null);
+  // Een toegevoegd profiel koppelen aan de collega die inmiddels zelf inlogde.
+  const [koppelBijProfiel, setKoppelBijProfiel] = useState(null);
+  const [koppelUid, setKoppelUid] = useState("");
   const [nieuweNaam, setNieuweNaam] = useState("");
   const [tekstvoorstellen, setTekstvoorstellen] = useState({});
   const [gekopieerd, setGekopieerd] = useState(null);
@@ -714,8 +723,23 @@ export default function MijnTeam() {
                       type="button"
                       className="tk-knop tk-knop-rand tk-knop-klein"
                       onClick={() => {
+                        setKoppelBijProfiel(koppelBijProfiel === pl.id ? null : pl.id);
+                        setKoppelUid("");
+                        setNaamBijProfiel(null);
+                        setTekstBijProfiel(null);
+                      }}
+                    >
+                      {koppelBijProfiel === pl.id ? "Sluiten" : "Hoort bij een teamlid"}
+                    </button>
+                  )}
+                  {ikBenBeheerder && (
+                    <button
+                      type="button"
+                      className="tk-knop tk-knop-rand tk-knop-klein"
+                      onClick={() => {
                         setNaamBijProfiel(naamBijProfiel === pl.id ? null : pl.id);
                         setNieuweNaam(pl.naam || "");
+                        setKoppelBijProfiel(null);
                         setTekstBijProfiel(null);
                       }}
                     >
@@ -746,6 +770,99 @@ export default function MijnTeam() {
                     </button>
                   )}
                 </div>
+
+                {/* Het profiel hangt aan een naam, de collega aan een account.
+                    Hier wijst de facilitator aan dat die twee dezelfde zijn, en
+                    gaat het profiel als voorstel klaarstaan -- zonder dat er
+                    iets in andermans profiel wordt geschreven. */}
+                {koppelBijProfiel === pl.id && (
+                  <div style={{ marginTop: 16 }}>
+                    {!kanKlaarzetten(pl).kan ? (
+                      <p className="tk-fijn" style={{ margin: 0 }}>{kanKlaarzetten(pl).reden}</p>
+                    ) : mogelijkeOntvangers(leden, BEGELEIDER).length === 0 ? (
+                      <p className="tk-fijn" style={{ margin: 0 }}>
+                        Er is nog niemand in dit team met een eigen account. Nodig{" "}
+                        {voornaam(pl.naam, "deze collega")} eerst uit; zodra diegene een keer is
+                        ingelogd, kun je dit profiel hier klaarzetten.
+                      </p>
+                    ) : (
+                      <>
+                        <label className="tk-label" htmlFor={`koppel-${pl.id}`}>
+                          Bij wie hoort dit profiel?
+                        </label>
+                        <select
+                          id={`koppel-${pl.id}`}
+                          className="tk-invoer"
+                          value={koppelUid}
+                          onChange={(e) => setKoppelUid(e.target.value)}
+                        >
+                          <option value="">Kies een teamlid</option>
+                          {mogelijkeOntvangers(leden, BEGELEIDER).map((o) => (
+                            <option key={o.uid} value={o.uid}>{o.naam}</option>
+                          ))}
+                        </select>
+                        <p className="tk-fijn" style={{ margin: "8px 0 0" }}>
+                          Het profiel gaat als voorstel klaarstaan. Er komt niets in het profiel
+                          van die collega te staan: diegene neemt het zelf over en loopt daarna elk
+                          punt na.
+                        </p>
+                        <div className="tk-knoppen" style={{ marginTop: 12 }}>
+                          <button
+                            type="button"
+                            className="tk-knop tk-knop-klein"
+                            disabled={bezigProfiel || !koppelUid}
+                            onClick={() => {
+                              const ontvanger = mogelijkeOntvangers(leden, BEGELEIDER)
+                                .find((o) => o.uid === koppelUid);
+                              const uit = voorstelUitProfiellid(pl);
+                              if (!ontvanger || !uit) return;
+                              voerProfielUit(
+                                "het profiel klaarzetten",
+                                async () => {
+                                  await bewaarVoorstel({
+                                    orgId: actiefTeam.orgId,
+                                    teamId: actiefTeam.teamId,
+                                    uid: ontvanger.uid,
+                                    vanUid: gebruiker.uid,
+                                    vanNaam: naam,
+                                    voorstel: uit.voorstel,
+                                  });
+                                  const aantal = Object.keys(uit.secties).length;
+                                  if (aantal > 0) {
+                                    await bewaarHandleidingvoorstel({
+                                      orgId: actiefTeam.orgId,
+                                      teamId: actiefTeam.teamId,
+                                      uid: ontvanger.uid,
+                                      vanUid: gebruiker.uid,
+                                      vanNaam: naam,
+                                      secties: uit.secties,
+                                    });
+                                    setTekstvoorstellen((v) => ({
+                                      ...v,
+                                      [ontvanger.uid]: { uid: ontvanger.uid, secties: uit.secties },
+                                    }));
+                                  }
+                                  setVoorstellen((v) => ({
+                                    ...v,
+                                    [ontvanger.uid]: { uid: ontvanger.uid },
+                                  }));
+                                  setKoppelBijProfiel(null);
+                                  setKoppelUid("");
+                                },
+                                boodschapNaKlaarzetten(
+                                  voornaam(ontvanger.naam, "deze collega"),
+                                  Object.keys(uit.secties).length
+                                )
+                              );
+                            }}
+                          >
+                            {bezigProfiel ? "Bezig..." : "Klaarzetten als voorstel"}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
 
                 {naamBijProfiel === pl.id && (
                   <div style={{ marginTop: 16 }}>
