@@ -2913,3 +2913,189 @@ a.tk-optie {
   outline: 2px solid var(--tk-teal);
   outline-offset: -2px;
 }
+
+/* ───────────────────────────────────────────────────────── hulp bij deze stap
+
+   Het paneel staat naast de inhoud, niet eroverheen: je stelt een vraag over
+   het scherm waar je op kijkt, dus dat moet zichtbaar blijven. Onder 900px past
+   dat niet meer en schuift hij van onderen omhoog, met een sluitknop die groot
+   genoeg is voor een duim. */
+
+.tk-hulpknop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0 4px;
+}
+
+.tk-hulpmelding {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 14px;
+  border: 1px solid rgba(0, 168, 150, 0.45);
+  border-radius: 999px;
+  background: rgba(0, 168, 150, 0.12);
+}
+
+.tk-hulpmelding-tekst {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--tk-teal);
+  font-family: inherit;
+  font-size: var(--tk-t-fijn);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tk-hulpmelding-tekst:hover {
+  text-decoration: underline;
+}
+
+.tk-hulpmelding-sluiten {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--tk-zacht);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tk-hulppaneel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  max-width: 100vw;
+  border-left: 1px solid var(--tk-lijn);
+  background: var(--tk-navy-2, #15293f);
+  box-shadow: -18px 0 40px rgba(5, 12, 20, 0.45);
+}
+
+.tk-hulppaneel-kop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--tk-lijn);
+}
+
+.tk-hulppaneel-kop strong {
+  font-size: var(--tk-t-basis);
+}
+
+.tk-hulppaneel-sluiten {
+  margin-left: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--tk-lijn);
+  border-radius: 999px;
+  background: none;
+  color: var(--tk-tekst);
+  font-family: inherit;
+  font-size: var(--tk-t-fijn);
+  cursor: pointer;
+}
+
+.tk-hulppaneel-gesprek {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+}
+
+.tk-bericht {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: var(--tk-t-fijn);
+  line-height: 1.6;
+}
+
+.tk-bericht p {
+  margin: 0;
+}
+
+.tk-bericht-chat {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--tk-tekst);
+}
+
+.tk-bericht-jij {
+  margin-left: 32px;
+  background: rgba(0, 168, 150, 0.16);
+  color: var(--tk-tekst);
+}
+
+.tk-hulppaneel-voet {
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--tk-lijn);
+}
+
+.tk-hulpvoorbeelden {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tk-hulpvoorbeeld {
+  padding: 7px 13px;
+  border: 1px solid var(--tk-lijn);
+  border-radius: 999px;
+  background: none;
+  color: var(--tk-zacht);
+  font-family: inherit;
+  font-size: var(--tk-t-fijn);
+  cursor: pointer;
+}
+
+.tk-hulpvoorbeeld:hover {
+  border-color: var(--tk-teal);
+  color: var(--tk-teal);
+}
+
+.tk-hulpinvoer {
+  display: flex;
+  gap: 8px;
+}
+
+.tk-hulpinvoer .tk-invoer {
+  flex: 1;
+  margin: 0;
+}
+
+/* Het paneel staat naast de inhoud: de pagina wordt smaller zolang hij open
+   staat. Zonder dit lag hij over de rechterkant van je punten heen, precies
+   over de kolom die zegt wie wat kan zien. */
+@media (min-width: 901px) {
+  body.tk-hulp-open {
+    padding-right: 380px;
+  }
+}
+
+@media (max-width: 900px) {
+  .tk-hulppaneel {
+    top: auto;
+    left: 0;
+    width: auto;
+    max-height: 82vh;
+    border-left: 0;
+    border-top: 1px solid var(--tk-lijn);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -18px 40px rgba(5, 12, 20, 0.5);
+  }
+
+  .tk-hulppaneel-sluiten {
+    padding: 11px 18px;
+  }
+}

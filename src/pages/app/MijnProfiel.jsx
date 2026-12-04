@@ -18,6 +18,8 @@ import { BRONNEN, CATEGORIEEN, KENMERKEN } from "../../data/app/kenmerken";
 import { KLEUREN, insightsSamenvatting, kleur } from "../../lib/app/insights";
 import InsightsUpload from "../../components/app/InsightsUpload";
 import Voortgang from "../../components/app/Voortgang";
+import Hulpchat from "../../components/app/Hulpchat";
+import { meldPoging, meldPuntGeopend } from "../../lib/app/hulpchatTrigger";
 import { TE_DOEN, bepaalVoortgang, vraagtAandacht } from "../../lib/app/voortgang";
 import { zichtbaarheidVan } from "../../lib/app/zichtbaarheid";
 import { telKenmerken, sleutelVan } from "../../lib/app/telling";
@@ -352,6 +354,39 @@ export default function MijnProfiel() {
     if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start" });
   };
 
+  // Kom je voor de tweede keer bij je punten zonder er een te openen, dan biedt
+  // de app één keer hulp aan. Hij opent niets uit zichzelf: er komt een vraag
+  // naast de knop te staan en pas als je die aanklikt gebeurt er iets.
+  const [hulpmelding, setHulpmelding] = useState(null);
+  const opslag = typeof window === "undefined" ? null : window.sessionStorage;
+
+  const telPoging = () => {
+    if (!voortgang.volgende || voortgang.van === 0) return;
+    if (meldPoging(opslag)) {
+      setHulpmelding({
+        tekst: "Zal ik je naar het eerste profielpunt brengen?",
+        vraag: "Waar ga ik verder?",
+      });
+    }
+  };
+
+  useEffect(() => {
+    telPoging();
+    // Eén keer bij binnenkomst; de volgende telling komt van "alle punten tonen".
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const openPuntMet = (id) => {
+    setOpenPunt((huidig) => {
+      const nieuw = huidig === id ? null : id;
+      if (nieuw) {
+        meldPuntGeopend(opslag);
+        setHulpmelding(null);
+      }
+      return nieuw;
+    });
+  };
+
   // Kom je binnen op een stap ("nalopen wat nog open staat"), dan begint het
   // scherm bij die stap en niet bij de samenvatting erboven.
   useEffect(() => {
@@ -364,6 +399,7 @@ export default function MijnProfiel() {
     zoekParams.delete("doen");
     setZoekParams(zoekParams, { replace: true });
     naarDePunten();
+    telPoging();
   };
 
   /* --------------------------------------------------------------- acties */
@@ -633,6 +669,14 @@ export default function MijnProfiel() {
         </div>
       )}
 
+      <Hulpchat
+        scherm={doen === "gedeeld" ? "delen" : "profiel"}
+        voortgang={voortgang}
+        teamNaam={(actiefTeam && actiefTeam.teamNaam) || ""}
+        melding={hulpmelding}
+        onMeldingWeg={() => setHulpmelding(null)}
+      />
+
       {/* Vier lijsten van regels in plaats van vier volle kaarten met twaalf
           formulieren erin. Wat je ziet is je profiel; het invullen zit erachter. */}
       <div ref={puntenRef}>
@@ -652,7 +696,7 @@ export default function MijnProfiel() {
                   deelbareTeams={deelbareTeams}
                   nummer={nummerVan[k.id]}
                   open={openPunt === k.id}
-                  onOpen={() => setOpenPunt((h) => (h === k.id ? null : k.id))}
+                  onOpen={() => openPuntMet(k.id)}
                   onKies={kiesWaarde}
                   onGeenVan={geenVanDeze}
                   onDelen={wisselDelen}
