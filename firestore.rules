@@ -483,8 +483,16 @@ service cloud.firestore {
         // eigenaar alleen, ook voor een beheerder.
         match /profielleden/{profielId} {
           allow read: if isTeamlid(orgId, teamId);
-          allow create, update: if isTeambeheerder(orgId, teamId)
+          allow create: if isTeambeheerder(orgId, teamId)
             && request.resource.data.toegevoegdDoor == request.auth.uid;
+          // Bijwerken mag elke beheerder, niet alleen wie het profiel ooit
+          // uploadde. Anders kan een tikfout in een naam alleen hersteld
+          // worden door degene die toevallig het rapport inlas, en dat is
+          // precies de afhankelijkheid die een tweede beheerder moet
+          // wegnemen. Wie het toevoegde blijft wel staan: dat is wat het
+          // team op het scherm ziet, en het mag niet van eigenaar wisselen.
+          allow update: if isTeambeheerder(orgId, teamId)
+            && request.resource.data.toegevoegdDoor == resource.data.toegevoegdDoor;
           allow delete: if isTeambeheerder(orgId, teamId);
         }
 

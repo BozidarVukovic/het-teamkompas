@@ -933,8 +933,13 @@ export default function MijnTeam() {
                         kenmerken: pl.kenmerken || [],
                         handleiding: sectiesAlsLijst(secties),
                         insights: pl.insights || null,
-                        toegevoegdDoor: gebruiker.uid,
-                        toegevoegdDoorNaam: naam,
+                        // Niet gebruiker.uid: bij een bestaand profiel blijft
+                        // staan wie het toevoegde. Het scherm toont die naam,
+                        // en de securityregel weigert een update die hem
+                        // verandert -- anders kon een tweede beheerder niet
+                        // bijwerken wat een ander heeft ingelezen.
+                        toegevoegdDoor: pl.toegevoegdDoor || gebruiker.uid,
+                        toegevoegdDoorNaam: pl.toegevoegdDoorNaam || naam,
                       });
                       await herlaadTeam();
                       setTekstBijProfiel(null);

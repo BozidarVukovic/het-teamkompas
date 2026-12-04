@@ -926,6 +926,30 @@ if (!draait) {
     await assertSucceeds(getDocs(collection(maker(), "begeleiders")));
   });
 
+  test("66. een tweede beheerder werkt een toegevoegd profiel bij, de toevoeger blijft staan", async () => {
+    await zetKlaar();
+    // Cato leest een rapport in; Anna wordt er later beheerder bij. Zonder
+    // deze ruimte kan alleen Cato een tikfout herstellen, en dan is een
+    // tweede beheerder geen hulp maar een halve.
+    await assertSucceeds(
+      setDoc(doc(cato(), padProfiellid(TEAM_A, "p10")), {
+        naam: "Eva",
+        kenmerken: [],
+        toegevoegdDoor: "cato",
+      })
+    );
+    await assertSucceeds(updateDoc(doc(cato(), padLid(TEAM_A, "anna")), { rol: "beheerder" }));
+
+    await assertSucceeds(updateDoc(doc(anna(), padProfiellid(TEAM_A, "p10")), { naam: "Eva de Wit" }));
+    // Maar het profiel wordt daarmee niet van haar: bij het profiel blijft
+    // staan wie het heeft neergezet.
+    await assertFails(
+      updateDoc(doc(anna(), padProfiellid(TEAM_A, "p10")), { toegevoegdDoor: "anna" })
+    );
+    // En een gewoon lid komt er nog steeds niet aan.
+    await assertFails(updateDoc(doc(bram(), padProfiellid(TEAM_A, "p10")), { naam: "Van Bram" }));
+  });
+
   test.after(async () => {
     await omgeving.cleanup();
   });
