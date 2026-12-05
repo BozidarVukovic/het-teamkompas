@@ -983,6 +983,33 @@ if (!draait) {
     await assertFails(deleteDoc(doc(maker(), "hulpvragen/v5")));
   });
 
+  /* ----------------- hoe vaak de adviseur een vraag thuisbrengt ---------- */
+
+  test("69. de herkenningscijfers dragen geen tekst en geen uid", async () => {
+    await zetKlaar();
+    const regel = { uitkomst: "duidelijk", situatieId: "feedback-geven", stappen: 0 };
+
+    await assertSucceeds(setDoc(doc(anna(), "adviesherkenning/r1"), regel));
+    // Geen vraagtekst en geen uid erbij: dit is een telling, geen dossier.
+    await assertFails(setDoc(doc(anna(), "adviesherkenning/r2"), { ...regel, vraag: "ik erger me aan Bram" }));
+    await assertFails(setDoc(doc(anna(), "adviesherkenning/r3"), { ...regel, uid: "anna" }));
+    // En geen verzonnen uitkomst, want dan zeggen de cijfers niets.
+    await assertFails(setDoc(doc(anna(), "adviesherkenning/r4"), { ...regel, uitkomst: "iets anders" }));
+  });
+
+  test("70. de cijfers zijn voor de makers, niet voor een beheerder", async () => {
+    await zetKlaar();
+    await assertSucceeds(setDoc(doc(anna(), "adviesherkenning/r5"), {
+      uitkomst: "keuze", situatieId: "", stappen: 1,
+    }));
+    await assertFails(getDocs(collection(cato(), "adviesherkenning")));
+    await assertFails(getDoc(doc(bram(), "adviesherkenning/r5")));
+    await assertSucceeds(getDocs(collection(maker(), "adviesherkenning")));
+    // Niet bij te stellen en niet weg te poetsen.
+    await assertFails(updateDoc(doc(anna(), "adviesherkenning/r5"), { stappen: 2 }));
+    await assertFails(deleteDoc(doc(maker(), "adviesherkenning/r5")));
+  });
+
   test.after(async () => {
     await omgeving.cleanup();
   });

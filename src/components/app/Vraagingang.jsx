@@ -24,6 +24,7 @@ import { Link } from "react-router-dom";
 import {
   ALGEMENE_EERSTE_STAP, MAX_VERDUIDELIJKINGEN, VERDUIDELIJKING, herkenVraag,
 } from "../../lib/app/advies/vraagherkenning";
+import { meldHerkenning } from "../../lib/app/herkenningscijfers";
 
 /* ------------------------------------------------------------ veiligheid */
 
@@ -77,6 +78,21 @@ export default function Vraagingang({ voorGroep = false, onSituatie, onToonLijst
 
   const alles = [tekst, extra].filter(Boolean).join(". ");
 
+  // Hoe de vraag afliep, zonder de vraag zelf. Zie herkenningscijfers.js: dit
+  // is de enige manier om na de pilot te weten of de zestien onderwerpen
+  // dekken wat mensen brengen, en er gaat geen woord van iemand in mee.
+  const kies = (situatieId) => {
+    meldHerkenning({ uitkomst: (uitkomst && uitkomst.soort) || "duidelijk", situatieId, stappen: pogingen });
+    onSituatie(situatieId);
+  };
+
+  // Naar de lijst is ook een uitkomst: de adviseur bracht het niet thuis.
+  // Alleen tellen als er werkelijk een vraag is gesteld.
+  const naarLijst = () => {
+    if (uitkomst) meldHerkenning({ uitkomst: "lijst", stappen: pogingen });
+    onToonLijst();
+  };
+
   const verwerk = (vraag, nieuwePoging) => {
     const uit = herkenVraag(vraag, { voorGroep });
     if (uit.soort === "onveilig") {
@@ -127,7 +143,7 @@ export default function Vraagingang({ voorGroep = false, onSituatie, onToonLijst
   const Keuzes = ({ keuzes }) => (
     <div className="sw-keuzes">
       {keuzes.map((k) => (
-        <button key={k.id} type="button" className="tk-optie sw-keuze" onClick={() => onSituatie(k.id)}>
+        <button key={k.id} type="button" className="tk-optie sw-keuze" onClick={() => kies(k.id)}>
           <span className="tk-optie-tekst">
             <strong>{k.label}</strong>
             {k.uitleg && <small>{k.uitleg}</small>}
@@ -176,7 +192,7 @@ export default function Vraagingang({ voorGroep = false, onSituatie, onToonLijst
             <strong>{uitkomst.keuze.label}.</strong> {uitkomst.keuze.uitleg}
           </p>
           <div className="tk-knoppen">
-            <button type="button" className="tk-knop" onClick={() => onSituatie(uitkomst.situatie.id)}>
+            <button type="button" className="tk-knop" onClick={() => kies(uitkomst.situatie.id)}>
               Ja, ga verder
             </button>
             <button
@@ -211,7 +227,7 @@ export default function Vraagingang({ voorGroep = false, onSituatie, onToonLijst
             <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={weetNietZeker}>
               Ik weet het nog niet
             </button>
-            <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={onToonLijst}>
+            <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={naarLijst}>
               Geen van deze
             </button>
           </div>
@@ -238,7 +254,7 @@ export default function Vraagingang({ voorGroep = false, onSituatie, onToonLijst
             <button type="submit" className="tk-knop" disabled={!extra.trim()}>
               Verder
             </button>
-            <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={onToonLijst}>
+            <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={naarLijst}>
               Kies liever uit de lijst
             </button>
           </div>
@@ -259,7 +275,7 @@ export default function Vraagingang({ voorGroep = false, onSituatie, onToonLijst
           </ol>
           <p className="tk-fijn">{ALGEMENE_EERSTE_STAP.waarom}</p>
           <div className="tk-knoppen">
-            <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={onToonLijst}>
+            <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={naarLijst}>
               Kies uit de lijst
             </button>
             <a

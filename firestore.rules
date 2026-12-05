@@ -869,6 +869,28 @@ service cloud.firestore {
        Iedereen die is ingelogd mag er een toevoegen; teruglezen kunnen alleen
        de makers. Bijwerken en weggooien kan niemand via de app: een lijst die
        je alleen kunt aanvullen, kan niet stil worden opgeschoond. */
+    /* ═══════════════════════════════ hoe vaak de adviseur raak schiet
+
+       Per gestelde vraag bij Samenwerken één regel: hoe de herkenning
+       uitpakte en welke situatie eruit kwam. Geen tekst, geen uid, geen team.
+       De regel dwingt dat af, zodat er later niet per ongeluk iets bij kan
+       komen omdat de app meer meestuurt.
+
+       De veiligheidsroute staat hier bewust niet tussen: op dat scherm staat
+       dat deze omgeving daar niets van vastlegt. */
+    match /adviesherkenning/{regelId} {
+      allow create: if ingelogd()
+        && request.resource.data.keys().hasOnly(["uitkomst", "situatieId", "stappen", "aangemaaktOp"])
+        && request.resource.data.uitkomst in ["duidelijk", "keuze", "onbekend", "lijst"]
+        && request.resource.data.situatieId is string
+        && request.resource.data.situatieId.size() <= 40
+        && request.resource.data.stappen is int
+        && request.resource.data.stappen >= 0
+        && request.resource.data.stappen <= 2;
+      allow get, list: if isAdmin();
+      allow update, delete: if false;
+    }
+
     match /hulpvragen/{vraagId} {
       allow create: if ingelogd()
         && request.resource.data.keys().hasOnly(["vraag", "scherm", "gevonden", "aangemaaktOp"])

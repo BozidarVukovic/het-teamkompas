@@ -15,6 +15,8 @@ import { Navigate } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import { haalAdviessessies } from "../../lib/app/opslag";
 import { geteld, haalHulpvragen } from "../../lib/app/hulpvragen";
+import { cijfers as herkenningscijfers, haalHerkenningen } from "../../lib/app/herkenningscijfers";
+import { situatie as situatieMet } from "../../data/app/situaties";
 import { cijfers } from "../../lib/app/advies/gebruikscijfers";
 import { situatie } from "../../data/app/situaties";
 import "../../styles/adviescijfers.css";
@@ -48,6 +50,7 @@ export default function Adviescijfers() {
   const [sessies, setSessies] = useState(null);
   const [fout, setFout] = useState("");
   const [hulpvragen, setHulpvragen] = useState(null);
+  const [herkenningen, setHerkenningen] = useState(null);
 
   useEffect(() => {
     if (!magHier) return;
@@ -71,6 +74,22 @@ export default function Adviescijfers() {
 
   const gemist = useMemo(() => (hulpvragen ? geteld(hulpvragen) : null), [hulpvragen]);
 
+  // Hoe vaak de adviseur bij Samenwerken een getypte vraag thuisbracht. Geen
+  // tekst, geen personen; zie herkenningscijfers.js.
+  useEffect(() => {
+    if (!magHier) return undefined;
+    let geldig = true;
+    haalHerkenningen()
+      .then((lijst) => { if (geldig) setHerkenningen(lijst); })
+      .catch(() => { if (geldig) setHerkenningen([]); });
+    return () => { geldig = false; };
+  }, [magHier]);
+
+  const herkend = useMemo(
+    () => (herkenningen ? herkenningscijfers(herkenningen) : null),
+    [herkenningen]
+  );
+
   const uit = useMemo(() => (sessies ? cijfers(sessies) : null), [sessies]);
 
   if (!magHier) return <Navigate to="/app" replace />;
@@ -88,6 +107,45 @@ export default function Adviescijfers() {
       {uit && uit.aantal === 0 && (
         <div className="tk-kaart"><p>Er is nog geen enkel advies opgevraagd.</p></div>
       )}
+
+      {/* De vraagingang bij Samenwerken. De maat die telt is niet of hij iets
+          voorstelde, maar of de gebruiker daar ook mee verderging. */}
+      <div className="tk-kaart">
+        <h2>Brengt de adviseur een vraag thuis?</h2>
+        {!herkend && <p className="tk-fijn" style={{ marginBottom: 0 }}>Even laden...</p>}
+        {herkend && herkend.totaal === 0 && (
+          <p style={{ marginBottom: 0 }}>
+            Er is nog geen vraag in eigen woorden gesteld. Dit vult zich zodra de vraagingang bij
+            een team aanstaat en iemand hem gebruikt.
+          </p>
+        )}
+        {herkend && herkend.totaal > 0 && <>
+          <ul className="ac-kerncijfers">
+            <li><strong>{herkend.totaal}</strong> vragen</li>
+            <li><strong>{procent(herkend.raak)}</strong> leidde tot een situatie</li>
+            <li><strong>{herkend.perUitkomst.duidelijk}</strong> meteen raak</li>
+            <li><strong>{herkend.perUitkomst.keuze}</strong> via een keuze</li>
+            <li><strong>{herkend.perUitkomst.lijst}</strong> naar de lijst</li>
+            <li><strong>{herkend.doorgevraagd}</strong> keer doorgevraagd</li>
+          </ul>
+          <p className="tk-fijn">
+            Naar de lijst betekent dat de adviseur het niet thuisbracht. Loopt dat getal op, dan
+            missen er vraagvarianten in <code>vraagherkenning.js</code>, niet in de situaties zelf.
+          </p>
+          {herkend.situaties.length > 0 && (
+            <ul className="ac-lijst">
+              {herkend.situaties.map((s) => (
+                <Balk
+                  key={s.id}
+                  label={(situatieMet(s.id) || {}).label || s.id}
+                  aantal={s.aantal}
+                  hoogste={herkend.situaties[0].aantal}
+                />
+              ))}
+            </ul>
+          )}
+        </>}
+      </div>
 
       {/* Elke regel hier is een antwoord dat nog niet in hulpantwoorden.js
           staat. Staat er een vraag twee keer, dan is dat geen uitschieter maar

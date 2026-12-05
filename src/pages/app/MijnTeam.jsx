@@ -43,6 +43,7 @@ import {
 import { kenmerkenUitInsights } from "../../lib/app/insights";
 import { deelzin } from "../../data/app/kenmerken";
 import { MAX_FUNCTIE, MAX_NAAM, schoneFunctie, schoneNaam, voornaam } from "../../lib/app/naam";
+import { KENMERK_IDS } from "../../data/app/kenmerken";
 import Bol from "../../components/app/Bol";
 import { gedeeldSamengevat } from "../../lib/app/gedeeld";
 import Vingerafdruk from "../../components/app/Vingerafdruk";
@@ -633,6 +634,39 @@ export default function MijnTeam() {
       {/* ---------------------------------------------------------- de mensen */}
       <section className="tk-groep">
         <h2 className="tk-groep-kop">Wie doen er mee</h2>
+
+        {/* Hoe ver staat dit team? Voor wie het beheert of begeleidt.
+            Niets nieuws: per persoon staat hieronder al hoeveel punten hij
+            deelt. Dit is diezelfde informatie opgeteld, zodat je in één
+            oogopslag ziet of het team meekomt in plaats van negen regels te
+            moeten optellen.
+
+            Bewust over delen en niet over afmaken. Of iemand zijn twaalf
+            punten heeft nagelopen is privé en staat in zijn eigen profiel; wat
+            hij met dit team deelt is wat het team van hem ziet, en dat is ook
+            precies wat er voor het advies toe doet. */}
+        {ikBenBeheerder && deelnemers(leden).length > 1 && (() => {
+          const mensen = deelnemers(leden);
+          const telling = mensen.map((l) => ((gedeeld[l.uid] || {}).kenmerken || []).length);
+          const niets = telling.filter((n) => n === 0).length;
+          const alles = telling.filter((n) => n >= KENMERK_IDS.length).length;
+          const bezig = telling.length - niets - alles;
+          return (
+            <div className="tk-groep-noot">
+              <p style={{ margin: 0 }}>
+                <strong>{alles} van de {telling.length}</strong>{" "}
+                {alles === 1 ? "teamgenoot deelt" : "teamgenoten delen"} alle {KENMERK_IDS.length} punten.
+                {bezig > 0 && ` ${bezig} ${bezig === 1 ? "is" : "zijn"} begonnen maar nog niet klaar.`}
+                {niets > 0 && ` ${niets} ${niets === 1 ? "deelt" : "delen"} nog niets.`}
+              </p>
+              <p className="tk-fijn" style={{ margin: "8px 0 0" }}>
+                Dit gaat over wat er met dit team is gedeeld, niet over wie zijn profiel heeft
+                afgemaakt; dat laatste is van die persoon alleen. Hoe meer er gedeeld is, hoe
+                gerichter het advies dat jullie over elkaar krijgen.
+              </p>
+            </div>
+          );
+        })()}
         <div className="tk-groep-lijst">
           {deelnemers(leden).map(persoonsrij)}
 
