@@ -19,7 +19,7 @@ const ZEKERHEID = {
   matig: {
     label: "Deels gelukt",
     tekst:
-      "De precieze verdeling was niet te lezen, maar het type dat je profiel noemt wel. Dat geeft een ruwere inschatting — kijk er extra goed naar.",
+      "De precieze verdeling was niet te lezen, maar het type dat je profiel noemt wel. Dat geeft een ruwere inschatting. Kijk er extra goed naar.",
     soort: "",
   },
   geen: {

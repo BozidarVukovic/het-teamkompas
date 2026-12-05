@@ -142,7 +142,7 @@ export const SITUATIES = [
     titel: "Weerstand bespreken met {naam}",
     voorGroep: true,
     groepsopening:
-      "Weerstand is meestal geen onwil, maar een bezwaar dat nog niet is gehoord — en in een groep blijft dat makkelijker onuitgesproken.",
+      "Weerstand is meestal geen onwil, maar een bezwaar dat nog niet is gehoord, en in een groep blijft dat makkelijker onuitgesproken.",
     groep: "spanning",
     label: "Ik merk weerstand",
     uitleg: "De ander lijkt niet mee te willen, en je weet niet goed waarom.",

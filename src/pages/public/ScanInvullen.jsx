@@ -136,10 +136,10 @@ return "";
 
     // Domeinspecifieke intro per verdiepende scan
     if (isVeiligheidLeiderschapVerdieping(lijst)) {
-      return "Deze verdiepende scan gaat over de mate waarin jij je leidinggevende ervaart als een veilige basis — iemand die beschikbaar is, je aanvaardt zoals je bent, empathie toont en je uitdaagt om te groeien. De scan is gebaseerd op de negen kenmerken van Secure Base Leadership. Er zijn geen goede of foute antwoorden. Jouw eerlijke beleving geeft de meeste inzicht.";
+      return "Deze verdiepende scan gaat over de mate waarin jij je leidinggevende ervaart als een veilige basis: iemand die beschikbaar is, je aanvaardt zoals je bent, empathie toont en je uitdaagt om te groeien. De scan is gebaseerd op de negen kenmerken van Secure Base Leadership. Er zijn geen goede of foute antwoorden. Jouw eerlijke beleving geeft de meeste inzicht.";
     }
     if (isBelevingVeranderingVerdieping(lijst)) {
-      return "Deze verdiepende scan brengt in kaart hoe jij het leiderschap van jouw leidinggevende ervaart in relatie tot verandering. De vragen zijn gebaseerd op neurowetenschappelijke inzichten over hoe het menselijk brein optimaal functioneert — het SCARF-model. Er wordt geen naam of e-mailadres vastgelegd; de uitkomsten worden alleen op teamniveau besproken.";
+      return "Deze verdiepende scan brengt in kaart hoe jij het leiderschap van jouw leidinggevende ervaart in relatie tot verandering. De vragen zijn gebaseerd op neurowetenschappelijke inzichten over hoe het menselijk brein optimaal functioneert: het SCARF-model. Er wordt geen naam of e-mailadres vastgelegd; de uitkomsten worden alleen op teamniveau besproken.";
     }
     if (isEnergieMotivatieVerdieping(lijst)) {
       return "Deze verdiepende scan gaat over de balans tussen wat jouw werk van je vraagt en wat het je geeft. We meten taakeisen (aspecten die energie kosten), hulpbronnen (aspecten die energie geven) en uitkomsten zoals bevlogenheid en uitputting. Dit is gebaseerd op het JD-R model. Let op: bij de taakeisen betekent een hogere score een hogere belasting. Er zijn geen goede of foute antwoorden.";
@@ -148,10 +148,10 @@ return "";
       if (vasteRol === "Leidinggevende" || rol === "Leidinggevende") {
         return "Dit deel van de scan is bedoeld voor jou als leidinggevende. Je beoordeelt je eigen gedrag op Lean- en Agile-dimensies: klantgerichtheid, continu verbeteren, verspilling elimineren en zelforganisatie. Eerlijkheid tegenover jezelf geeft de meeste inzicht.";
       }
-      return "Dit deel van de scan is bedoeld voor teamleden. Je beoordeelt hoe het team als geheel werkt op het gebied van klantfocus, continu verbeteren, procesbeheersing en samenwerking. De resultaten worden op teamniveau besproken — niet individueel.";
+      return "Dit deel van de scan is bedoeld voor teamleden. Je beoordeelt hoe het team als geheel werkt op het gebied van klantfocus, continu verbeteren, procesbeheersing en samenwerking. De resultaten worden op teamniveau besproken, niet individueel.";
     }
     if (isGecombineerdeVerdieping(lijst)) {
-      return "Deze gecombineerde verdiepingsscan bevat meerdere onderdelen. Op basis van jouw rol worden de relevante vragen voor jou geselecteerd. Er zijn geen goede of foute antwoorden — jouw eerlijke beleving staat centraal.";
+      return "Deze gecombineerde verdiepingsscan bevat meerdere onderdelen. Op basis van jouw rol worden de relevante vragen voor jou geselecteerd. Er zijn geen goede of foute antwoorden; jouw eerlijke beleving staat centraal.";
     }
 
     // Basisscan

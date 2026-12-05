@@ -133,7 +133,7 @@ function Ruimte({ team, uid, kwartaal, regels, opnieuw }) {
       {!open && regels.length === 0 && (
         <>
           <p className="kd-leeg">Nog niet ingevuld. Zonder deze uren kan het teamoverzicht niet
-            zeggen of iets erbij past — het zegt dan dat het dat niet weet.</p>
+            zeggen of iets erbij past; het zegt dan dat het dat niet weet.</p>
           <button type="button" className="tk-knop" onClick={() => setOpen(true)}>
             Mijn ruimte invullen
           </button>
@@ -184,7 +184,7 @@ function Ruimte({ team, uid, kwartaal, regels, opnieuw }) {
             <button type="button" className="tk-tekstknop" onClick={() => setOpen(false)}>Annuleren</button>
           </div>
           <p className="tk-fijn" style={{ marginTop: 10 }}>
-            Een tweede regel is voor een periode die afwijkt — een week met een cursus of een
+            Een tweede regel is voor een periode die afwijkt: een week met een cursus of een
             vakantie. De laatste regel die op een week past, telt.
           </p>
         </>
@@ -507,7 +507,7 @@ export default function MijnDoelen() {
         <select className="tk-keuzeveld" value={kwartaal} onChange={(e) => setKwartaal(e.target.value)}>
           {opties.map((o) => (
             <option key={o.sleutel} value={o.sleutel}>
-              {o.label}{o.nu ? " — nu" : ""}
+              {o.label}{o.nu ? " (nu)" : ""}
             </option>
           ))}
         </select>
@@ -568,7 +568,7 @@ export default function MijnDoelen() {
           </section>
 
           <p className="tk-voetnoot">
-            Je concepten zijn van jou alleen — ook je begeleiders kunnen ze niet opvragen. Wat je
+            Je concepten zijn van jou alleen; ook je begeleiders kunnen ze niet opvragen. Wat je
             deelt, kan iedereen in dit team lezen.
           </p>
         </>

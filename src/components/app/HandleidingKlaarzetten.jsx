@@ -40,7 +40,7 @@ export default function HandleidingKlaarzetten({
         ? `De tekst staat bij het profiel van ${voorWie}. Het team ziet het meteen, en het advies citeert eruit.`
         : `De tekst staat klaar voor ${voorWie}. ${
             gevuld === 1 ? "Eén stukje" : `${gevuld} stukjes`
-          } — ${voorWie} ziet het bij Mijn handleiding en bepaalt zelf wat ervan blijft staan.`
+          }. ${voorWie} ziet het bij Mijn handleiding en bepaalt zelf wat ervan blijft staan.`
     );
   };
 
@@ -58,7 +58,7 @@ export default function HandleidingKlaarzetten({
       {directBijProfiel ? (
         <p className="tk-fijn">
           Dit is een toegevoegd profiel, dus er is niemand die het kan bevestigen: {voorWie} heeft
-          nog geen account. Wat je hier neerzet, ziet het team meteen — met erbij dat jij het hebt
+          nog geen account. Wat je hier neerzet, ziet het team meteen, met erbij dat jij het hebt
           toegevoegd en dat {voorWie} het niet zelf heeft bevestigd. Zet er dus alleen in wat{" "}
           {voorWie} zelf heeft opgeschreven en met dit team heeft gedeeld.
         </p>
@@ -83,7 +83,7 @@ export default function HandleidingKlaarzetten({
             className="tk-tekstvak"
             value={secties[s.id] || ""}
             onChange={(e) => zet(s.id, e.target.value)}
-            placeholder={`Plak hier wat ${voorWie} hierover heeft opgeschreven — of laat leeg`}
+            placeholder={`Plak hier wat ${voorWie} hierover heeft opgeschreven, of laat leeg`}
           />
         </div>
       ))}
@@ -102,7 +102,7 @@ export default function HandleidingKlaarzetten({
         </button>
         <span className="tk-fijn" style={{ alignSelf: "center" }}>
           {gevuld === 0
-            ? "Nog niets ingevuld — de grijze zinnen zijn voorbeelden."
+            ? "Nog niets ingevuld. De grijze zinnen zijn voorbeelden."
             : `${gevuld} van ${SECTIES.length} ingevuld`}
         </span>
       </div>

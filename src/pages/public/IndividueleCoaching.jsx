@@ -189,7 +189,7 @@ export default function IndividueleCoaching() {
         <section style={{ padding: "clamp(56px, 8vw, 96px) 0", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
           <div style={{ ...binnen, maxWidth: 860 }}>
             <div style={bovenregel}>Hoe het werkt</div>
-            <h2 style={kop}>Luisteren, meten, bewegen — nu voor één persoon</h2>
+            <h2 style={kop}>Luisteren, meten, bewegen: nu voor één persoon</h2>
             <ol style={{ margin: "22px 0 0", padding: 0, listStyle: "none", display: "grid", gap: 22, counterReset: "stap" }}>
               {[
                 ["Kennismaking", "Een vrijblijvend gesprek over wat er speelt en wat je wilt veranderen. Daarna weet je of dit past, en koppelen we je aan de coach die het beste aansluit bij jouw vraag."],

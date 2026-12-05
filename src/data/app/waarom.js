@@ -23,12 +23,12 @@
 export const WAAROM = {
   tempo: {
     werking: "Wie onder tijdsdruk om een besluit wordt gevraagd, kiest vaak niet wat hij het beste vindt maar wat hij het snelst kan verdedigen. Door het onderwerp vooraf te delen verschuift het gesprek van verdedigen naar afwegen.",
-    theorie: "SCARF-model — zekerheid",
-    grond: "Onzekerheid, en het gevoel overvallen te worden, roept afweer op — ook wanneer er inhoudelijk niets aan de hand is.",
+    theorie: "SCARF-model, onderdeel zekerheid",
+    grond: "Onzekerheid, en het gevoel overvallen te worden, roept afweer op, ook wanneer er inhoudelijk niets aan de hand is.",
   },
   context: {
     werking: "Wie niet weet waar iets vandaan komt, vult dat zelf in, en die invulling pakt zelden gunstiger uit dan de werkelijkheid. Een korte aanleiding vooraf kost minder tijd dan het misverstand achteraf.",
-    theorie: "Sensemaking en het SCARF-model — zekerheid",
+    theorie: "Sensemaking en het SCARF-model, onderdeel zekerheid",
     grond: "Mensen bouwen zelf een verhaal rond wat ze niet begrijpen, en handelen daarna naar dat verhaal.",
   },
   structuur: {
@@ -43,7 +43,7 @@ export const WAAROM = {
   },
   contact: {
     werking: "Een minuut persoonlijk contact vooraf maakt het makkelijker om daarna iets lastigs te zeggen, omdat er dan al een gesprek is om het in te zeggen.",
-    theorie: "SCARF-model — verbondenheid",
+    theorie: "SCARF-model, onderdeel verbondenheid",
     grond: "Of iemand de ander ervaart als naast zich of tegenover zich, verandert hoe dezelfde boodschap binnenkomt.",
   },
   feedback: {
@@ -53,12 +53,12 @@ export const WAAROM = {
   },
   spanning: {
     werking: "Wat je onder spanning ziet is zelden het standpunt van de ander, maar zijn manier om spanning te hanteren. Daarop reageren alsof het het standpunt is, maakt het groter.",
-    theorie: "SCARF-model — status en zekerheid",
+    theorie: "SCARF-model, onderdeel status en zekerheid",
     grond: "Een sociale dreiging zoals gezichtsverlies of onduidelijkheid zet mensen in dezelfde stand als een praktisch gevaar: minder overzicht, snellere conclusies.",
   },
   besluitvorming: {
     werking: "Mensen staan eerder achter een besluit dat tegen hun voorkeur ingaat dan achter een besluit waarvan ze het proces niet kenden. Meepraten of de afweging horen is dus geen vertraging maar de uitvoering.",
-    theorie: "Procedurele rechtvaardigheid en het SCARF-model — autonomie",
+    theorie: "Procedurele rechtvaardigheid en het SCARF-model, onderdeel autonomie",
     grond: "Hoe een besluit tot stand komt, weegt voor draagvlak vaak zwaarder dan wat er besloten is.",
   },
   energie: {

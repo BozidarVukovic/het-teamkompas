@@ -239,7 +239,7 @@ export default function Welkom() {
             <span>
               Ik begeleid dit team en doe er zelf niet aan mee
               <small>
-                Je beheert het team — uitnodigen, profielen toevoegen — maar je staat niet tussen
+                Je beheert het team (uitnodigen, profielen toevoegen), maar je staat niet tussen
                 de teamgenoten en deelt hier zelf niets. Je kunt dit later omzetten.
               </small>
             </span>

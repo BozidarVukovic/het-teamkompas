@@ -348,7 +348,7 @@ export default function ProgrammaWeergave({
             <ul className="td-lijst">
               {programma.borging.acties.map((a) => (
                 <li key={a.actie}>
-                  {a.actie} — <em>{a.eigenaar}</em>, {a.termijn}
+                  {a.actie}: <em>{a.eigenaar}</em>, {a.termijn}
                 </li>
               ))}
             </ul>

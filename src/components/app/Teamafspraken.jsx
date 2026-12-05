@@ -33,7 +33,7 @@ function Formulier({ begin = null, onBewaar, onSluit, bezig }) {
       />
 
       <label className="tk-label" htmlFor="tk-afspraak-uitleg" style={{ marginTop: 14 }}>
-        Waarom deze afspraak <span style={{ fontWeight: 400, textTransform: "none" }}>— optioneel</span>
+        Waarom deze afspraak <span style={{ fontWeight: 400, textTransform: "none" }}>(optioneel)</span>
       </label>
       <textarea
         id="tk-afspraak-uitleg"
@@ -93,7 +93,7 @@ export default function Teamafspraken({ magVerwijderen = false }) {
       {afspraken.length === 0 && open !== "nieuw" && (
         <p className="tk-fijn">
           Er staat er nog geen. Een goede eerste komt vaak uit wat mensen in hun handleiding hebben
-          gezet bij wat ze níét helpt — daar zitten meestal een paar dingen bij die voor iedereen
+          gezet bij wat ze níét helpt. Daar zitten meestal een paar dingen bij die voor iedereen
           gelden.
         </p>
       )}

@@ -40,7 +40,7 @@ export default function Veiligheidsroute({ oordeel, onToch, tochGekozen }) {
       <ul className="td-lijst">
         {VEILIGHEIDSROUTE.vervolg.map((v) => (
           <li key={v.href}>
-            <Link to={v.href}>{v.label}</Link> — {v.uitleg}
+            <Link to={v.href}>{v.label}</Link>: {v.uitleg}
           </li>
         ))}
       </ul>

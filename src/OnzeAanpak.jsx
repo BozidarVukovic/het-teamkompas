@@ -289,7 +289,7 @@ export default function OnzeAanpakPage() {
                   ["Borging en follow-up", "Zorgen dat inzichten blijven landen in het dagelijks werk."],
                 ].map(([titel, tekst]) => (
                   <li key={titel} style={{ fontSize: 15, lineHeight: 1.7, color: PUB.sub }}>
-                    <span style={{ fontWeight: 800, color: PUB.donker }}>{titel}</span> — {tekst}
+                    <span style={{ fontWeight: 800, color: PUB.donker }}>{titel}</span>: {tekst}
                   </li>
                 ))}
               </ol>

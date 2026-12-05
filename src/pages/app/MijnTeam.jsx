@@ -182,7 +182,7 @@ export default function MijnTeam() {
       `Ik gebruik Mijn Teamkompas om onze samenwerking wat makkelijker te maken. Doe je mee met ${teamNaam}?`,
       "",
       `1. Open ${uitnodigingslink(code)}`,
-      "2. Vul je e-mailadres in — je ontvangt een e-mail met een inloglink",
+      "2. Vul je e-mailadres in; je ontvangt een e-mail met een inloglink",
       "   (die mail belandt de eerste keer nogal eens bij ongewenste berichten; kijk daar even)",
       `3. De teamcode ${code} staat dan al klaar`,
       "",
@@ -951,7 +951,7 @@ export default function MijnTeam() {
                   Dit profiel komt uit een Insights-rapport dat een beheerder heeft geüpload.{" "}
                   {voornaam(pl.naam, "Deze persoon")} heeft het niet zelf ingevuld of bevestigd
                   {(pl.handleiding || []).length > 0
-                    ? " — ook de tekst hieronder niet, al zijn dat wel de eigen woorden uit een teamsessie."
+                    ? ", ook de tekst hieronder niet, al zijn dat wel de eigen woorden uit een teamsessie."
                     : ""}
                   .{" "}
                   {(pl.handleiding || []).length > 0
@@ -1035,7 +1035,7 @@ export default function MijnTeam() {
                         via jouw link staat de code er meteen in
                       </li>
                       <li>
-                        Vult een e-mailadres in en klikt op de inloglink in de mail — die belandt de eerste
+                        Vult een e-mailadres in en klikt op de inloglink in de mail; die belandt de eerste
                         keer vaak bij ongewenste berichten
                       </li>
                       <li>Vult een naam in en doet mee met de code</li>
@@ -1124,7 +1124,7 @@ export default function MijnTeam() {
                   </p>
                   <p className="tk-fijn">
                     Bij zo'n profiel staat altijd dat jij het hebt toegevoegd. Het is niet door die persoon
-                    zelf ingevuld of bevestigd, en het raakt zijn of haar eigen profiel niet — dat blijft van
+                    zelf ingevuld of bevestigd, en het raakt zijn of haar eigen profiel niet; dat blijft van
                     de eigenaar alleen, ook voor jou.
                   </p>
 

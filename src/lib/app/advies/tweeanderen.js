@@ -102,7 +102,7 @@ export function steltDuoadviesSamen({ eerste, tweede, situatieId } = {}) {
     opmerkingen,
     // Aan jou, niet aan hen: het advies gaat over het gesprek dat jij kunt
     // voeren, niet over wat zij zouden moeten doen.
-    afsluiter: `Dit is wat ${namen[0]} en ${namen[1]} zelf met dit team hebben gedeeld, naast elkaar gezet. Het zegt niet wie er gelijk heeft — het laat zien waar ze iets anders nodig hebben. Het bruikbaarst is het als je het aan hen allebei voorlegt in plaats van er zelf een conclusie uit te trekken.`,
+    afsluiter: `Dit is wat ${namen[0]} en ${namen[1]} zelf met dit team hebben gedeeld, naast elkaar gezet. Het zegt niet wie er gelijk heeft; het laat zien waar ze iets anders nodig hebben. Het bruikbaarst is het als je het aan hen allebei voorlegt in plaats van er zelf een conclusie uit te trekken.`,
     transparantie: ADVIESKADER.transparantie,
   };
 }

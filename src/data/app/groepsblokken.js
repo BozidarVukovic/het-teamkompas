@@ -148,7 +148,7 @@ export const SPREIDING = {
       verdieping: "Geef een stuk om echt in te duiken, zonder tussentijdse onderbrekingen.",
     },
     duiding:
-      "Jullie krijgen energie van verschillende dingen — afmaken, samen oppakken, iets nieuws bedenken, ergens in duiken. Dat is bruikbaar, zolang het werk niet vanzelf bij dezelfde persoon terechtkomt.",
+      "Jullie krijgen energie van verschillende dingen: afmaken, samen oppakken, iets nieuws bedenken, ergens in duiken. Dat is bruikbaar, zolang het werk niet vanzelf bij dezelfde persoon terechtkomt.",
     suggestie:
       "Verdeel het werk op basis van waar iemand energie van krijgt in plaats van op beschikbaarheid. Vraag het één keer expliciet.",
     afspraak:
@@ -196,7 +196,7 @@ export const SPREIDING = {
       enthousiasme: "Vraag expliciet of iets een toezegging is of een idee.",
     },
     duiding:
-      "Jullie worden op verschillende manieren verkeerd begrepen — kortaf, twijfelend, ongeïnteresseerd, of te snel toezeggend. In een groep stapelt dat: de een leest stilte als afwijzing terwijl de ander nog nadenkt.",
+      "Jullie worden op verschillende manieren verkeerd begrepen: kortaf, twijfelend, ongeïnteresseerd, of te snel toezeggend. In een groep stapelt dat: de een leest stilte als afwijzing terwijl de ander nog nadenkt.",
     suggestie:
       "Vraag na wat iemand bedoelde voordat je er iets van vindt. Eén verduidelijkende vraag scheelt vaak een heel gesprek.",
     afspraak:

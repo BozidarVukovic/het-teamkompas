@@ -146,7 +146,7 @@ function Formulier({ afspraken, bestaand, naam, bezig, bewaren, set }) {
             <strong>Mijn naam mag bij mijn antwoorden staan</strong>
             <small>
               Laat je dit uit, dan staat er geen naam bij je antwoorden in het overzicht.
-              Zet je het aan, dan weten de begeleiders dat dit van jou komt — handig als je
+              Zet je het aan, dan weten de begeleiders dat dit van jou komt. Handig als je
               erover door wilt praten.
             </small>
           </span>
@@ -197,9 +197,9 @@ function Klaar({ antwoord, ronde, magWijzigen, opnieuw, intrekken, download, bez
       </button>}
     </div>
     {!magWijzigen && <p className="tk-fijn">
-      Deze ronde is gesloten; wijzigen kan niet meer. Downloaden wel — je eigen antwoorden blijven van jou.
+      Deze ronde is gesloten; wijzigen kan niet meer. Downloaden wel; je eigen antwoorden blijven van jou.
     </p>}
-    {ronde && <p className="tk-fijn">Meetmoment: na {ronde.dagen} dagen — {ronde.naam}.</p>}
+    {ronde && <p className="tk-fijn">Meetmoment: na {ronde.dagen} dagen ({ronde.naam}).</p>}
   </div>;
 }
 
@@ -494,7 +494,7 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden, vra
       : open
         ? <>
           <p className="tc-uitleg">
-            <strong>Wat er met je antwoorden gebeurt.</strong> Je collega’s zien ze niet — alleen de twee
+            <strong>Wat er met je antwoorden gebeurt.</strong> Je collega’s zien ze niet, alleen de twee
             begeleiders van deze omgeving. Er staat geen naam bij, tenzij je daar zelf voor kiest.
             Je antwoorden worden wel op jouw account bewaard, zodat je ze kunt bijstellen en downloaden;
             dat betekent ook dat de begeleiders, als beheerders, technisch bij de gegevens kunnen.

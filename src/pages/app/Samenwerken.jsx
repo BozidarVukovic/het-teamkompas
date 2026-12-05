@@ -42,7 +42,7 @@ function Domein({ domein }) {
     >
       <span aria-hidden="true" className="tk-domein-stip" />
       {domein.label}
-      <span className="tk-visueel-verborgen"> — lees meer in de kenniswijzer, opent in een nieuw tabblad</span>
+      <span className="tk-visueel-verborgen">, lees meer in de kenniswijzer, opent in een nieuw tabblad</span>
     </a>
   );
 }
@@ -137,7 +137,7 @@ function DuoInhoud({ advies }) {
           <ul style={{ margin: 0, paddingLeft: 20, lineHeight: 1.75 }}>
             {advies.gelijk.map((rij) => (
               <li key={rij.kenmerkId} style={{ marginBottom: 6 }}>
-                <strong>{rij.label}</strong> — allebei: &ldquo;{rij.kanten[0].deelt}&rdquo;
+                <strong>{rij.label}</strong>, allebei: &ldquo;{rij.kanten[0].deelt}&rdquo;
               </li>
             ))}
           </ul>
@@ -689,7 +689,7 @@ export default function Samenwerken() {
             <span>
               Over hen onderling
               <small>
-                Waar {geselecteerd[0].naam} en {geselecteerd[1].naam} iets anders nodig hebben — in
+                Waar {geselecteerd[0].naam} en {geselecteerd[1].naam} iets anders nodig hebben, in
                 hun eigen woorden.
               </small>
             </span>
@@ -843,7 +843,7 @@ export default function Samenwerken() {
                         {b.waarom && <p className="sw-waarom-werking">{b.waarom.werking}</p>}
                         {b.waarom && (
                           <p className="sw-waarom-theorie">
-                            <strong>{b.waarom.theorie}</strong> — {b.waarom.grond}
+                            <strong>{b.waarom.theorie}.</strong> {b.waarom.grond}
                           </p>
                         )}
                       </li>

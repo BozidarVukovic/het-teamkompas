@@ -243,7 +243,7 @@ export function magAllesVerwijderen(teams = []) {
  */
 export function overdrachtstekst(hunNaam, geefIkOp = false) {
   const wie = hunNaam || "deze collega";
-  const kern = `${wie} kan dan mensen uitnodigen, profielen toevoegen en de teamgegevens beheren — net als jij nu.`;
+  const kern = `${wie} kan dan mensen uitnodigen, profielen toevoegen en de teamgegevens beheren, net als jij nu.`;
   const grens = "Het geeft geen inzage in de profielen van teamgenoten; die blijven privé, ook voor een beheerder.";
   const eind = geefIkOp
     ? "Daarna ben jij gewoon lid van dit team."
@@ -263,7 +263,7 @@ export function begeleidingstekst(gaBegeleiden, teamNaam = "dit team", deeltAant
     return `Je doet daarna gewoon mee in ${teamNaam}: je staat weer bij de teamgenoten, en de app vraagt je wat je wilt delen. Je blijft het team beheren.`;
   }
 
-  const kern = `Je beheert ${teamNaam} dan wel — uitnodigen, profielen toevoegen — maar je doet er zelf niet aan mee. Je staat niet meer tussen de teamgenoten en niemand kan advies vragen over de samenwerking met jou.`;
+  const kern = `Je beheert ${teamNaam} dan wel (uitnodigen, profielen toevoegen), maar je doet er zelf niet aan mee. Je staat niet meer tussen de teamgenoten en niemand kan advies vragen over de samenwerking met jou.`;
   const delen =
     deeltAantal > 0
       ? ` Wat je nu met ${teamNaam} deelt (${deeltAantal} ${deeltAantal === 1 ? "punt" : "punten"}) wordt verwijderd.`

@@ -2176,7 +2176,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
           <div style={{fontSize:14,fontWeight:700,color:ADM.white,marginBottom:4,paddingRight:90}}>{titel}</div>
           {score !== null && (
             <div style={{fontSize:11,color:isAanbevolen?"#f39c12":ADM.muted,marginBottom:6}}>
-              Score: {parseFloat(score).toFixed(1)}{isAanbevolen ? " — vraagt extra aandacht" : " — voldoende, optionele verdieping"}
+              Score: {parseFloat(score).toFixed(1)}{isAanbevolen ? " (vraagt extra aandacht)" : " (voldoende, optionele verdieping)"}
             </div>
           )}
           {score === null && (
@@ -2239,7 +2239,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
         )}
 
         <div style={{display:"grid",gridTemplateColumns:"1fr",gap:10}}>
-          {verdiepingKaart({ key:"veiligheid_leiderschap", titel:"Veiligheid en leiderschap", beschrijving:"9 Secure Base Leadership-dimensies — beschikbaarheid, empathie, vertrouwen, uitdagen en meer.", infoKey:"veiligheid", maakFn:maakVerdiependeScan, score:veiligheidScoreTeam, kleur:"#5A8C3C" })}
+          {verdiepingKaart({ key:"veiligheid_leiderschap", titel:"Veiligheid en leiderschap", beschrijving:"9 Secure Base Leadership-dimensies: beschikbaarheid, empathie, vertrouwen, uitdagen en meer.", infoKey:"veiligheid", maakFn:maakVerdiependeScan, score:veiligheidScoreTeam, kleur:"#5A8C3C" })}
           {verdiepingKaart({ key:"beleving_verandering",   titel:"Beleving van verandering", beschrijving:"Neuromanagement-verdieping op breinvriendelijk leiderschap en SCARF-dimensies.", infoKey:"belevingVerandering", maakFn:maakVerdiepingBelevingVerandering, score:belevingVeranderingScoreTeam, kleur:"#3A7DBF" })}
           {verdiepingKaart({ key:"energie_motivatie",      titel:"Energie en motivatie", beschrijving:"JD-R verdieping op taakeisen, hulpbronnen, bevlogenheid en uitputting.", infoKey:"energieMotivatie", maakFn:maakVerdiepingEnergieMotivatie, score:energieMotivatieScoreTeam, kleur:"#E8821A" })}
           {verdiepingKaart({ key:"verbeteren_leren",       titel:"Verbeteren en leren", beschrijving:"Lean- en Agile-volwassenheid vanuit twee perspectieven: leidinggevende en teamspiegel.", infoKey:"verbeterenLeren", maakFn:maakVerdiepingVerbeterenLeren, score:verbeterenLerenScoreTeam, kleur:"#6B4E9E" })}
@@ -4084,7 +4084,7 @@ function PageKlanten() {
                       aria-label="Documentlink voor klantportaal"
                       value={portalItem.url}
                       onChange={e=>setPortalItem(p=>({...p, url:e.target.value}))}
-                      placeholder="Link naar document (OneDrive/SharePoint) — leeg laten voor een notitie"
+                      placeholder="Link naar document (OneDrive/SharePoint), leeg laten voor een notitie"
                       style={{width:"100%",background:"rgba(255,255,255,0.05)",border:`1px solid ${ADM.border}`,borderRadius:8,padding:"10px 12px",color:ADM.white,fontSize:13,outline:"none",boxSizing:"border-box"}}
                     />
                     <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:8}}>
@@ -4254,7 +4254,7 @@ function PageKlanten() {
               {!isEchteKlantRecord && activeKlantTab === "Overzicht" && (
                 <div style={{marginBottom:14,background:"rgba(231,76,60,0.06)",border:`1px solid rgba(231,76,60,0.2)`,borderRadius:10,padding:"12px 14px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap"}}>
                   <div style={{fontSize:12,color:ADM.muted,lineHeight:1.6,flex:1}}>
-                    Deze klant bestaat alleen in gekoppelde scans of metingen — er is geen los klantrecord.
+                    Deze klant bestaat alleen in gekoppelde scans of metingen; er is geen los klantrecord.
                     Gebruik de knop om alle bijbehorende data te verwijderen.
                   </div>
                   <button
@@ -4448,7 +4448,7 @@ function PageKlanten() {
                               )}
                               {!mgId && (
                                 <div style={{fontSize:11,color:ADM.muted,fontStyle:"italic"}}>
-                                  Oud traject — manager-link niet beschikbaar. Maak een nieuw traject aan voor aparte links.
+                                  Oud traject: manager-link niet beschikbaar. Maak een nieuw traject aan voor aparte links.
                                 </div>
                               )}
                             </div>
@@ -6618,7 +6618,7 @@ function PageRapportages() {
         </div>
         ${isJDR ? `<div style="font-size:11px;color:#6B7A8D;font-style:italic;margin-bottom:10px;">⚠ Taakeisen & Uitputting: lager = gunstiger. Hulpbronnen & Bevlogenheid: hoger = gunstiger.</div>` : ""}
         ${vResp.length === 0
-          ? `<p style="font-size:13px;color:#aaa;">Nog geen respondenten — resultaten beschikbaar zodra de scan ingevuld is.</p>`
+          ? `<p style="font-size:13px;color:#aaa;">Nog geen respondenten. Resultaten beschikbaar zodra de scan ingevuld is.</p>`
           : (() => {
               const dimMap = new Map();
               (v.stellingen || []).filter(s => s.type === "schaal").forEach(s => {
@@ -6740,12 +6740,12 @@ function PageRapportages() {
       {
         naam: "Veiligheid en leiderschap", kleur: "#5A8C3C", lichtKleur: "#f0f6ec", pijler: 0,
         icon: "🛡",
-        theorie: "Psychologische veiligheid is de belangrijkste voorspeller van teamprestaties, zoals Amy Edmondson van Harvard aantoonde: teams die fouten durven benoemen leren sneller en presteren structureel beter. Het gaat niet om harmonie, maar om de bereidheid risico te nemen in interpersoonlijke situaties — een mening geven, een idee opperen, een zorg uitspreken. Wanneer deze veiligheid ontbreekt, trekken mensen zich terug in zelfbescherming. Initiatief droogt op. Innovatie stokt. De leidinggevende speelt hierin een cruciale rol: psychologische veiligheid wordt niet geïnstalleerd via een workshop, maar dagelijks opgebouwd of afgebroken door klein gedrag — hoe gereageerd wordt op een vraag, hoe omgegaan wordt met een fout, of ruimte werkelijk genomen mag worden.",
+        theorie: "Psychologische veiligheid is de belangrijkste voorspeller van teamprestaties, zoals Amy Edmondson van Harvard aantoonde: teams die fouten durven benoemen leren sneller en presteren structureel beter. Het gaat niet om harmonie, maar om de bereidheid risico te nemen in interpersoonlijke situaties: een mening geven, een idee opperen, een zorg uitspreken. Wanneer deze veiligheid ontbreekt, trekken mensen zich terug in zelfbescherming. Initiatief droogt op. Innovatie stokt. De leidinggevende speelt hierin een cruciale rol: psychologische veiligheid wordt niet geïnstalleerd via een workshop, maar dagelijks opgebouwd of afgebroken door klein gedrag: hoe gereageerd wordt op een vraag, hoe omgegaan wordt met een fout, of ruimte werkelijk genomen mag worden.",
         gapDuiding: "De gap tussen uw waarneming en de beleving van het team wijst op een blinde vlek in het leiderschap. U ervaart de sfeer als opener dan medewerkers die doen. Dit is een veelvoorkomend patroon: leidinggevenden zien de deur als open; medewerkers ervaren drempels die voor de leidinggevende onzichtbaar zijn. Deze drempels zijn zelden bedoeld, maar altijd voelbaar.",
         geenGapDuiding: "De scores laten weinig verschil zien tussen uw perspectief en dat van het team. Dat is een goed teken van wederzijds begrip op dit domein.",
         acties_manager: [
           { titel: "Kwetsbaarheid als instrument", tekst: "Deel bewust eigen twijfels of fouten in teamoverleggen. Niet als show, maar als signaal: hier mag dat. Wanneer de leidinggevende zelf kwetsbaar is, daalt de drempel voor anderen significant." },
-          { titel: "Reageer actief beloningend op tegenstemmen", tekst: "Wanneer iemand een afwijkende mening inbrengt, bedank expliciet: 'Fijn dat je dat zegt — dat hadden we anders gemist.' Dit gedrag, consistent herhaald, herprogrammeert de teamcultuur." },
+          { titel: "Reageer actief beloningend op tegenstemmen", tekst: "Wanneer iemand een afwijkende mening inbrengt, bedank expliciet: 'Fijn dat je dat zegt, dat hadden we anders gemist.' Dit gedrag, consistent herhaald, herprogrammeert de teamcultuur." },
           { titel: "Introduceer een vaste 'afwijkende mening' ronde", tekst: "Sluit vergaderingen af met de vraag: 'Wat hebben we vandaag niet gezegd dat we wel hadden moeten zeggen?' Dit maakt het structureel veilig om het oneens te zijn." },
           { titel: "Voer individuele check-ins in", tekst: "Plan maandelijks een korte 1-op-1 (15-20 min) zonder agenda. Niet over werk, maar over hoe het gáát. Dit is de meest directe investering in psychologische veiligheid." },
         ],
@@ -6758,11 +6758,11 @@ function PageRapportages() {
       {
         naam: "Beleving van verandering", kleur: "#3A7DBF", lichtKleur: "#edf4fb", pijler: 1,
         icon: "🔄",
-        theorie: "Mensen zijn van nature geen tegenstanders van verandering — ze zijn tegenstanders van onduidelijkheid, verlies van controle en het gevoel niet gehoord te worden. De neurowetenschapper David Rock beschrijft dit met het SCARF-model: Status, Certainty, Autonomy, Relatedness en Fairness zijn vijf domeinen die het brein actief monitort op dreiging. Verandering raakt al deze domeinen tegelijk. Zonder bewuste begeleiding activeert verandering een dreigingsrespons — het brein gaat in overlevingsmodus. Wat leidinggevenden daarin overschatten is de kracht van uitleggen. Begrijpen is niet hetzelfde als accepteren. Mensen hebben ruimte nodig om hun eigen betekenis te geven aan verandering, inclusief de weerstand en het verlies.",
-        gapDuiding: "Dit is de grootste kloof in uw scan. U ervaart de veranderingen als helder en begrijpelijk; het team ervaart onduidelijkheid, onvoldoende tempo, en onvoldoende ruimte voor emoties en zorgen. Dit verschil is kenmerkend voor leidinggevenden die verandering inhoudelijk goed begeleiden maar de menselijke dimensie onderschatten. De boodschap is overgebracht — de betekenis is nog niet geland.",
+        theorie: "Mensen zijn van nature geen tegenstanders van verandering; ze zijn tegenstanders van onduidelijkheid, verlies van controle en het gevoel niet gehoord te worden. De neurowetenschapper David Rock beschrijft dit met het SCARF-model: Status, Certainty, Autonomy, Relatedness en Fairness zijn vijf domeinen die het brein actief monitort op dreiging. Verandering raakt al deze domeinen tegelijk. Zonder bewuste begeleiding activeert verandering een dreigingsrespons: het brein gaat in overlevingsmodus. Wat leidinggevenden daarin overschatten is de kracht van uitleggen. Begrijpen is niet hetzelfde als accepteren. Mensen hebben ruimte nodig om hun eigen betekenis te geven aan verandering, inclusief de weerstand en het verlies.",
+        gapDuiding: "Dit is de grootste kloof in uw scan. U ervaart de veranderingen als helder en begrijpelijk; het team ervaart onduidelijkheid, onvoldoende tempo, en onvoldoende ruimte voor emoties en zorgen. Dit verschil is kenmerkend voor leidinggevenden die verandering inhoudelijk goed begeleiden maar de menselijke dimensie onderschatten. De boodschap is overgebracht; de betekenis is nog niet geland.",
         geenGapDuiding: "Team en manager beleven verandering op vergelijkbare wijze. Dit duidt op gezonde communicatie rondom verandertrajecten.",
         acties_manager: [
-          { titel: "Onderscheid uitleggen van betekenis geven", tekst: "Informeer niet alleen over wát er verandert en waaróm — creëer ook ruimte voor wat dit met mensen doet. Plan een 'veranderconversatie' los van de informatiestroom: geen presentatie, maar een open gesprek over beleving." },
+          { titel: "Onderscheid uitleggen van betekenis geven", tekst: "Informeer niet alleen over wát er verandert en waaróm; creëer ook ruimte voor wat dit met mensen doet. Plan een 'veranderconversatie' los van de informatiestroom: geen presentatie, maar een open gesprek over beleving." },
           { titel: "Maak de reisroute zichtbaar", tekst: "Teken samen met het team de verandering als een reis: waar staan we nu, wat zijn de volgende stappen, wanneer kunnen mensen invloed uitoefenen? Visualiseer dit en hang het op. Duidelijkheid reduceert angst." },
           { titel: "Erken het verlies expliciet", tekst: "Elke verandering betekent ook iets loslaten. Benoem dit: 'Ik begrijp dat dit vraagt dat jullie iets gewends loslaten. Dat is niet niks.' Dit klinkt klein, maar heeft groot effect op acceptatie." },
           { titel: "Betrek het team vroeg en substantieel", tekst: "Consulteer medewerkers niet na de beslissing, maar bij het bepalen van de aanpak. Autonomie in het hoe vergroot de acceptatie van het wat, zelfs als de richting vastligt." },
@@ -6776,31 +6776,31 @@ function PageRapportages() {
       {
         naam: "Energie en motivatie", kleur: "#E8821A", lichtKleur: "#fef5ec", pijler: 2,
         icon: "⚡",
-        theorie: "Het Job Demands-Resources model (Bakker & Demerouti) toont aan dat bevlogenheid ontstaat op het snijvlak van betekenisvol werk en voldoende hulpbronnen om dat werk te doen. Wanneer taakeisen structureel de beschikbare hulpbronnen overtreffen, ontstaat uitputting. Wanneer hulpbronnen taakeisen overtreffen zonder voldoende uitdaging, ontstaat verveling. De zone van bevlogenheid is smal en vereist actief onderhoud. Motivatie is geen vaste eigenschap van een medewerker — het is de uitkomst van de relatie tussen de persoon, het werk, de context en het leiderschap. Leidinggevenden die motivatieproblemen individualiseren ('hij heeft geen drive') missen de systeemvraag: welke context produceren wij die dit gedrag oproept?",
+        theorie: "Het Job Demands-Resources model (Bakker & Demerouti) toont aan dat bevlogenheid ontstaat op het snijvlak van betekenisvol werk en voldoende hulpbronnen om dat werk te doen. Wanneer taakeisen structureel de beschikbare hulpbronnen overtreffen, ontstaat uitputting. Wanneer hulpbronnen taakeisen overtreffen zonder voldoende uitdaging, ontstaat verveling. De zone van bevlogenheid is smal en vereist actief onderhoud. Motivatie is geen vaste eigenschap van een medewerker; het is de uitkomst van de relatie tussen de persoon, het werk, de context en het leiderschap. Leidinggevenden die motivatieproblemen individualiseren ('hij heeft geen drive') missen de systeemvraag: welke context produceren wij die dit gedrag oproept?",
         gapDuiding: "De gap op dit domein is kleiner dan op verandering en verbeteren, maar significant. U ziet meer energie en voldoening dan medewerkers rapporteren. Dit kan wijzen op een selectieve zichtbaarheid: u ziet de positieve momenten, medewerkers dragen ook de onderstroom van dagelijkse frustraties die niet altijd de weg naar boven vinden.",
         geenGapDuiding: "De energiebeleving wordt door beide partijen vergelijkbaar ingeschat. Dit is een gezonde basis voor verdere ontwikkeling.",
         acties_manager: [
-          { titel: "Breng structurele energievreters in kaart", tekst: "Organiseer een 'energieaudit': vraag het team wat energie geeft en wat structureel energie kost. Niet als klaagmoment, maar als probleemanalyse. Focus vervolgens op het wegnemen van de grootste energielek — ook als dat systeem- of organisatievragen oproept." },
-          { titel: "Geef betekenis terug aan het werk", tekst: "Verbind het dagelijkse werk expliciet aan de grotere impact: voor de klant, voor de organisatie, voor de samenleving. Mensen willen weten waarom hun bijdrage ertoe doet. Dit gesprek voeren — met regelmaat en oprechtheid — is een van de krachtigste motivatie-interventies." },
+          { titel: "Breng structurele energievreters in kaart", tekst: "Organiseer een 'energieaudit': vraag het team wat energie geeft en wat structureel energie kost. Niet als klaagmoment, maar als probleemanalyse. Focus vervolgens op het wegnemen van de grootste energielek, ook als dat systeem- of organisatievragen oproept." },
+          { titel: "Geef betekenis terug aan het werk", tekst: "Verbind het dagelijkse werk expliciet aan de grotere impact: voor de klant, voor de organisatie, voor de samenleving. Mensen willen weten waarom hun bijdrage ertoe doet. Dit gesprek voeren, met regelmaat en oprechtheid, is een van de krachtigste motivatie-interventies." },
           { titel: "Differentieer in motivatiebehoeften", tekst: "Niet iedereen is gemotiveerd door hetzelfde. Voer individuele gesprekken over wat dit werk voor iemand betekenisvol maakt. Pas ondersteuning en uitdaging daarop aan. Dit vereist meer dan een functioneringsgesprek per jaar." },
           { titel: "Bescherm herstelruimte actief", tekst: "Herstel is geen luxe maar een prestatievereiste. Zorg dat pauzes genomen worden, overwerk de uitzondering blijft en vakantie volledig is. Dit begint bij het eigen gedrag van de leidinggevende." },
         ],
         acties_team: [
-          { titel: "Signaleer energievreters vroeg en concreet", tekst: "Wacht niet tot uitputting. Benoem bij de leidinggevende of in teamoverleg wanneer iets structureel energie kost — met concrete voorbeelden. Vroege signalering maakt oplossingen mogelijk die later niet meer beschikbaar zijn." },
+          { titel: "Signaleer energievreters vroeg en concreet", tekst: "Wacht niet tot uitputting. Benoem bij de leidinggevende of in teamoverleg wanneer iets structureel energie kost, met concrete voorbeelden. Vroege signalering maakt oplossingen mogelijk die later niet meer beschikbaar zijn." },
           { titel: "Investeer in onderlinge hulpbronnen", tekst: "Energie is besmettelijk. Zoek actief de collega's die je energie geven en investeer in die contacten. Help elkaar bij taken die de ander energie kosten maar jou relatief weinig. Wederzijdse hulpbronnen versterken het team als geheel." },
-          { titel: "Definieer je eigen energiebronnen", tekst: "Wat maakt dat je 's ochtends met zin aan het werk begint? Zorg dat je werk minstens een deel van die bronnen bevat. Als dat niet het geval is, maak dat bespreekbaar — niet als klacht, maar als concrete vraag om herpositionering." },
+          { titel: "Definieer je eigen energiebronnen", tekst: "Wat maakt dat je 's ochtends met zin aan het werk begint? Zorg dat je werk minstens een deel van die bronnen bevat. Als dat niet het geval is, maak dat bespreekbaar, niet als klacht, maar als concrete vraag om herpositionering." },
         ],
       },
       {
         naam: "Verbeteren en leren", kleur: "#6B4E9E", lichtKleur: "#f3f0f9", pijler: 3,
         icon: "📈",
-        theorie: "Organisaties die leren zijn niet organisaties die trainingen organiseren — het zijn organisaties waar leren ingebed is in de dagelijkse praktijk. Chris Argyris onderscheidde single-loop leren (problemen oplossen binnen bestaande aannames) van double-loop leren (het bevragen van de aannames zelf). De meeste teams zijn vaardig in het eerste, maar schieten tekort in het tweede. Eigenaarschap over verbetering — het gevoel dat ik invloed heb op hoe mijn werk beter kan — is de kern van een leercultuur. Wanneer medewerkers verbeterideeën inbrengen die niet worden opgepakt, of wanneer verbeteren als extra taak voelt bovenop de reguliere werkdruk, trekt dit eigenaarschap zich terug. Het resultaat is een team dat uitvoert maar niet evolueert.",
-        gapDuiding: "Dit domein laat een van de grootste gaps zien. U ervaart een cultuur van verbeteren en leren; het team ervaart dat verbeterideeën niet landen en dat verbeteren als last voelt. Dit is een kritisch signaal: de infrastructuur van leren is mogelijk aanwezig, maar de cultuur nog niet. Ideeën worden wellicht ontvangen maar niet merkbaar opgepakt — wat het inbrengen ervan geleidelijk ontmoedigt.",
+        theorie: "Organisaties die leren zijn niet organisaties die trainingen organiseren; het zijn organisaties waar leren ingebed is in de dagelijkse praktijk. Chris Argyris onderscheidde single-loop leren (problemen oplossen binnen bestaande aannames) van double-loop leren (het bevragen van de aannames zelf). De meeste teams zijn vaardig in het eerste, maar schieten tekort in het tweede. Eigenaarschap over verbetering, het gevoel dat ik invloed heb op hoe mijn werk beter kan, is de kern van een leercultuur. Wanneer medewerkers verbeterideeën inbrengen die niet worden opgepakt, of wanneer verbeteren als extra taak voelt bovenop de reguliere werkdruk, trekt dit eigenaarschap zich terug. Het resultaat is een team dat uitvoert maar niet evolueert.",
+        gapDuiding: "Dit domein laat een van de grootste gaps zien. U ervaart een cultuur van verbeteren en leren; het team ervaart dat verbeterideeën niet landen en dat verbeteren als last voelt. Dit is een kritisch signaal: de infrastructuur van leren is mogelijk aanwezig, maar de cultuur nog niet. Ideeën worden wellicht ontvangen maar niet merkbaar opgepakt, wat het inbrengen ervan geleidelijk ontmoedigt.",
         geenGapDuiding: "De leercultuur wordt door beide partijen vergelijkbaar beleefd. Er is een gezonde basis voor verdere verdieping.",
         acties_manager: [
           { titel: "Sluit de feedbackloop structureel", tekst: "Elke keer dat een verbeteridee wordt ingebracht en niets mee gedaan wordt zonder uitleg, sterft een stuk eigenaarschap. Introduceer een zichtbaar systeem: idee → reactie binnen zeven dagen → besluit met onderbouwing. Maak dit transparant." },
           { titel: "Maak van fouten leermateriaal", tekst: "Voer maandelijks een 'leermoment' in: bespreek één ding dat niet goed ging en wat we er als team van leren. Zonder schuldvraag. Dit normaliseert falen als onderdeel van verbeteren." },
-          { titel: "Experimenteerruimte als beleid", tekst: "Reserveer bewust tijd en ruimte voor kleine experimenten — een anders ingerichte werkprocedure, een nieuw hulpmiddel, een andere aanpak van een terugkerend probleem. Klein beginnen, snel leren, breed delen." },
+          { titel: "Experimenteerruimte als beleid", tekst: "Reserveer bewust tijd en ruimte voor kleine experimenten: een anders ingerichte werkprocedure, een nieuw hulpmiddel, een andere aanpak van een terugkerend probleem. Klein beginnen, snel leren, breed delen." },
           { titel: "Erken en vier verbeterinitiatieven", tekst: "Wanneer een medewerker een verbetering doorvoert, maak dit zichtbaar in het team. Niet als loftuiting, maar als signaal: dit is hoe we hier werken. Gedrag dat gezien en gewaardeerd wordt, herhaalt zich." },
         ],
         acties_team: [
@@ -6814,7 +6814,7 @@ function PageRapportages() {
         icon: "🤝",
         mwIds: [1001,1002,1003,1004], mgIds: [2001,2002,2003,2004],
         mwOpenIds: [1005], mgOpenIds: [2005],
-        theorie: "Effectieve samenwerking vraagt meer dan goede intenties — het vraagt bewuste afstemming op communicatiestijl, verwachtingen en de manier waarop mensen met misverstanden omgaan. Verschillen in werkstijl en communicatie zijn onvermijdelijk in elk divers team. De vraag is niet hóf die verschillen er zijn, maar of het team ze ziet als bron van kracht of als bron van wrijving. Teams die leren elkaars communicatiestijl te lezen en zich bewust aanpassen, zijn veerkrachtiger, innovatiever en prettiger om in te werken.",
+        theorie: "Effectieve samenwerking vraagt meer dan goede intenties; het vraagt bewuste afstemming op communicatiestijl, verwachtingen en de manier waarop mensen met misverstanden omgaan. Verschillen in werkstijl en communicatie zijn onvermijdelijk in elk divers team. De vraag is niet hóf die verschillen er zijn, maar of het team ze ziet als bron van kracht of als bron van wrijving. Teams die leren elkaars communicatiestijl te lezen en zich bewust aanpassen, zijn veerkrachtiger, innovatiever en prettiger om in te werken.",
         gapDuiding: "Er is een verschil in hoe de manager en het team de samenwerking en communicatie ervaren. Dit kan duiden op blinde vlekken aan managementkant over wat er werkelijk speelt in de onderlinge dynamiek, of op patronen die medewerkers als normaal zijn gaan beschouwen maar die de leidinggevende nog niet heeft opgemerkt.",
         geenGapDuiding: "Manager en team beoordelen de samenwerking en communicatie vergelijkbaar. Er is een gedeeld beeld van hoe de onderlinge afstemming verloopt.",
         acties_manager: [
@@ -6831,8 +6831,8 @@ function PageRapportages() {
         icon: "🧭",
         mwIds: [1027,1028], mgIds: [2027,2028],
         mwOpenIds: [1029], mgOpenIds: [2029, 2030],
-        theorie: "Betrokkenheid bij de richting van een team is geen vanzelfsprekendheid — het ontstaat wanneer mensen het gevoel hebben dat ze er daadwerkelijk toe doen. Dat vraagt van de leidinggevende meer dan transparantie over plannen: het vraagt dat medewerkers zichzelf herkennen in de koers. Richting bepalen is geen eenrichtingsverkeer. De meest duurzame beweging ontstaat wanneer de leidinggevende zicht heeft op de menselijke uitdagingen in het team én wanneer medewerkers vertrouwen hebben dat hun inbreng ook echt iets verandert.",
-        gapDuiding: "Er zit een verschil in hoe betrokken medewerkers zich voelen bij de richting van het team en hoe de manager dit inschat. Dit kan betekenen dat de leidinggevende meer zicht heeft op de koers dan het team ervaart — of dat medewerkers minder vertrouwen hebben dat hun inbreng echt wordt opgepakt dan de leidinggevende denkt.",
+        theorie: "Betrokkenheid bij de richting van een team is geen vanzelfsprekendheid; het ontstaat wanneer mensen het gevoel hebben dat ze er daadwerkelijk toe doen. Dat vraagt van de leidinggevende meer dan transparantie over plannen: het vraagt dat medewerkers zichzelf herkennen in de koers. Richting bepalen is geen eenrichtingsverkeer. De meest duurzame beweging ontstaat wanneer de leidinggevende zicht heeft op de menselijke uitdagingen in het team én wanneer medewerkers vertrouwen hebben dat hun inbreng ook echt iets verandert.",
+        gapDuiding: "Er zit een verschil in hoe betrokken medewerkers zich voelen bij de richting van het team en hoe de manager dit inschat. Dit kan betekenen dat de leidinggevende meer zicht heeft op de koers dan het team ervaart, of dat medewerkers minder vertrouwen hebben dat hun inbreng echt wordt opgepakt dan de leidinggevende denkt.",
         geenGapDuiding: "De betrokkenheid bij richting en de verwachtingen daarover worden door beide partijen vergelijkbaar beleefd. Er is een gezonde basis van gedeeld perspectief op de koers van het team.",
         acties_manager: [
           { titel: "Maak de eerste stap concreet en zichtbaar", tekst: "Vraag het team expliciet: 'Wat is voor jullie de meest voelbare eerste stap?' en koppel dit terug als actie. Het nakomen van deze afspraak is de meest effectieve manier om vertrouwen op te bouwen." },
@@ -7072,10 +7072,10 @@ function PageRapportages() {
     <div class="chapter-sub">En hoe u er het meeste uit haalt</div>
 
     <p style="font-size:14px;color:#3d4555;line-height:1.85;margin-bottom:20px;">
-      Voor u ligt het adviesrapport op basis van de Teamscan van Het Teamkompas. Dit rapport combineert de resultaten van de medewerkerscan en de managementscan tot één geïntegreerd beeld van hoe uw team functioneert — en waar de grootste kansen liggen voor ontwikkeling.
+      Voor u ligt het adviesrapport op basis van de Teamscan van Het Teamkompas. Dit rapport combineert de resultaten van de medewerkerscan en de managementscan tot één geïntegreerd beeld van hoe uw team functioneert, en waar de grootste kansen liggen voor ontwikkeling.
     </p>
     <p style="font-size:14px;color:#3d4555;line-height:1.85;margin-bottom:20px;">
-      Het rapport is opgebouwd langs vier domeinen: <strong>Veiligheid &amp; Leiderschap</strong>, <strong>Beleving van verandering</strong>, <strong>Energie &amp; Motivatie</strong> en <strong>Verbeteren &amp; Leren</strong>. Deze domeinen vormen samen het fundament van een goed functionerend team. Ze zijn niet los van elkaar te zien — veiligheid beïnvloedt energie, energie beïnvloedt het vermogen tot verandering, en verandering vraagt om een cultuur van leren.
+      Het rapport is opgebouwd langs vier domeinen: <strong>Veiligheid &amp; Leiderschap</strong>, <strong>Beleving van verandering</strong>, <strong>Energie &amp; Motivatie</strong> en <strong>Verbeteren &amp; Leren</strong>. Deze domeinen vormen samen het fundament van een goed functionerend team. Ze zijn niet los van elkaar te zien: veiligheid beïnvloedt energie, energie beïnvloedt het vermogen tot verandering, en verandering vraagt om een cultuur van leren.
     </p>
     <p style="font-size:14px;color:#3d4555;line-height:1.85;">
       Bijzonder aan dit rapport is de <strong>perceptiegap</strong>: het verschil tussen hoe de leidinggevende het team ervaart en hoe het team zichzelf ervaart. Waar deze gap groot is, ligt niet een schuldvraag maar een ontwikkelkans. De adviezen in dit rapport zijn direct toepasbaar, zonder grote reorganisaties of extra budgetten.
@@ -7250,9 +7250,9 @@ function PageRapportages() {
       const isJDR = v.type === "verdieping_energie_motivatie";
       const vLabelMap = {
         verdieping_veiligheid_leiderschap: { label: "Veiligheid en leiderschap", sub: "Gebaseerd op de 9 kenmerken van Secure Base Leadership (Kohlrieser, Goldsworthy & Cooke)", kleur: "#5A8C3C", licht: "#f0f6ec" },
-        verdieping_beleving_verandering:   { label: "Beleving van verandering", sub: "Gebaseerd op het SCARF-model (Rock, 2008) — neurowetenschappelijke inzichten over breinvriendelijk leiderschap", kleur: "#3A7DBF", licht: "#edf4fb" },
-        verdieping_energie_motivatie:      { label: "Energie en motivatie", sub: "Gebaseerd op het JD-R model (Bakker & Demerouti) — taakeisen (laag = gunstig), hulpbronnen & bevlogenheid (hoog = gunstig), uitputting (laag = gunstig)", kleur: "#E8821A", licht: "#fef5ec" },
-        verdieping_verbeteren_leren:       { label: "Verbeteren en leren", sub: "Gebaseerd op Lean- en Agile-principes — zelfreflectie leidinggevende en teamspiegel", kleur: "#6B4E9E", licht: "#f3f0f9" },
+        verdieping_beleving_verandering:   { label: "Beleving van verandering", sub: "Gebaseerd op het SCARF-model (Rock, 2008): neurowetenschappelijke inzichten over breinvriendelijk leiderschap", kleur: "#3A7DBF", licht: "#edf4fb" },
+        verdieping_energie_motivatie:      { label: "Energie en motivatie", sub: "Gebaseerd op het JD-R model (Bakker & Demerouti): taakeisen (laag = gunstig), hulpbronnen & bevlogenheid (hoog = gunstig), uitputting (laag = gunstig)", kleur: "#E8821A", licht: "#fef5ec" },
+        verdieping_verbeteren_leren:       { label: "Verbeteren en leren", sub: "Gebaseerd op Lean- en Agile-principes: zelfreflectie leidinggevende en teamspiegel", kleur: "#6B4E9E", licht: "#f3f0f9" },
         verdieping_gecombineerd:           { label: "Gecombineerde verdieping", sub: "Meerdere domeinen in één verdiepende meting gecombineerd", kleur: "#0F766E", licht: "#f0faf9" },
       };
       const meta = vLabelMap[v.type] || { label: v.naam, sub: "", kleur: "#0F766E", licht: "#f4f7f9" };
@@ -7312,7 +7312,7 @@ function PageRapportages() {
         </div>
 
         ${isJDR ? `<div style="background:#fff8f0;border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:#9a6800;border-left:3px solid #E8821A;">
-          <strong>Leeswijzer JD-R model:</strong> Taakeisen (A1–A5) en Uitputting (C2): een <em>lage</em> score is gunstig — deze zijn gemarkeerd met ↓.
+          <strong>Leeswijzer JD-R model:</strong> Taakeisen (A1–A5) en Uitputting (C2): een <em>lage</em> score is gunstig; deze zijn gemarkeerd met ↓.
           Hulpbronnen (B1–B5) en Bevlogenheid (C1): een <em>hoge</em> score is gunstig.
         </div>` : ""}
 
@@ -7382,7 +7382,7 @@ function PageRapportages() {
       <div class="vervolgstap-kaart">
         <div class="vervolgstap-nr">03</div>
         <div class="vervolgstap-titel">Meet over 90 dagen</div>
-        <div class="vervolgstap-tekst">Herhaal de scan over drie maanden. Niet als controle, maar als kompas. Kleine verschuivingen zijn betekenisvol. Vier wat beter gaat — dat bekrachtigt de beweging.</div>
+        <div class="vervolgstap-tekst">Herhaal de scan over drie maanden. Niet als controle, maar als kompas. Kleine verschuivingen zijn betekenisvol. Vier wat beter gaat; dat bekrachtigt de beweging.</div>
       </div>
     </div>
   </div>
@@ -8912,14 +8912,14 @@ function PageInstellingen() {
     <div style={{maxWidth:720}}>
       <div style={{fontSize:13,color:ADM.muted,marginBottom:28,lineHeight:1.7}}>
         Exporteer alle data uit Firestore als back-up. De exports bevatten alle klanten,
-        trajecten, antwoorden, metingen en contactaanvragen — ook verwijderde items in de prullenbak.
+        trajecten, antwoorden, metingen en contactaanvragen, ook verwijderde items in de prullenbak.
       </div>
 
       {/* Status melding */}
       {exportStatus === "ok" && (
         <div style={{background:"rgba(46,204,113,0.10)",border:"1px solid rgba(46,204,113,0.3)",
           borderRadius:10,padding:"12px 16px",marginBottom:20,fontSize:13,color:ADM.green}}>
-          ✓ Export geslaagd — het bestand is gedownload.
+          ✓ Export geslaagd. Het bestand is gedownload.
           {exportInfo && (
             <div style={{marginTop:8,fontSize:12,color:ADM.muted,lineHeight:1.7}}>
               {Object.entries(exportInfo).map(([k,v]) => (
@@ -9002,7 +9002,7 @@ function PageInstellingen() {
             ["📊 Metingen",        "Alle meetmomenten met scores per domein en respondentenaantal."],
             ["📬 Contactaanvragen","Alle binnengekomen contactformulieren van de website."],
             ["🧭 Teamscan aanvragen","Alle selfservice-aanvragen vanuit de digitale teamscan-funnel."],
-            ["🗑️ Prullenbak",      "Eerder verwijderde items — volledigheidshalve meegenomen in de JSON back-up."],
+            ["🗑️ Prullenbak",      "Eerder verwijderde items, volledigheidshalve meegenomen in de JSON back-up."],
           ].map(([titel, tekst]) => (
             <div key={titel} style={{background:"rgba(255,255,255,0.03)",borderRadius:8,padding:"12px 14px"}}>
               <div style={{fontSize:13,fontWeight:700,color:ADM.white,marginBottom:4}}>{titel}</div>

@@ -96,5 +96,5 @@ export function boodschapNaKlaarzetten(naam, aantalSecties) {
     ? ` De eigen woorden bij dit profiel staan apart klaar als concept voor ${wie}s handleiding.`
     : "";
   return `Klaargezet voor ${wie}.${woorden} Zodra ${wie} het heeft overgenomen, kun je dit `
-    + "toegevoegde profiel verwijderen — tot die tijd blijft het advies erop werken.";
+    + "toegevoegde profiel verwijderen; tot die tijd blijft het advies erop werken.";
 }

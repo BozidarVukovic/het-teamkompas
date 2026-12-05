@@ -59,7 +59,7 @@ function Kenmerk({ rij, uiteen, open, onKlik }) {
             {rij.voorkeuren.map((v) => (
               <li key={v.label}>
                 <strong>{v.label}</strong>
-                {v.vraagt ? ` — ${v.vraagt}` : ""}
+                {v.vraagt ? `: ${v.vraagt}` : ""}
               </li>
             ))}
           </ul>
@@ -119,7 +119,7 @@ export default function Teambeeld() {
     <div className="tk-inhoud">
       <h1 className="tk-kop">Ons teambeeld</h1>
       <p className="tk-onderkop">
-        Waar dit team uiteenloopt en waar niet. Er staat nergens wie wat koos — alleen dát het
+        Waar dit team uiteenloopt en waar niet. Er staat nergens wie wat koos, alleen dát het
         verschilt, want zodra je telt is er een meerderheid en dus een afwijkende.
       </p>
 
@@ -168,7 +168,7 @@ export default function Teambeeld() {
             <section className="tk-groep">
               <h2 className="tk-groep-kop">Waar jullie op één lijn zitten</h2>
               <p className="tk-fijn" style={{ margin: "-6px 0 12px" }}>
-                Hier wil iedereen ongeveer hetzelfde. Dat maakt veel vanzelfsprekend — en het
+                Hier wil iedereen ongeveer hetzelfde. Dat maakt veel vanzelfsprekend, en het
                 betekent dat jullie het als laatste merken wanneer het een keer anders moet.
               </p>
               <div className="tk-groep-lijst">

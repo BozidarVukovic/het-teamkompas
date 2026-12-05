@@ -60,7 +60,7 @@ function Schil({ children }) {
   return (
     <div className="tk-app">
       <header className="tk-balk">
-        <a className="tk-merk" href="/app" aria-label="Mijn Teamkompas — naar het startscherm">
+        <a className="tk-merk" href="/app" aria-label="Mijn Teamkompas, naar het startscherm">
           <KompasDot size={22} />
           <span className="tk-merk-woorden" aria-hidden="true">Mijn Teamkompas</span>
         </a>

@@ -197,7 +197,7 @@ export default function Inloggen() {
             apparaat, dan ben je meteen ingelogd.
           </p>
           <p style={{ marginBottom: 12 }}>
-            <strong>Niets ontvangen?</strong> Kijk bij ongewenste berichten of spam — de eerste mail
+            <strong>Niets ontvangen?</strong> Kijk bij ongewenste berichten of spam. De eerste mail
             komt daar vaak terecht. Markeer hem als "geen ongewenste e-mail", dan gaat het de
             volgende keer vanzelf goed.
           </p>

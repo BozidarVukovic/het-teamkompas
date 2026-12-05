@@ -168,10 +168,10 @@ test('je download bevat je eigen antwoorden en niets van een ander', () => {
     '18 oktober 2026',
   );
   assert.match(tekst, /Mijn teamcheck/);
-  assert.match(tekst, /Na 30 dagen — Eerste stappen/);
+  assert.match(tekst, /Na 30 dagen: Eerste stappen/);
   assert.match(tekst, /Ingevuld op 18 oktober 2026/);
   assert.match(tekst, /alleen jouw eigen antwoorden/);
-  assert.match(tekst, /Jouw antwoord: 4 — Eens/);
+  assert.match(tekst, /Jouw antwoord: 4, Eens/);
   assert.match(tekst, /Jouw antwoord: Kan ik nog niet beoordelen/);
   assert.match(tekst, /Het weekoverleg helpt\./);
   // Elke stelling staat erin, met zijn eigen tekst.

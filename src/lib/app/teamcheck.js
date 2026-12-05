@@ -234,7 +234,7 @@ export function maakEigenDownload(antwoord, rondeId, datum, set) {
   const scores = (antwoord && antwoord.scores) || {};
   const regels = [
     "Mijn teamcheck",
-    ronde ? `Na ${ronde.dagen} dagen — ${ronde.naam}` : "",
+    ronde ? `Na ${ronde.dagen} dagen: ${ronde.naam}` : "",
     datum ? `Ingevuld op ${datum}` : "",
     "",
     "Dit zijn alleen jouw eigen antwoorden. Wat anderen invulden staat er niet in.",
@@ -244,7 +244,7 @@ export function maakEigenDownload(antwoord, rondeId, datum, set) {
     const waarde = scores[stelling.id];
     const gekozen = waarde === null || waarde === undefined
       ? (Object.prototype.hasOwnProperty.call(scores, stelling.id) ? "Kan ik nog niet beoordelen" : "Niet ingevuld")
-      : `${waarde} — ${(SCHAAL.find((s) => s.waarde === waarde) || {}).label || ""}`;
+      : `${waarde}, ${(SCHAAL.find((s) => s.waarde === waarde) || {}).label || ""}`;
     regels.push(`${stelling.thema}`, stelling.tekst, `Jouw antwoord: ${gekozen}`, "");
   }
   const open = ((antwoord && antwoord.open) || "").trim();

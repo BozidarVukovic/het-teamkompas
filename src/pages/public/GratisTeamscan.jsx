@@ -26,7 +26,7 @@ function ScoreOverview({ result }) {
         <div className="free-score-track">
           <i
             role="img"
-            aria-label={`${theme.label}: ${toon(theme.getoond)} van 5 — ${theme.zone?.label || "geen score"}`}
+            aria-label={`${theme.label}: ${toon(theme.getoond)} van 5, ${theme.zone?.label || "geen score"}`}
             style={{ width: `${theme.gemiddelde === null || theme.gemiddelde === undefined ? 0 : (theme.gemiddelde / 5) * 100}%`, background: themeColor(theme.id) }}
           />
         </div>
@@ -342,7 +342,7 @@ export default function GratisTeamscan() {
         <h2>Wat hierin opvalt</h2>
         <p>
           {outcome.gelijkmatig || verschil === null
-            ? "Je scores liggen op alle domeinen dicht bij elkaar. Er springt niets uit, in geen van beide richtingen — ook dat is een uitkomst: je ervaart de samenwerking overal ongeveer hetzelfde."
+            ? "Je scores liggen op alle domeinen dicht bij elkaar. Er springt niets uit, in geen van beide richtingen. Ook dat is een uitkomst: je ervaart de samenwerking overal ongeveer hetzelfde."
             : `Tussen je hoogste en je laagste domein zit ${toon(verschil)} punt. Dat verschil zegt vaak meer dan de losse cijfers: het laat zien dat je binnen hetzelfde team heel verschillende dingen ervaart, afhankelijk van waar het over gaat.`}
         </p>
         {patroon && (
@@ -385,7 +385,7 @@ export default function GratisTeamscan() {
 
       <p className="free-notice">
         {outcome.emailStatus === "sent"
-          ? "Je uitgebreide rapport is per e-mail verzonden — met per domein een duiding, drie reflectievragen en twee experimenten."
+          ? "Je uitgebreide rapport is per e-mail verzonden, met per domein een duiding, drie reflectievragen en twee experimenten."
           : "Je uitgebreide rapport staat klaar: per domein een duiding, drie reflectievragen en twee experimenten. Bewaar de link goed."}
       </p>
       <div className="free-actions">
@@ -402,11 +402,11 @@ export default function GratisTeamscan() {
         <ul>
           <li><strong>Waar jullie hetzelfde zien.</strong> Een gedeeld beeld is een stevig vertrekpunt, ook als de score laag is. Je hoeft elkaar dan niet eerst te overtuigen.</li>
           <li><strong>Waar jullie uiteenlopen.</strong> Eén iemand ziet iets vaak maanden eerder dan de rest. Zolang niemand het meet, blijft dat verschil een onderbuikgevoel.</li>
-          <li><strong>Waar leidinggevende en team van elkaar afwijken.</strong> Dat is het verschil dat het vaakst voor verrassing zorgt — in beide richtingen.</li>
+          <li><strong>Waar leidinggevende en team van elkaar afwijken.</strong> Dat is het verschil dat het vaakst voor verrassing zorgt, in beide richtingen.</li>
         </ul>
         <p className="free-tease__hoe">
           Bij de volledige Teamscan beantwoordt het hele team dezelfde vragen. Je ziet de beelden
-          naast elkaar, zonder dat zichtbaar wordt wie wat heeft ingevuld — en dat gesprek voeren
+          naast elkaar, zonder dat zichtbaar wordt wie wat heeft ingevuld, en dat gesprek voeren
           we samen met jullie.
         </p>
         <div className="free-actions">

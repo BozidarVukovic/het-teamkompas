@@ -221,7 +221,7 @@ export function tegenspraakBij({ collega, hulpsoortIds = [], bewijs = [] } = {})
     (h.tegen || []).forEach((t) => {
       if (waardeVan(collega, t.kenmerkId) !== t.waarde) return;
       const label = (optieVan(t.kenmerkId, t.waarde) || {}).deelbaarAls || "";
-      botst.push(`${h.label}: het profiel wijst twee kanten op${label ? ` — er staat ook “${label}”` : ""}.`);
+      botst.push(`${h.label}: het profiel wijst twee kanten op${label ? ` (er staat ook “${label}”)` : ""}.`);
     });
   });
 

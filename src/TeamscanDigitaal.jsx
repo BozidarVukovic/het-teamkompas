@@ -531,7 +531,7 @@ export default function TeamscanDigitaal() {
                   onClick={(e) => { e.preventDefault(); navigate("/gratis-teamscan"); }}
                   style={{ ...buttonBase, background: "rgba(255,255,255,0.06)", color: C.wit, border: "1px solid rgba(255,255,255,0.55)", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}
                 >
-                  Eerst zelf proberen — gratis
+                  Eerst zelf proberen, gratis
                 </a>
               </div>
 

@@ -492,7 +492,7 @@ function DocumentToevoegen({ team, uid, documenten, herladen }) {
   const vol = (documenten || []).length >= 10;
   return <div className="to-bijwerken">
     <p className="tk-label">Document toevoegen</p>
-    <p>Een pdf die bij dit team hoort: een terugkoppeling, een handleiding, de uitkomst van een teamdag. Vervangen kan niet — haal de oude weg en voeg de nieuwe toe. {(documenten || []).length} van 10 gebruikt.</p>
+    <p>Een pdf die bij dit team hoort: een terugkoppeling, een handleiding, de uitkomst van een teamdag. Vervangen kan niet: haal de oude weg en voeg de nieuwe toe. {(documenten || []).length} van 10 gebruikt.</p>
     {vol
       ? <p role="alert">Er passen maximaal tien documenten in een teamomgeving.</p>
       : <>
@@ -872,8 +872,8 @@ function Instellingen({ deel, opslaan, klaar }) {
       <input type="checkbox" checked={inklapbaar} disabled={bezig}
         onChange={(e) => setInklapbaar(e.target.checked)} />
       <span>Secties apart uitklapbaar{secties >= 2
-        ? ` — dit onderdeel heeft ${secties} koppen`
-        : " — werkt pas vanaf twee ###-koppen"}</span>
+        ? ` (dit onderdeel heeft ${secties} koppen)`
+        : " (werkt pas vanaf twee ###-koppen)"}</span>
     </label>
 
     <label className="to-aanvink">

@@ -93,5 +93,5 @@ export function omschrijf(afdruk, naam = "") {
   });
   const wie = naam ? `${naam}: ` : "";
   const hoe = afdruk.nauwkeurig ? "van sterkst naar zwakst" : "eerste twee kleuren";
-  return `${wie}kleuren ${hoe} — ${namen.join(", ")}.`;
+  return `${wie}kleuren ${hoe}: ${namen.join(", ")}.`;
 }
