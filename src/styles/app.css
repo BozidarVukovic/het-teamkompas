@@ -2921,13 +2921,37 @@ a.tk-optie {
    dat niet meer en schuift hij van onderen omhoog, met een sluitknop die groot
    genoeg is voor een duim. */
 
+/* De knop staat vast rechtsonder en niet in de pagina.
+   Toen het paneel nog bij één scherm hoorde, stond de knop middenin dat
+   scherm. Nu hij overal is, zou hij onderaan elke pagina belanden: aanwezig,
+   maar onzichtbaar voor wie vastloopt op de bovenste helft. Hulp die je moet
+   vinden door te scrollen, is geen hulp. */
 .tk-hulpknop {
-  position: relative;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 55;
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 18px 0 4px;
+  justify-content: flex-end;
+  gap: 10px;
+  /* De melding komt links van de knop; past dat niet, dan erboven. */
+  flex-wrap: wrap-reverse;
+  max-width: calc(100vw - 36px);
+  margin: 0;
+}
+
+/* Op de pagina eronder staat van alles, dus de knop heeft een eigen vlak
+   nodig om leesbaar te blijven. */
+.tk-hulpknop > .tk-knop {
+  background: var(--tk-navy-2, #15293f);
+  box-shadow: 0 6px 20px rgba(5, 12, 20, 0.45);
+}
+
+/* Staat het paneel open, dan is de knop overbodig en zou hij er bovenop
+   liggen. */
+body.tk-hulp-open .tk-hulpknop {
+  display: none;
 }
 
 .tk-hulpmelding {
