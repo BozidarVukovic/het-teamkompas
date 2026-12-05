@@ -329,9 +329,15 @@ export default function Samenwerken() {
       bron: doorBeheerder ? "insights_discovery" : "user_confirmation",
     }));
 
+  // Loopt het samenstellen stuk, dan hoort de vraag niet weg te zijn. Zonder
+  // dit verdween het scherm en begon je opnieuw met typen; nu blijft staan wat
+  // je had en is er een knop om het nog eens te proberen.
+  const [adviesFout, setAdviesFout] = useState(null);
+
   const maakAdvies = useCallback(
     async (situatie) => {
       if (geselecteerd.length === 0) return;
+      setAdviesFout(null);
 
       // Eén collega: contrast tussen jullie twee. Meerdere: spreiding over de
       // groep. Dat zijn twee verschillende vragen, dus twee routes.
@@ -396,6 +402,18 @@ export default function Samenwerken() {
     [geselecteerd, isDuo, isGroep, kenmerken, gebruiker, ikBegeleid]
   );
 
+  /** Hetzelfde, maar dan met een vangnet eromheen. */
+  const maakAdviesVeilig = useCallback(
+    async (situatie) => {
+      try {
+        await maakAdvies(situatie);
+      } catch {
+        setAdviesFout(situatie);
+      }
+    },
+    [maakAdvies]
+  );
+
   // Wat er wordt opgeslagen is de zin zelf, plus welke situatie het was. Niet
   // over wie het ging: dat is precies zo geregeld als bij een adviessessie.
   const houdVast = async () => {
@@ -456,7 +474,7 @@ export default function Samenwerken() {
 
   const kiesSituatie = (id) => {
     setSituatieId(id);
-    maakAdvies(id);
+    maakAdviesVeilig(id);
   };
 
   /**
@@ -589,6 +607,32 @@ export default function Samenwerken() {
           >
             Iemand anders
           </button>
+        </div>
+      )}
+
+      {adviesFout && !advies && (
+        <div className="tk-kaart" role="alert">
+          <h2 style={{ marginTop: 0 }}>Het advies kon niet worden samengesteld</h2>
+          <p>
+            Er ging iets mis bij het opbouwen van dit advies. Je vraag staat er nog; je hoeft niets
+            opnieuw te typen.
+          </p>
+          <div className="tk-knoppen">
+            <button type="button" className="tk-knop" onClick={() => maakAdviesVeilig(adviesFout)}>
+              Nog een keer proberen
+            </button>
+            <button
+              type="button"
+              className="tk-knop tk-knop-rand tk-knop-klein"
+              onClick={() => { setAdviesFout(null); setToonLijst(true); }}
+            >
+              Kies een ander onderwerp
+            </button>
+          </div>
+          <p className="tk-fijn" style={{ marginBottom: 0 }}>
+            Blijft het misgaan, maak dan een schermafbeelding en stuur die naar degene die het team
+            beheert. Wat je deed vlak voor de melding is voor het oplossen net zo belangrijk.
+          </p>
         </div>
       )}
 
