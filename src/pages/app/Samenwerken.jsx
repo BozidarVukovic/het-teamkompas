@@ -17,6 +17,7 @@ import { situatie, situatiesPerGroep, titelVan } from "../../data/app/situaties"
 import { collegasVan, onderscheidendeZinnen } from "../../lib/app/collegas";
 import { MINIMUM_GROEP } from "../../lib/app/advies/groepsregels";
 import { MEERDERE_COLLEGAS } from "../../lib/app/functies";
+import { isAan } from "../../lib/app/onderdelen";
 import Vraagingang from "../../components/app/Vraagingang";
 import { voornaam } from "../../lib/app/naam";
 import Bol from "../../components/app/Bol";
@@ -81,6 +82,30 @@ function namenLijst(collegas) {
   if (namen.length === 1) return namen[0];
   if (namen.length > 4) return `${namen.slice(0, 3).join(", ")} en ${namen.length - 3} anderen`;
   return `${namen.slice(0, -1).join(", ")} en ${namen[namen.length - 1]}`;
+}
+
+/**
+ * Hoe je merkt of het heeft geholpen.
+ *
+ * Zonder dit blok eindigt een advies bij "probeer dit", en dan is de enige
+ * manier om te weten of het werkte het gevoel achteraf. Eén afspraak om samen
+ * terug te kijken is genoeg, en het maakt van een tip een experiment.
+ *
+ * Bewust niet per situatie geschreven: een terugkijkvraag die doet alsof hij
+ * precies bij dit geval hoort, terwijl hij voor alles hetzelfde zou zijn, is
+ * schijnprecisie. Wat er staat geldt echt overal.
+ */
+function Terugkijken({ naam, voorGroep = false }) {
+  return (
+    <div className="tk-advies-blok">
+      <h3>Zo merk je of het helpt</h3>
+      <p style={{ margin: 0, lineHeight: 1.7 }}>
+        {voorGroep
+          ? "Zet aan het eind van jullie volgende overleg twee minuten apart voor één vraag: ging dit anders dan de vorige keer, en waaraan merkten jullie dat? Door het vooraf af te spreken hoeft niemand het achteraf aan te zwengelen."
+          : `Spreek met ${naam} af dat je hier over een week of twee één keer op terugkomt. Eén vraag is genoeg: ging dit beter dan de vorige keer? Vooraf afspreken werkt beter dan hopen dat het vanzelf opvalt.`}
+      </p>
+    </div>
+  );
 }
 
 /**
@@ -154,7 +179,10 @@ function DuoInhoud({ advies }) {
 }
 
 export default function Samenwerken() {
-  const { gebruiker, actiefTeam, kenmerken, teamOverzicht, ikBegeleid, startExperiment, bewaarAfspraak } = useApp();
+  const {
+    gebruiker, actiefTeam, kenmerken, teamOverzicht, ikBegeleid,
+    startExperiment, bewaarAfspraak, onderdeelInstellingen,
+  } = useApp();
   const [zoek] = useSearchParams();
 
   // De teamgegevens staan al in de context; die nog een keer ophalen leverde
@@ -232,6 +260,12 @@ export default function Samenwerken() {
   // de collega nog niet -- dan vragen we die pas nu, en niet vooraf.
   const [toonLijst, setToonLijst] = useState(false);
   const [wachtOpSituatie, setWachtOpSituatie] = useState(null);
+
+  // De vraagingang staat per team aan of uit, zodat hij eerst met één
+  // klantteam beproefd kan worden. Staat hij uit, dan werkt dit scherm zoals
+  // het werkte: twee keuzelijsten en een knop.
+  const adviseurAan = isAan(onderdeelInstellingen, "samenwerkingsadviseur");
+  const kiesZelf = !adviseurAan || toonLijst;
   useEffect(() => {
     if (gevolgd.current || !gevraagd || anderen.length === 0) return;
     gevolgd.current = true;
@@ -508,7 +542,7 @@ export default function Samenwerken() {
           ? titelVan(advies.situatie, voornaam(gekozen.naam, "je collega"))
           : advies
             ? "Samenwerken"
-            : toonLijst || meerdere
+            : kiesZelf || meerdere
               ? "Met wie wil je samenwerken?"
               : "Waar kan ik je mee helpen?"}
       </h1>
@@ -516,7 +550,7 @@ export default function Samenwerken() {
           gekozen, dan legt hij iets uit wat je al gedaan hebt. */}
       {!advies && (
         <p className="tk-onderkop">
-          {toonLijst || meerdere
+          {kiesZelf || meerdere
             ? "Je krijgt een advies op basis van wat jullie allebei hebben gedeeld."
             : "Beschrijf wat er speelt, dan zoek ik er het onderwerp bij. Het advies komt daarna uit wat jullie allebei hebben gedeeld."}
         </p>
@@ -560,7 +594,7 @@ export default function Samenwerken() {
 
       {/* De voordeur: zeg in je eigen woorden wat er speelt. Wie liever kiest,
           klikt door naar de lijst; die staat hieronder en verandert niet. */}
-      {anderen.length > 0 && !advies && !meerdere && !toonLijst && !wachtOpSituatie && (
+      {anderen.length > 0 && !advies && !meerdere && !kiesZelf && !wachtOpSituatie && (
         <Vraagingang
           voorGroep={false}
           onSituatie={uitVraagingang}
@@ -619,7 +653,7 @@ export default function Samenwerken() {
       {/* Twee velden en een knop. De vraag "met wie" en de vraag "waarover"
           passen samen op één scherm; als losse keuzeschermen kostten ze twee
           keer scrollen voordat er iets gebeurde. */}
-      {anderen.length > 0 && !advies && !meerdere && toonLijst && !wachtOpSituatie && (
+      {anderen.length > 0 && !advies && !meerdere && kiesZelf && !wachtOpSituatie && (
         <div className="tk-kaart tk-kiezer">
           <div className="tk-veld">
             <label className="tk-label" htmlFor="tk-met-wie">Kies je collega</label>
@@ -680,14 +714,16 @@ export default function Samenwerken() {
             Een overleg met meerdere collega&apos;s voorbereiden
           </button>
 
-          <button
-            type="button"
-            className="tk-tekstknop"
-            style={{ marginTop: 10 }}
-            onClick={() => setToonLijst(false)}
-          >
-            Of beschrijf in je eigen woorden wat er speelt
-          </button>
+          {adviseurAan && (
+            <button
+              type="button"
+              className="tk-tekstknop"
+              style={{ marginTop: 10 }}
+              onClick={() => setToonLijst(false)}
+            >
+              Of beschrijf in je eigen woorden wat er speelt
+            </button>
+          )}
         </div>
       )}
 
@@ -896,6 +932,10 @@ export default function Samenwerken() {
                 <h3>Waar je op kunt letten</h3>
                 <p style={{ margin: 0, lineHeight: 1.7 }}>{advies.aandachtspunt}</p>
               </div>
+            )}
+
+            {advies.soort !== "groep" && advies.soort !== "duo" && (
+              <Terugkijken naam={voornaam(gekozen && gekozen.naam, "je collega")} />
             )}
 
             {/* Wat hierboven niet paste. Dicht, want het eerste scherm hoort
@@ -1166,6 +1206,8 @@ export default function Samenwerken() {
                 ))}
               </div>
             )}
+
+            {advies.soort === "groep" && <Terugkijken voorGroep naam="" />}
 
             {/* Wie het profiel toevoegde hoort erbij, maar niet meer de
                 conclusie dat de collega niets heeft bevestigd -- dat zegt de

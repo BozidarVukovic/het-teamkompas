@@ -29,6 +29,14 @@ export const ONDERDELEN = [
       "Teamleden schrijven op welk resultaat ze willen bereiken, wanneer het geslaagd is, en hoeveel uur per week ze ervoor hebben. Wat ze opschrijven is eerst een concept dat alleen zijzelf zien; delen met het team is een aparte stap.",
     staatBij: "Ik → Mijn kwartaaldoelen",
   },
+  {
+    id: "samenwerkingsadviseur",
+    naam: "Je vraag in eigen woorden stellen",
+    kort: "Bij Samenwerken je vraag typen in plaats van kiezen uit een lijst.",
+    uitleg:
+      "In plaats van eerst een collega en daarna een onderwerp te kiezen, schrijft een teamlid op waar hij tegenaan loopt. De app zoekt daar het onderwerp bij, legt dat ter bevestiging voor en vraagt pas daarna over wie het gaat. Weet hij het niet zeker, dan krijgt hij hoogstens drie herkenbare situaties. De lijst met onderwerpen blijft gewoon bereikbaar. Staat dit uit, dan werkt Samenwerken zoals voorheen.",
+    staatBij: "Samenwerken met…",
+  },
 ];
 
 export const ONDERDEEL_IDS = ONDERDELEN.map((o) => o.id);
