@@ -236,9 +236,24 @@ export function steltAdviesSamen({
   const alleBlokken = verzamelBlokken(mijn, hun, situatieId);
   const gekozen = alleBlokken.slice(0, MAX_BLOKKEN);
 
+  // Wat deze collega zelf schreef over precies deze onderwerpen. Letterlijk,
+  // want het zijn hun woorden en die vat je niet samen.
+  //
+  // Zijn er geen blokken, dan vallen we terug op de kenmerken die de situatie
+  // zelf noemt. Anders levert een collega die wél een handleiding deelde maar
+  // geen profielpunten een leeg advies op, terwijl precies het stukje dat
+  // ertoe doet er gewoon staat.
+  const woordKenmerken = gekozen.length > 0
+    ? gekozen.map((b) => b.kenmerkId)
+    : (s && s.kenmerken) || [];
+  const eigenWoorden = eigenWoordenBij(woordKenmerken, hunHandleiding);
+
   const opmerkingen = [];
-  if (Object.keys(hun).length === 0) opmerkingen.push(ADVIESKADER.nietsGedeeld);
-  else if (Object.keys(hun).length < 3) opmerkingen.push(ADVIESKADER.weinigInformatie);
+  if (Object.keys(hun).length === 0) {
+    opmerkingen.push(eigenWoorden.length > 0 ? ADVIESKADER.alleenEigenWoorden : ADVIESKADER.nietsGedeeld);
+  } else if (Object.keys(hun).length < 3) {
+    opmerkingen.push(ADVIESKADER.weinigInformatie);
+  }
   if (Object.keys(mijn).length === 0) opmerkingen.push(ADVIESKADER.geenEigenProfiel);
 
   // De afsluiter wisselt per situatie, maar blijft bij dezelfde situatie gelijk.
@@ -304,10 +319,6 @@ export function steltAdviesSamen({
   const eerste = blokken[0];
   const actie =
     (eerste && actieVoor(eerste.kenmerkId, eerste.hunWaarde)) || (s ? s.actie : null);
-
-  // Wat deze collega zelf schreef over precies deze onderwerpen. Letterlijk,
-  // want het zijn hun woorden en die vat je niet samen.
-  const eigenWoorden = eigenWoordenBij(gekozen.map((b) => b.kenmerkId), hunHandleiding);
 
   return {
     soort: "persoon",

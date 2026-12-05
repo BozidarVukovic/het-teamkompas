@@ -139,3 +139,49 @@ test("er wordt alleen geciteerd over onderwerpen die in het advies staan", () =>
     );
   });
 });
+
+/* ------------------------------- alleen een handleiding, geen profielpunten */
+
+test("deelt een collega alleen een handleiding, dan staat die er toch bij", () => {
+  // Dit ging mis: zonder profielpunten zijn er geen adviesblokken, en de
+  // citaten hingen aan die blokken. Een collega die netjes zijn handleiding
+  // deelde maar zijn twaalf punten niet, leverde een leeg advies op terwijl
+  // precies het stukje dat ertoe doet er gewoon stond.
+  const advies = steltAdviesSamen({
+    mijnKenmerken: [{ kenmerkId: "feedback", waarde: "direct", bron: "user_confirmation", bevestigd: "sterk" }],
+    hunKenmerken: [],
+    hunHandleiding: HANDLEIDING,
+    situatieId: "feedback-geven",
+    naamAnder: "Dennis",
+  });
+
+  assert.ok(advies.eigenWoorden.length > 0, "de gedeelde passage hoort gebruikt te worden");
+  assert.ok(
+    advies.eigenWoorden.some((w) => w.tekst === TEKST_FEEDBACK),
+    "en dan de passage die over dit onderwerp gaat"
+  );
+});
+
+test("dan zegt het advies ook niet dat die collega niets heeft gedeeld", () => {
+  const advies = steltAdviesSamen({
+    mijnKenmerken: [],
+    hunKenmerken: [],
+    hunHandleiding: HANDLEIDING,
+    situatieId: "feedback-geven",
+    naamAnder: "Dennis",
+  });
+  const samen = advies.opmerkingen.join(" ");
+  assert.ok(!samen.includes("nog niets met dit team gedeeld"), samen);
+  assert.ok(samen.includes("eigen woorden"), samen);
+});
+
+test("zonder handleiding en zonder punten blijft het wel 'niets gedeeld'", () => {
+  const advies = steltAdviesSamen({
+    mijnKenmerken: [{ kenmerkId: "feedback", waarde: "direct", bron: "user_confirmation", bevestigd: "sterk" }],
+    hunKenmerken: [],
+    hunHandleiding: [],
+    situatieId: "feedback-geven",
+    naamAnder: "Dennis",
+  });
+  assert.ok(advies.opmerkingen.join(" ").includes("nog niets met dit team gedeeld"));
+});

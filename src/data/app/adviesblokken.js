@@ -773,6 +773,10 @@ export const ADVIESKADER = {
     "Je collega heeft nog weinig met dit team gedeeld. Daardoor blijft dit advies algemeen. Het helpt om er samen naar te kijken en te vragen wat voor hem of haar werkt.",
   nietsGedeeld:
     "Je collega heeft nog niets met dit team gedeeld. We kunnen daarom niets zeggen over wat voor hem of haar prettig werkt. Vraag het gerust rechtstreeks; dat is vaak een goed begin van het gesprek.",
+  // Wel eigen woorden, geen profielpunten. Dan is "niets gedeeld" onwaar: er
+  // staat hieronder letterlijk wat die collega zelf heeft opgeschreven.
+  alleenEigenWoorden:
+    "Je collega heeft geen profielpunten gedeeld, wel iets in eigen woorden. Dat staat hieronder, letterlijk zoals het er staat. Een vergelijking tussen jullie voorkeuren kunnen we niet maken.",
   geenEigenProfiel:
     "Je hebt zelf nog geen voorkeuren vastgelegd. Het advies gaat daardoor alleen over je collega. Vul je profiel aan om te zien waar jullie van elkaar verschillen.",
 };
