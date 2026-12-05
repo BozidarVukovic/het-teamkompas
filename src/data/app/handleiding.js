@@ -12,7 +12,7 @@ export const SECTIES = [
   {
     id: "hoe-ik-werk",
     titel: "Hoe ik het liefst werk",
-    uitleg: "Je werkritme: tempo, structuur, en hoeveel context je nodig hebt.",
+    uitleg: "Je werkritme: hoe snel je naar een besluit wilt, hoeveel structuur je zoekt en hoeveel context je nodig hebt.",
     kenmerken: ["tempo", "structuur", "context"],
     voorbeeld: "Ik werk het prettigst als ik weet waar we naartoe gaan en zelf mag bepalen hoe ik er kom.",
   },
@@ -73,15 +73,22 @@ export const SECTIES = [
   {
     id: "aanspreken",
     titel: "Waar je mij op mag aanspreken",
-    uitleg: "De uitnodiging die je aan je collega's geeft.",
+    uitleg: "Waar een collega je op mag wijzen zonder dat het ongemakkelijk wordt.",
+    profielUitleg:
+      "Dit zijn de ontwikkelpunten uit je profiel, geschreven als advies aan jou. Hier draai je ze om: waar mag een ander je op aanspreken?",
     kenmerken: ["aanspreken"],
     voorbeeld: "Spreek mij gerust aan als ik te snel ga voor de rest.",
   },
   {
     id: "van-jou",
+    // Dit stukje deelt zijn drie punten met drie andere stukjes, en dat is geen
+    // fout maar de bedoeling: het vraagt dezelfde dingen van de andere kant. Zo
+    // kwam er wel drie keer dezelfde zin te staan die je elders al had gelezen.
+    // Vandaar `vorm: "verzoek"`: dezelfde keuze, maar als vraag aan de ander.
     titel: "Wat ik van jou nodig heb",
-    uitleg: "Wat de samenwerking voor jou beter maakt, concreet gemaakt.",
+    uitleg: "Dezelfde dingen als hierboven, maar dan als verzoek: wat helpt mij als jij het doet.",
     kenmerken: ["context", "feedback", "besluitvorming"],
+    vorm: "verzoek",
     voorbeeld: "Zeg het als iets niet lukt, dan kan ik meedenken in plaats van wachten.",
   },
 ];
@@ -108,7 +115,11 @@ export function conceptVoorSectie(sectieId, waarden = {}) {
       const gekozen = waarden[kenmerkId];
       if (!gekozen || !gekozen.waarde) return null;
       const optie = optieVan(kenmerkId, gekozen.waarde);
-      return optie ? optie.deelbaarAls : null;
+      if (!optie) return null;
+      // Een sectie die om een verzoek vraagt, krijgt de zin van de andere kant.
+      // Staat die er niet, dan valt hij terug op de gewone: liever een zin in de
+      // ik-vorm dan een leeg stukje.
+      return s.vorm === "verzoek" ? optie.alsVerzoek || optie.deelbaarAls : optie.deelbaarAls;
     })
     .filter(Boolean);
 

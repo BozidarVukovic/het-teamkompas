@@ -69,9 +69,9 @@ export const KENMERKEN = [
     label: "Behoefte aan context",
     vraag: "Heb je bij een nieuw onderwerp graag eerst het grotere geheel voordat je de details in gaat?",
     opties: [
-      { id: "veel", label: "Ik wil eerst het hele plaatje", deelbaarAls: "Ik begrijp iets pas goed als ik eerst het grotere geheel ken." },
-      { id: "kort", label: "Een korte aanleiding is genoeg", deelbaarAls: "Een korte aanleiding is voor mij meestal genoeg om te beginnen." },
-      { id: "detail", label: "Ik begin liever bij de details", deelbaarAls: "Ik begin liever bij de concrete details dan bij het grote geheel." },
+      { id: "veel", label: "Ik wil eerst het hele plaatje", deelbaarAls: "Ik begrijp iets pas goed als ik eerst het grotere geheel ken.", alsVerzoek: "Geef me eerst het grotere geheel; daarna ga ik vanzelf sneller de details in." },
+      { id: "kort", label: "Een korte aanleiding is genoeg", deelbaarAls: "Een korte aanleiding is voor mij meestal genoeg om te beginnen.", alsVerzoek: "Je hoeft niet ver uit te wijden; een korte aanleiding is voor mij genoeg." },
+      { id: "detail", label: "Ik begin liever bij de details", deelbaarAls: "Ik begin liever bij de concrete details dan bij het grote geheel.", alsVerzoek: "Begin bij mij liever bij het concrete geval dan bij het grote verhaal." },
     ],
   },
   {
@@ -113,9 +113,9 @@ export const KENMERKEN = [
     label: "Feedback ontvangen",
     vraag: "Hoe hoor je feedback het liefst?",
     opties: [
-      { id: "direct", label: "Direct en zonder omhaal", deelbaarAls: "Zeg het gerust direct; van omtrekkende bewegingen word ik onrustig." },
-      { id: "voorbeeld", label: "Met een concreet voorbeeld erbij", deelbaarAls: "Feedback landt bij mij het best met een concreet voorbeeld erbij." },
-      { id: "rustig", label: "Rustig en onder vier ogen", deelbaarAls: "Ik hoor feedback het liefst rustig en onder vier ogen." },
+      { id: "direct", label: "Direct en zonder omhaal", deelbaarAls: "Zeg het gerust direct; van omtrekkende bewegingen word ik onrustig.", alsVerzoek: "Zeg het gerust direct tegen me; draai er niet omheen." },
+      { id: "voorbeeld", label: "Met een concreet voorbeeld erbij", deelbaarAls: "Feedback landt bij mij het best met een concreet voorbeeld erbij.", alsVerzoek: "Geef er een concreet voorbeeld bij, dan kan ik er iets mee." },
+      { id: "rustig", label: "Rustig en onder vier ogen", deelbaarAls: "Ik hoor feedback het liefst rustig en onder vier ogen.", alsVerzoek: "Zeg het me liever rustig en onder vier ogen dan in de groep." },
     ],
   },
   {
@@ -136,9 +136,9 @@ export const KENMERKEN = [
     label: "Meedoen aan besluiten",
     vraag: "Wat heb je nodig om achter een besluit te kunnen staan?",
     opties: [
-      { id: "meepraten", label: "Ik wil erover meegepraat hebben", deelbaarAls: "Ik sta achter een besluit als ik erover heb kunnen meepraten." },
-      { id: "waarom", label: "Ik wil begrijpen waarom", deelbaarAls: "Als ik begrijp waarom een besluit genomen is, kan ik er goed mee verder." },
-      { id: "knoop", label: "Het liefst gewoon een knoop doorhakken", deelbaarAls: "Ik heb liever een besluit dan een lang gesprek over alle opties." },
+      { id: "meepraten", label: "Ik wil erover meegepraat hebben", deelbaarAls: "Ik sta achter een besluit als ik erover heb kunnen meepraten.", alsVerzoek: "Betrek me voordat het besluit valt, dan sta ik er daarna achter." },
+      { id: "waarom", label: "Ik wil begrijpen waarom", deelbaarAls: "Als ik begrijp waarom een besluit genomen is, kan ik er goed mee verder.", alsVerzoek: "Vertel me waarom een besluit zo is gevallen, dan kan ik er goed mee verder." },
+      { id: "knoop", label: "Het liefst gewoon een knoop doorhakken", deelbaarAls: "Ik heb liever een besluit dan een lang gesprek over alle opties.", alsVerzoek: "Hak liever een knoop door dan dat we alle opties nog een ronde bespreken." },
     ],
   },
   {
@@ -202,6 +202,11 @@ export function optieVan(kenmerkId, optieId) {
   if (!k) return null;
   return k.opties.find((o) => o.id === optieId) || null;
 }
+
+// `alsVerzoek` staat alleen bij de kenmerken die ook onder "Wat ik van jou
+// nodig heb" hangen. Daar vraagt de kop niet wat jij bent maar wat je van de
+// ander nodig hebt, en dan hoort er geen "ik begrijp iets pas goed als..." te
+// staan maar "geef me eerst...". Dezelfde keuze, andere kant op.
 
 /** De zin die een teamgenoot te zien krijgt bij een gedeeld kenmerk. */
 export function deelzin(kenmerkId, optieId) {

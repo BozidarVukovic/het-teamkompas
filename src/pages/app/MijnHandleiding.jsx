@@ -134,8 +134,8 @@ function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatsc
           {toonProfiel && (
             <div className="tk-melding" style={{ marginTop: 10 }}>
               <p className="tk-fijn" style={{ marginTop: 0 }}>
-                Letterlijk uit je profiel, in de derde persoon. Neem eruit over wat je herkent en maak
-                er je eigen zin van.
+                {sectie.profielUitleg ||
+                  "Letterlijk uit je profiel, in de derde persoon. Neem eruit over wat je herkent en maak er je eigen zin van."}
               </p>
               {uitProfiel.map((punt, i) => (
                 <div key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 8 }}>
