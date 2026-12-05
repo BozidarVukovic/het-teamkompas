@@ -3081,6 +3081,18 @@ body.tk-hulp-open .tk-hulpknop {
   margin-top: 10px;
 }
 
+/* De vraag die naar Bozidar en Ed gaat. Staat dicht tot iemand hem opent:
+   het eerste antwoord hoort uit de omgeving zelf te komen. */
+.tk-hulpnaarons {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tk-lijn);
+}
+
+.tk-hulpnaarons .tk-tekstvak {
+  width: 100%;
+}
+
 /* Dat een onbeantwoorde vraag wordt bewaard, hoort op het scherm te staan
    waar je hem typt en niet in een privacyverklaring. */
 .tk-hulpvoetnoot {

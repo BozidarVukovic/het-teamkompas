@@ -735,7 +735,7 @@ export const ANTWOORDEN = [
     domein: "product",
     vraagt: ["Ik wil iemand spreken over deze omgeving"],
     woorden: ["contact", "spreken", "vraag stellen", "helpdesk", "support", "iemand bellen", "mailen"],
-    tekst: "De snelste weg is degene die je het team instuurde; bij Mijn team zie je wie het team beheert. Die persoon kan je vraag doorzetten naar de begeleiders van deze omgeving.",
+    tekst: "Onderaan dit venster staat \"Kom je er niet uit? Stel je vraag aan ons\". Daarmee komt je vraag rechtstreeks bij de makers van Mijn Teamkompas, en antwoorden we op het adres waarmee je inlogt. Gaat het over je eigen team, dan is degene die het team beheert vaak sneller; die zie je bij Mijn team.",
     knop: NAAR.team,
     verder: ["product-werkt-niet", "product-wat"],
   },

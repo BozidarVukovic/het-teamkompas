@@ -24,6 +24,7 @@ import {
   abonneer, kennismaking, meldSchermwissel, meldStilstand, meldVoortgang, staatStil, toonMelding,
 } from "../../lib/app/hulpchatTrigger";
 import { meldOnbeantwoord } from "../../lib/app/hulpvragen";
+import { MAX_VRAAG, stuurVraagAanMakers } from "../../lib/app/vraagAanMakers";
 
 /** Van het adres naar het scherm waar de chat vanuit redeneert. */
 export function schermVan(pad, doen = "") {
@@ -34,7 +35,7 @@ export function schermVan(pad, doen = "") {
 }
 
 export default function Hulpchat() {
-  const { kenmerken, actiefTeam, handleiding, ikBegeleid } = useApp();
+  const { kenmerken, actiefTeam, handleiding, ikBegeleid, naam } = useApp();
   const locatie = useLocation();
   const [zoek] = useSearchParams();
   const navigeer = useNavigate();
@@ -43,6 +44,14 @@ export default function Hulpchat() {
   const [vraag, setVraag] = useState("");
   const [gesprek, setGesprek] = useState([]);
   const [melding, setMelding] = useState(null);
+
+  // De weg naar een mens. Staat dicht tot iemand hem opent, want het eerste
+  // antwoord hoort uit de omgeving zelf te komen; dit is wat daarna overblijft.
+  const [naarOns, setNaarOns] = useState(false);
+  const [onzeVraag, setOnzeVraag] = useState("");
+  const [verstuurd, setVerstuurd] = useState(false);
+  const [versturen, setVersturen] = useState(false);
+  const [stuurFout, setStuurFout] = useState("");
   const invoer = useRef(null);
   const onderkant = useRef(null);
 
@@ -123,9 +132,12 @@ export default function Hulpchat() {
       },
     ]);
     setVraag("");
-    // Wat we niet konden beantwoorden, is wat de bibliotheek nog mist.
+    // Wat we niet konden beantwoorden, is wat de bibliotheek nog mist. En het
+    // is precies wat iemand straks aan ons zou willen vragen, dus het staat
+    // vast klaar in het veld daarvoor.
     if (antwoord.onzeker) {
       meldOnbeantwoord({ vraag: schoon, scherm, gevonden: antwoord.id });
+      setOnzeVraag((eerder) => eerder || schoon);
     }
   };
 
@@ -274,6 +286,74 @@ export default function Hulpchat() {
               Weet ik het antwoord niet, dan bewaren we je vraag zonder je naam, om de hulp te
               verbeteren.
             </p>
+
+            {/* Wat deze omgeving niet weet, weten wij misschien wel. */}
+            {!naarOns && !verstuurd && (
+              <button type="button" className="tk-tekstknop" onClick={() => setNaarOns(true)}>
+                Kom je er niet uit? Stel je vraag aan ons
+              </button>
+            )}
+
+            {naarOns && !verstuurd && (
+              <form
+                className="tk-hulpnaarons"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (versturen) return;
+                  setVersturen(true);
+                  setStuurFout("");
+                  try {
+                    await stuurVraagAanMakers({
+                      vraag: onzeVraag,
+                      scherm,
+                      teamNaam: (actiefTeam && actiefTeam.teamNaam) || "",
+                      naam,
+                    });
+                    setVerstuurd(true);
+                  } catch (err) {
+                    setStuurFout(
+                      (err && err.message) || "Het versturen is niet gelukt. Probeer het zo nog eens."
+                    );
+                  }
+                  setVersturen(false);
+                }}
+              >
+                <label className="tk-label" htmlFor="tk-naarons">Je vraag aan Bozidar en Ed</label>
+                <textarea
+                  id="tk-naarons"
+                  className="tk-tekstvak"
+                  rows={3}
+                  maxLength={MAX_VRAAG}
+                  value={onzeVraag}
+                  onChange={(e) => setOnzeVraag(e.target.value)}
+                  placeholder="Waar loop je tegenaan?"
+                />
+                <p className="tk-hulpvoetnoot">
+                  Je naam en e-mailadres gaan mee, anders kunnen we niet antwoorden. Je teamgenoten
+                  zien hier niets van.
+                </p>
+                {stuurFout && <p className="tk-hulpvoetnoot" role="alert">{stuurFout}</p>}
+                <div className="tk-knoppen" style={{ marginTop: 8 }}>
+                  <button type="submit" className="tk-knop tk-knop-klein" disabled={versturen || onzeVraag.trim().length < 5}>
+                    {versturen ? "Bezig..." : "Versturen"}
+                  </button>
+                  <button
+                    type="button"
+                    className="tk-knop tk-knop-rand tk-knop-klein"
+                    onClick={() => setNaarOns(false)}
+                  >
+                    Laat maar
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {verstuurd && (
+              <p className="tk-hulpvoetnoot">
+                <span aria-hidden="true">✓</span> Verstuurd. We antwoorden op het adres waarmee je
+                inlogt.
+              </p>
+            )}
           </div>
         </div>
       )}
