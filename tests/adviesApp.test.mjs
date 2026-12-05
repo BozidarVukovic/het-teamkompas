@@ -333,8 +333,8 @@ test("de tweede kleur verandert de uitkomst en blijft deterministisch", () => {
 
 /* -------------------------------------------------------------- handleiding */
 
-test("de handleiding heeft tien secties die naar bestaande kenmerken verwijzen", () => {
-  assert.equal(SECTIES.length, 10);
+test("de handleiding heeft elf secties die naar bestaande kenmerken verwijzen", () => {
+  assert.equal(SECTIES.length, 11);
   SECTIES.forEach((s) => {
     s.kenmerken.forEach((id) =>
       assert.ok(KENMERK_IDS.includes(id), `${s.id} verwijst naar onbekend kenmerk ${id}`)

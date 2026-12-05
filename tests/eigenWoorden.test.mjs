@@ -71,13 +71,15 @@ test("een onbekende sectie-id komt de uitkomst niet in", () => {
   assert.deepEqual(uit, []);
 });
 
-test("elke sectie hoort bij minstens één kenmerk, anders kan hij nooit worden geciteerd", () => {
-  SECTIES.forEach((s) => {
-    assert.ok(
-      Array.isArray(s.kenmerken) && s.kenmerken.length > 0,
-      `${s.id} hoort bij geen enkel kenmerk en zou dus nooit in een advies verschijnen`
-    );
-  });
+test("elke sectie hoort bij een kenmerk, op 'wat ik meebreng' na", () => {
+  // Een sectie wordt in een advies geciteerd via de kenmerken waar hij bij
+  // hoort. "Wat ik meebreng" hoort bij geen enkel kenmerk, want de twaalf
+  // punten vragen nergens wat je bijdraagt. Dat betekent dat wat je daar
+  // opschrijft nooit binnen een adviesblok verschijnt; je teamgenoten lezen het
+  // in je gedeelde handleiding. Dat is een bewuste afweging: een kenmerk erbij
+  // verzinnen zou de koppeling herstellen en de betekenis kapotmaken.
+  const zonderKenmerk = SECTIES.filter((s) => !Array.isArray(s.kenmerken) || s.kenmerken.length === 0);
+  assert.deepEqual(zonderKenmerk.map((s) => s.id), ["meebreng"]);
 });
 
 /* ------------------------------------------------------- in het hele advies */

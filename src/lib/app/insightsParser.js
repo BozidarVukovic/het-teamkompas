@@ -236,9 +236,13 @@ const PROFIELKOPPEN = [
   { kop: "omgang met anderen", sectie: "bereiken" },
   { kop: "interactie met anderen", sectie: "bereiken" },
   { kop: "besluitvorming", sectie: "besluiten" },
-  { kop: "sterke punten", sectie: null },
+  { kop: "sterke punten", sectie: "meebreng" },
   { kop: "mogelijke zwakke punten", sectie: null },
-  { kop: "waarde voor het team", sectie: "energie" },
+  // Wat je bijdraagt is niet hetzelfde als waar je energie van krijgt: je kunt
+  // uitstekend rust brengen in een overleg en daar doodmoe van worden. Deze twee
+  // kopjes gaan allebei over wat je meebrengt, en hebben daar nu een eigen
+  // stukje voor.
+  { kop: "waarde voor het team", sectie: "meebreng" },
   { kop: "effectieve communicatie", sectie: "bereiken" },
   { kop: "barrieres voor effectieve communicatie", sectie: "van-jou" },
   { kop: "mogelijke \"blinde vlekken\"", sectie: "misverstand" },

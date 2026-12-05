@@ -7,15 +7,23 @@ import assert from "node:assert/strict";
 import { SECTIES, conceptVoorSectie } from "../src/data/app/handleiding.js";
 import { kenmerk } from "../src/data/app/kenmerken.js";
 
-test("elk stukje heeft een titel, een uitleg, een voorbeeld en minstens een punt", () => {
-  assert.equal(SECTIES.length, 10);
+test("elk stukje heeft een titel, een uitleg en een voorbeeld", () => {
+  assert.equal(SECTIES.length, 11);
   SECTIES.forEach((s) => {
     assert.ok(s.titel && s.titel.length > 5, s.id);
     assert.ok(s.uitleg && s.uitleg.length > 10, s.id);
     assert.ok(s.voorbeeld && s.voorbeeld.length > 10, s.id);
-    assert.ok(s.kenmerken.length >= 1, s.id);
     s.kenmerken.forEach((id) => assert.ok(kenmerk(id), `${s.id} verwijst naar onbekend punt ${id}`));
   });
+});
+
+test("alleen 'wat ik meebreng' heeft geen punten uit de twaalf", () => {
+  // De app vraagt nergens wat je bijdraagt; dat staat alleen in je rapport en
+  // in je eigen woorden. Een stukje zonder punten hoort daarom uit te leggen
+  // waar de regels dan wél vandaan komen.
+  const zonder = SECTIES.filter((s) => s.kenmerken.length === 0);
+  assert.deepEqual(zonder.map((s) => s.id), ["meebreng"]);
+  zonder.forEach((s) => assert.ok(s.profielUitleg, `${s.id} mist een uitleg bij de profielregels`));
 });
 
 test("zonder antwoorden komt er geen concept", () => {

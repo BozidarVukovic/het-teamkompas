@@ -189,15 +189,15 @@ test("onzin levert geen type op", () => {
 
 test("de opsommingspunten per sectie worden gelezen (2024)", () => {
   const teksten = leesProfielteksten(PROFIEL_2024);
-  assert.deepEqual(Object.keys(teksten).sort(), ["aanspreken", "bereiken", "energie", "van-jou"]);
-  assert.equal(teksten.energie.length, 3);
+  assert.deepEqual(Object.keys(teksten).sort(), ["aanspreken", "bereiken", "meebreng", "van-jou"]);
+  assert.equal(teksten.meebreng.length, 3);
   assert.match(teksten.bereiken[0], /^Praat over/);
 });
 
 test("de opsommingspunten worden ook op één regel gelezen (2021)", () => {
   const teksten = leesProfielteksten(PROFIEL_2021);
-  assert.equal(teksten.energie.length, 2);
-  assert.equal(teksten.energie[0], "Werkt nauwkeurig en denkt vooruit.");
+  assert.equal(teksten.meebreng.length, 2);
+  assert.equal(teksten.meebreng[0], "Werkt nauwkeurig en denkt vooruit.");
 });
 
 test("elke sectie hoort bij een bestaand stukje handleiding", () => {
@@ -208,13 +208,13 @@ test("elke sectie hoort bij een bestaand stukje handleiding", () => {
 
 test("een sectie loopt niet door in de volgende", () => {
   const teksten = leesProfielteksten(PROFIEL_2024);
-  assert.ok(!teksten.energie.some((p) => /Praat over/.test(p)));
+  assert.ok(!teksten.meebreng.some((p) => /Praat over/.test(p)));
 });
 
 test("de inhoudsopgave levert geen secties op", () => {
   const metInhoudsopgave = `Waarde voor het team\nEffectieve communicatie\n${PROFIEL_2024}`;
   const teksten = leesProfielteksten(metInhoudsopgave);
-  assert.equal(teksten.energie.length, 3);
+  assert.equal(teksten.meebreng.length, 3);
 });
 
 /* ------------------------------------------------------------- alles samen */

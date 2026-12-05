@@ -64,6 +64,22 @@ export const SECTIES = [
     voorbeeld: "Lange overleggen zonder besluit kosten mij veel energie.",
   },
   {
+    id: "meebreng",
+    // Het enige stukje zonder punten uit de twaalf, en dat is geen omissie maar
+    // de stand van zaken: de app vraagt nergens wat je bijdraagt. Een
+    // Insights-rapport zegt er wel iets over, onder "sterke punten" en "waarde
+    // voor het team". Die regels landden eerst bij "waar ik energie van krijg",
+    // en dat is iets anders: je kunt uitstekend rust brengen in een overleg en
+    // daar doodmoe van worden. Hier hebben ze een eigen plek, en kun je er zelf
+    // iets van maken.
+    titel: "Wat ik meebreng",
+    uitleg: "Waar het team op kan bouwen als jij erbij zit.",
+    kenmerken: [],
+    profielUitleg:
+      "Dit staat in je profiel onder je sterke punten en je waarde voor het team, geschreven in de derde persoon. Neem eruit over wat je herkent en maak er je eigen zin van.",
+    voorbeeld: "Ik ben meestal degene die aan het eind vraagt wie wat gaat doen.",
+  },
+  {
     id: "misverstand",
     titel: "Wat er soms verkeerd begrepen wordt",
     uitleg: "Het misverstand dat je het vaakst moet rechtzetten.",
