@@ -45,8 +45,13 @@ export function kleur(id) {
 /**
  * Wat elke kleurvoorkeur suggereert per kenmerk.
  * De ids verwijzen naar KENMERKEN en hun opties in kenmerken.js.
+ *
+ * Geëxporteerd om te kunnen testen. De afleiding hieronder telt stemmen, en
+ * een waarde die altijd verliest komt nooit op het scherm -- een tikfout in
+ * zo'n regel blijft daardoor onzichtbaar tot precies de verkeerde
+ * kleurcombinatie langskomt. De test leest de tabel daarom rechtstreeks.
  */
-const SUGGESTIES = {
+export const SUGGESTIES = {
   rood: {
     tempo: "snel",
     context: "kort",
