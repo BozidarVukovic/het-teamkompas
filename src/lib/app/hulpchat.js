@@ -18,6 +18,7 @@
 // beste onderwerpen -- nooit een gok, en nooit een doodlopend eind.
 
 import { ANTWOORDEN, NAAR, antwoordMet } from "../../data/app/hulpantwoorden.js";
+import { maakZoeker, normaliseer } from "./zoeken.js";
 
 /** Wat de chat van je weet. Meer dan dit krijgt hij niet. */
 export function maakContext({ voortgang = null, scherm = "profiel", teamNaam = "" } = {}) {
@@ -36,92 +37,22 @@ export function maakContext({ voortgang = null, scherm = "profiel", teamNaam = "
   };
 }
 
-/* ------------------------------------------------------- woorden en gewicht */
+/* ---------------------------------------------------------------- zoeken */
 
-// Woorden die in elke vraag kunnen staan en dus niets onderscheiden.
-const STOPWOORDEN = new Set([
-  "de", "het", "een", "en", "of", "maar", "want", "dus", "als", "dan", "die", "dat", "deze", "dit",
-  "ik", "je", "jij", "jou", "jouw", "mij", "mijn", "we", "wij", "ons", "onze", "ze", "zij", "hij",
-  "hem", "haar", "hun", "er", "is", "ben", "bent", "zijn", "was", "wordt", "worden", "heb", "hebt",
-  "heeft", "hebben", "had", "kan", "kun", "kunt", "kunnen", "kon", "mag", "moet", "moeten", "wil",
-  "wilt", "willen", "zal", "zou", "gaan", "gaat", "ga", "doen", "doet", "doe", "met", "van", "voor",
-  "naar", "bij", "aan", "op", "in", "uit", "om", "te", "ook", "nog", "iets",
-  "wat", "hoe", "waar", "wie", "waarom", "wanneer", "welke", "hier", "daar", "nu", "al", "eens",
-  "even", "graag", "weer", "zo", "heel", "erg", "veel", "meer", "maken", "maak", "zien", "weten",
-]);
+// Het wegen en rangschikken staat in zoeken.js, want de adviseur in
+// Samenwerken doet precies hetzelfde kunstje met een getypte vraag. Hier staat
+// alleen wat eigen is aan de hulpchat: waarop een antwoord te vinden is, en
+// welk domein bij welk scherm hoort.
 
-const normaliseer = (tekst) =>
-  String(tekst || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-const woordenVan = (tekst) =>
-  normaliseer(tekst)
-    .split(" ")
-    .filter((w) => w.length > 1 && !STOPWOORDEN.has(w));
-
-/** Alles waarop een antwoord te vinden is: zijn voorbeeldvragen en trefwoorden. */
 const sleutelsVan = (antwoord) => [...(antwoord.vraagt || []), ...(antwoord.woorden || [])];
 
-// Hoe zeldzamer een woord, hoe meer het zegt. Geteld over domeinen en niet over
-// losse antwoorden: "handleiding" staat in zes antwoorden maar gaat telkens
-// over hetzelfde onderwerp en wijst dus scherp, terwijl "team" overal opduikt.
-// Eén keer uitgerekend bij het laden; de bibliotheek verandert niet tijdens
-// het gebruik.
-const GEWICHT = (() => {
-  const domeinen = new Map();
-  for (const a of ANTWOORDEN) {
-    const uniek = new Set(sleutelsVan(a).flatMap(woordenVan));
-    for (const w of uniek) {
-      if (!domeinen.has(w)) domeinen.set(w, new Set());
-      domeinen.get(w).add(a.domein);
-    }
-  }
-  const uit = new Map();
-  for (const [woord, waar] of domeinen) {
-    const n = waar.size;
-    uit.set(woord, n <= 1 ? 2 : n <= 2 ? 1.5 : n <= 4 ? 1 : 0.5);
-  }
-  return uit;
-})();
-
-const gewichtVan = (woord) => GEWICHT.get(woord) || 1;
-
-/** Verschilt hooguit één teken: vangt de gewone typefout en het meervoud. */
-function bijnaGelijk(a, b) {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  // Allebei lang genoeg, anders wordt "pasta" een treffer op "past".
-  if (a.length < 5 || b.length < 5) return false;
-  let i = 0;
-  let j = 0;
-  let fouten = 0;
-  while (i < a.length && j < b.length) {
-    if (a[i] === b[j]) {
-      i += 1;
-      j += 1;
-      continue;
-    }
-    fouten += 1;
-    if (fouten > 1) return false;
-    if (a.length > b.length) i += 1;
-    else if (b.length > a.length) j += 1;
-    else {
-      i += 1;
-      j += 1;
-    }
-  }
-  return fouten + (a.length - i) + (b.length - j) <= 1;
-}
-
-const komtVoor = (woord, gevraagd) => {
-  if (gevraagd.has(woord)) return 1;
-  for (const g of gevraagd) if (bijnaGelijk(woord, g)) return 0.5;
-  return 0;
-};
+const zoek = maakZoeker({
+  items: ANTWOORDEN,
+  sleutels: sleutelsVan,
+  groep: (a) => a.domein,
+  canoniek: (a) => (a.vraagt || [])[0] || "",
+  id: (a) => a.id,
+});
 
 /** Welk domein hoort bij het scherm waar je staat. Alleen om bij twijfel te wegen. */
 const DOMEIN_VAN_SCHERM = {
@@ -142,73 +73,15 @@ const DOMEIN_VAN_SCHERM = {
 /** De drempel waaronder we niet antwoorden maar voorstellen. */
 export const DREMPEL = 3;
 
-/**
- * Hoe goed past dit antwoord bij deze vraag?
- *
- * Een hele voorbeeldvraag die terugkomt telt het zwaarst; losse trefwoorden
- * tellen mee tot een plafond, zodat een lange trefwoordenlijst niet vanzelf
- * wint van een kort en precies antwoord.
- */
-function score(antwoord, gevraagd, ctx) {
-  let besteZin = 0;
-  let losseWoorden = 0;
-  const geteld = new Set();
-
-  for (const sleutel of sleutelsVan(antwoord)) {
-    const woorden = woordenVan(sleutel);
-    if (woorden.length === 0) continue;
-
-    const treffers = woorden.map((w) => komtVoor(w, gevraagd));
-    if (treffers.every((t) => t > 0)) {
-      const zin = woorden.reduce((som, w, i) => som + gewichtVan(w) * treffers[i], 0) * 1.5;
-      besteZin = Math.max(besteZin, zin);
-    }
-
-    woorden.forEach((w, i) => {
-      if (treffers[i] > 0 && !geteld.has(w)) {
-        geteld.add(w);
-        losseWoorden += gewichtVan(w) * treffers[i];
-      }
-    });
-  }
-
-  const domein = DOMEIN_VAN_SCHERM[ctx.scherm] || null;
-  const bonus = domein && domein === antwoord.domein ? 1 : 0;
-  return besteZin + Math.min(4, losseWoorden) + (besteZin + losseWoorden > 0 ? bonus : 0);
-}
-
-/**
- * Hoeveel woorden deelt de vraag met de openingsvraag van dit antwoord?
- *
- * Hier tellen de kleine woorden wél mee, want juist daar zit het verschil
- * tussen "hoe log ik in" en "hoe log ik uit". Alleen gebruikt om een gelijke
- * stand te breken; als eerste maat is het te grof.
- */
-function gelijkenis(antwoord, ruw) {
-  const eigen = normaliseer((antwoord.vraagt || [])[0] || "").split(" ").filter(Boolean);
-  if (eigen.length === 0) return 0;
-  const gedeeld = eigen.filter((w) => ruw.has(w)).length;
-  return gedeeld / eigen.length;
-}
-
 /** De antwoorden op volgorde van hoe goed ze passen. */
 export function rangschik(vraag, context) {
   const ctx = context || maakContext({});
-  const gevraagd = new Set(woordenVan(vraag));
-  if (gevraagd.size === 0) return [];
-  const ruw = new Set(normaliseer(vraag).split(" ").filter(Boolean));
-  return ANTWOORDEN.map((a) => ({
-    antwoord: a,
-    punten: score(a, gevraagd, ctx),
-    gelijkenis: gelijkenis(a, ruw),
-  }))
-    .filter((r) => r.punten > 0)
-    .sort(
-      (a, b) =>
-        b.punten - a.punten
-        || b.gelijkenis - a.gelijkenis
-        || a.antwoord.id.localeCompare(b.antwoord.id)
-    );
+  const domein = DOMEIN_VAN_SCHERM[ctx.scherm] || null;
+  return zoek(vraag, { bonus: (a) => (domein && domein === a.domein ? 1 : 0) }).map((r) => ({
+    antwoord: r.item,
+    punten: r.punten,
+    gelijkenis: r.gelijkenis,
+  }));
 }
 
 const alsTekst = (veld, ctx) => (typeof veld === "function" ? veld(ctx) : veld);
