@@ -464,6 +464,13 @@ export default function MijnProfiel() {
         bewaarMeerKenmerken(
           open.map((k) => ({
             ...k,
+            // Bij elk punt staat waar het vandaan komt. Zolang bevestigen en
+            // kiezen twee dingen waren, klopte "uit je Insights-profiel" ook na
+            // een bevestiging: de waarde kwam daar vandaan en jij had er alleen
+            // ja tegen gezegd. Nu is bevestigen hetzelfde als zelf kiezen, dus
+            // hoort er te staan dat jij het hebt gezegd. Alleen voor wat uit het
+            // rapport kwam; wat je zelf hebt ingevuld blijft "zelf ingevuld".
+            bron: !k.bron || k.bron === "insights_discovery" ? "user_confirmation" : k.bron,
             bevestigd: "sterk",
             gedeeldMet: (k.gedeeldMet || []).length ? k.gedeeldMet : standaardGedeeld(),
           }))
