@@ -40,7 +40,7 @@ test("witruimte telt niet als tekst", () => {
   assert.deepEqual(uit.teksten, {});
 });
 
-test("er komen geen andere velden doorheen dan deze vier", () => {
+test("er komen geen andere velden doorheen dan deze vijf", () => {
   const uit = schoonVoorstel({
     voorkeurskleur: KLEUR_IDS[0],
     teksten: {},
@@ -49,7 +49,21 @@ test("er komen geen andere velden doorheen dan deze vier", () => {
     rol: "beheerder",
     ruweTekst: "de hele pdf",
   });
-  assert.deepEqual(Object.keys(uit).sort(), ["teksten", "tweedeKleur", "type", "voorkeurskleur"]);
+  assert.deepEqual(
+    Object.keys(uit).sort(),
+    ["functie", "teksten", "tweedeKleur", "type", "voorkeurskleur"]
+  );
+});
+
+test("de functie gaat mee, geschoond en begrensd", () => {
+  const uit = schoonVoorstel({ voorkeurskleur: KLEUR_IDS[0], functie: "  teamleider   HR " });
+  assert.equal(uit.functie, "teamleider HR");
+  assert.equal(schoonVoorstel({ functie: "x".repeat(200) }).functie.length, 60);
+});
+
+test("geen functie is een lege string, geen undefined", () => {
+  // undefined zou Firestore weigeren; dit veld moet altijd bestaan.
+  assert.equal(schoonVoorstel({ voorkeurskleur: KLEUR_IDS[0] }).functie, "");
 });
 
 test("zonder gegevens komt er een leeg voorstel in plaats van een fout", () => {

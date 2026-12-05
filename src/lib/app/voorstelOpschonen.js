@@ -10,6 +10,7 @@
 
 import { SECTIE_IDS } from "../../data/app/handleiding.js";
 import { KLEUR_IDS } from "./insights.js";
+import { schoneFunctie } from "./naam.js";
 
 /** Maximaal aantal tekens per sectie. Een voorstel is een startpunt, geen boek. */
 export const MAX_TEKENS = 1000;
@@ -32,7 +33,7 @@ export function schoneSecties(secties = {}) {
   return uit;
 }
 
-export function schoonVoorstel({ voorkeurskleur, tweedeKleur, type, teksten } = {}) {
+export function schoonVoorstel({ voorkeurskleur, tweedeKleur, type, teksten, functie } = {}) {
   const schoneTeksten = {};
   Object.keys(teksten || {}).forEach((sectieId) => {
     if (!SECTIE_IDS.includes(sectieId)) return;
@@ -45,5 +46,9 @@ export function schoonVoorstel({ voorkeurskleur, tweedeKleur, type, teksten } = 
     tweedeKleur: KLEUR_IDS.includes(tweedeKleur) ? tweedeKleur : null,
     type: type || null,
     teksten: schoneTeksten,
+    // De functie die de beheerder bij het profiel zette. Hij gaat mee zodat de
+    // collega hem niet opnieuw hoeft in te typen, en wordt bij het overnemen
+    // alleen gebruikt als er nog geen eigen functie staat.
+    functie: schoneFunctie(functie),
   };
 }

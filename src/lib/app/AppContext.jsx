@@ -63,6 +63,7 @@ import {
   werkLidgegevensBij,
   wisInsights as wisInsightsInDb,
 } from "./opslag";
+import { schoneFunctie } from "./naam";
 
 const SLEUTEL_EMAIL = "teamkompas.app.email";
 const SLEUTEL_TEAM = "teamkompas.app.actiefTeam";
@@ -782,13 +783,23 @@ function terugkeeradres() {
     );
   }, []);
 
+  /**
+   * Een voorstel overnemen, inclusief de functie als die erbij stond.
+   *
+   * De beheerder die het profiel toevoegde wist vaak al welke functie iemand
+   * heeft. Die hoeft de collega dan niet opnieuw in te typen. Alleen als er nog
+   * geen eigen functie staat: wat iemand zelf heeft ingevuld wint altijd, ook
+   * als de beheerder iets anders dacht.
+   */
   const neemVoorstelOver = useCallback(
     async (voorstel) => {
       const aantal = await neemInsightsOver(voorstel);
+      const voorgesteld = schoneFunctie(voorstel && voorstel.functie);
+      if (voorgesteld && !functie) await zetProfielgegevens({ functie: voorgesteld });
       await wijsVoorstelAf(voorstel);
       return aantal;
     },
-    [neemInsightsOver, wijsVoorstelAf]
+    [neemInsightsOver, wijsVoorstelAf, functie, zetProfielgegevens]
   );
 
   const maakTeam = useCallback(

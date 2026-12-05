@@ -45,6 +45,23 @@ export function schoneNaam(naam) {
     .slice(0, MAX_NAAM);
 }
 
+/** De langste functieomschrijving die de app bewaart. */
+export const MAX_FUNCTIE = 60;
+
+/**
+ * Een functie zoals hij de opslag in gaat.
+ *
+ * Dezelfde behandeling als een naam, met een eigen maat. Leeg is hier wel een
+ * geldige uitkomst: een functie is optioneel, en wie er geen invult hoort er
+ * geen te krijgen.
+ */
+export function schoneFunctie(functie) {
+  return String(functie || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_FUNCTIE);
+}
+
 /** De naamdelen die met een letter beginnen. */
 function delenVan(naam) {
   return String(naam || "")

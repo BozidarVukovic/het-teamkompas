@@ -19,7 +19,7 @@ import {
   haalHandleidingvoorstellen,
   haalVoorstellen,
 } from "../../lib/app/voorstellen";
-import { bewaarProfiellid, hernoemProfiellid, verwijderProfiellid } from "../../lib/app/opslag";
+import { bewaarProfiellid, pasProfiellidAan, verwijderProfiellid } from "../../lib/app/opslag";
 import { sectiesAlsLijst } from "../../lib/app/gedeeldeKopie";
 import {
   boodschapNaKlaarzetten,
@@ -42,7 +42,7 @@ import {
 } from "../../lib/app/teamrollen";
 import { kenmerkenUitInsights } from "../../lib/app/insights";
 import { deelzin } from "../../data/app/kenmerken";
-import { MAX_NAAM, schoneNaam, voornaam } from "../../lib/app/naam";
+import { MAX_FUNCTIE, MAX_NAAM, schoneFunctie, schoneNaam, voornaam } from "../../lib/app/naam";
 import Bol from "../../components/app/Bol";
 import { gedeeldSamengevat } from "../../lib/app/gedeeld";
 import Vingerafdruk from "../../components/app/Vingerafdruk";
@@ -147,6 +147,7 @@ export default function MijnTeam() {
     wisMelding: wisCodeMelding,
   } = useActie();
   const [profielNaam, setProfielNaam] = useState("");
+  const [profielFunctie, setProfielFunctie] = useState("");
   const {
     melding: profielMelding,
     setMelding: setProfielMelding,
@@ -171,6 +172,7 @@ export default function MijnTeam() {
   const [koppelBijProfiel, setKoppelBijProfiel] = useState(null);
   const [koppelUid, setKoppelUid] = useState("");
   const [nieuweNaam, setNieuweNaam] = useState("");
+  const [nieuweProfielFunctie, setNieuweProfielFunctie] = useState("");
   const [tekstvoorstellen, setTekstvoorstellen] = useState({});
   const [gekopieerd, setGekopieerd] = useState(null);
 
@@ -672,6 +674,7 @@ export default function MijnTeam() {
                 naam={pl.naam}
                 kleuren={kleurenOmTeDelen(pl.insights)}
                 onder={[
+                  pl.functie || null,
                   `${(pl.kenmerken || []).length} punten`,
                   (pl.handleiding || []).length > 0
                     ? `${(pl.handleiding || []).length} in eigen woorden`
@@ -739,11 +742,12 @@ export default function MijnTeam() {
                       onClick={() => {
                         setNaamBijProfiel(naamBijProfiel === pl.id ? null : pl.id);
                         setNieuweNaam(pl.naam || "");
+                        setNieuweProfielFunctie(pl.functie || "");
                         setKoppelBijProfiel(null);
                         setTekstBijProfiel(null);
                       }}
                     >
-                      {naamBijProfiel === pl.id ? "Sluiten" : "Naam aanpassen"}
+                      {naamBijProfiel === pl.id ? "Sluiten" : "Naam en functie aanpassen"}
                     </button>
                   )}
                   {ikBenBeheerder && (
@@ -881,6 +885,23 @@ export default function MijnTeam() {
                       Heten er twee mensen in dit team hetzelfde van voren, dan is de achternaam
                       het enige waaraan je ze uit elkaar houdt.
                     </p>
+
+                    <label className="tk-label" htmlFor={`functie-${pl.id}`} style={{ marginTop: 14 }}>
+                      Functie <span className="tk-optioneel">(optioneel)</span>
+                    </label>
+                    <input
+                      id={`functie-${pl.id}`}
+                      className="tk-invoer"
+                      value={nieuweProfielFunctie}
+                      maxLength={MAX_FUNCTIE}
+                      placeholder="Bijvoorbeeld: teamleider, adviseur"
+                      onChange={(e) => setNieuweProfielFunctie(e.target.value)}
+                    />
+                    <p className="tk-fijn" style={{ margin: "8px 0 0" }}>
+                      Zet je hem hier, dan hoeft {voornaam(pl.naam, "deze collega")} hem niet zelf
+                      in te typen: hij gaat mee zodra je dit profiel als voorstel klaarzet. Vulde
+                      diegene al een eigen functie in, dan blijft die staan.
+                    </p>
                     <div className="tk-knoppen" style={{ marginTop: 12 }}>
                       <button
                         type="button"
@@ -888,23 +909,28 @@ export default function MijnTeam() {
                         disabled={
                           bezigProfiel ||
                           !schoneNaam(nieuweNaam) ||
-                          schoneNaam(nieuweNaam) === pl.naam
+                          (schoneNaam(nieuweNaam) === pl.naam &&
+                            schoneFunctie(nieuweProfielFunctie) === (pl.functie || ""))
                         }
                         onClick={() => {
                           const naam = schoneNaam(nieuweNaam);
+                          const nieuweFunctie = schoneFunctie(nieuweProfielFunctie);
                           voerProfielUit(
-                            "de naam bijwerken",
+                            "het profiel bijwerken",
                             async () => {
-                              await hernoemProfiellid({
+                              await pasProfiellidAan({
                                 orgId: actiefTeam.orgId,
                                 teamId: actiefTeam.teamId,
                                 id: pl.id,
                                 naam,
+                                functie: nieuweFunctie,
                               });
                               await herlaadTeam();
                               setNaamBijProfiel(null);
                             },
-                            `Dit profiel heet nu ${naam}.`
+                            nieuweFunctie
+                              ? `Dit profiel staat nu op ${naam}, ${nieuweFunctie}.`
+                              : `Dit profiel heet nu ${naam}.`
                           );
                         }}
                       >
@@ -930,6 +956,7 @@ export default function MijnTeam() {
                         teamId: actiefTeam.teamId,
                         id: pl.id,
                         naam: pl.naam,
+                        functie: pl.functie || "",
                         kenmerken: pl.kenmerken || [],
                         handleiding: sectiesAlsLijst(secties),
                         insights: pl.insights || null,
@@ -1133,9 +1160,27 @@ export default function MijnTeam() {
                     id="tk-profielnaam"
                     className="tk-invoer"
                     value={profielNaam}
+                    maxLength={MAX_NAAM}
                     onChange={(e) => setProfielNaam(e.target.value)}
                     placeholder="Voornaam"
                   />
+
+                  <label className="tk-label" htmlFor="tk-profielfunctie" style={{ marginTop: 14 }}>
+                    Functie <span className="tk-optioneel">(optioneel)</span>
+                  </label>
+                  <input
+                    id="tk-profielfunctie"
+                    className="tk-invoer"
+                    value={profielFunctie}
+                    maxLength={MAX_FUNCTIE}
+                    onChange={(e) => setProfielFunctie(e.target.value)}
+                    placeholder="Bijvoorbeeld: teamleider, adviseur"
+                  />
+                  <p className="tk-fijn" style={{ margin: "8px 0 0" }}>
+                    Weet je de functie al, vul hem dan hier in. Hij staat bij de naam in het team
+                    en gaat mee zodra je dit profiel later als voorstel klaarzet, zodat je collega
+                    hem niet opnieuw hoeft in te typen.
+                  </p>
 
                   <div style={{ marginTop: 14 }}>
                     <InsightsUpload
@@ -1153,6 +1198,7 @@ export default function MijnTeam() {
                           orgId: actiefTeam.orgId,
                           teamId: actiefTeam.teamId,
                           naam: profielNaam.trim() || "Naamloos profiel",
+                          functie: profielFunctie,
                           kenmerken,
                           insights: {
                             voorkeurskleur: gelezen.voorkeurskleur,
@@ -1176,6 +1222,7 @@ export default function MijnTeam() {
                           tekst: `${profielNaam.trim() || "Het profiel"} staat in het team met ${kenmerken.length} punten. Je kunt er meteen advies over vragen.`,
                         });
                         setProfielNaam("");
+                        setProfielFunctie("");
                         setPaneel(null);
                       }}
                     />

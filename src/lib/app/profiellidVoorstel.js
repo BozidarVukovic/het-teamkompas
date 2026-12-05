@@ -70,6 +70,9 @@ export function voorstelUitProfiellid(profiellid) {
       // toegevoegd profiel niet bewaard; een voorstel mag ze missen.
       type: null,
       teksten: {},
+      // Wist de beheerder de functie al, dan gaat die mee. Zo hoeft de collega
+      // bij het overnemen niet in te typen wat er al staat.
+      functie: pl.functie || "",
     },
     secties,
   };

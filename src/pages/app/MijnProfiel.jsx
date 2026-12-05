@@ -249,6 +249,7 @@ export default function MijnProfiel() {
   const {
     kenmerken,
     handleiding,
+    functie,
     profiel,
     actiefTeam,
     ikBegeleid,
@@ -615,6 +616,9 @@ export default function MijnProfiel() {
           <p className="tk-fijn">
             Voorstel: {(kleur(v.voorkeurskleur) || {}).label || v.voorkeurskleur}
             {v.tweedeKleur ? ` met ${kleur(v.tweedeKleur).label.toLowerCase()} daarnaast` : ""}.
+            {v.functie && !functie
+              ? ` Je functie komt mee als "${v.functie}"; bijstellen kan bij Mijn gegevens.`
+              : ""}
           </p>
           <div className="tk-knoppen">
             <button

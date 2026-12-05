@@ -28,6 +28,7 @@ import { stelGedeeldeKopieSamen } from "./gedeeldeKopie";
 import { schoneAfspraak } from "./afspraken";
 import { schoneTerugblik } from "./experimenten";
 import { schoneReflectie } from "./reflecties";
+import { schoneFunctie } from "./naam";
 
 /* ------------------------------------------------------------------ paden */
 
@@ -658,6 +659,7 @@ export async function bewaarProfiellid({
   teamId,
   id,
   naam,
+  functie,
   kenmerken,
   handleiding,
   insights,
@@ -667,6 +669,9 @@ export async function bewaarProfiellid({
   const profielId = id || doc(profielledenCol(orgId, teamId)).id;
   const gegevens = {
     naam: naam || "",
+    // Wist de beheerder de functie al bij het toevoegen, dan hoeft de collega
+    // hem straks niet nog een keer in te typen. Hij gaat mee in het voorstel.
+    functie: schoneFunctie(functie),
     kenmerken: (kenmerken || []).filter((k) => k && k.kenmerkId && k.waarde && k.zin),
     // Wat iemand in een teamsessie zelf opschreef. Bij een toegevoegd profiel
     // is er geen eigenaar die per sectie een vinkje zet, dus staat er geen
@@ -689,7 +694,7 @@ export async function haalProfielleden(orgId, teamId) {
 }
 
 /**
- * De naam van een toegevoegd profiel bijstellen.
+ * De naam en de functie van een toegevoegd profiel bijstellen.
  *
  * Een beheerder tikt een naam in bij het uploaden van een Insights-rapport, en
  * daarna kon die nooit meer veranderen: een tikfout of een ontbrekende
@@ -697,12 +702,17 @@ export async function haalProfielleden(orgId, teamId) {
  * eigen woorden die er intussen bij stonden.
  *
  * Met opzet updateDoc en niet bewaarProfiellid: die laatste schrijft het hele
- * document en zou bij een lege lijst de kenmerken wissen. Hier verandert alleen
- * de naam, en blijft toegevoegdDoor staan -- waar de securityregel op controleert.
+ * document en zou bij een lege lijst de kenmerken wissen. Hier veranderen
+ * alleen de naam en de functie, en blijft toegevoegdDoor staan, waar de
+ * securityregel op controleert.
+ *
+ * De functie laten we met rust als hij niet wordt meegegeven. Een lege string
+ * is wel een opdracht: dan wil iemand hem weghalen.
  */
-export async function hernoemProfiellid({ orgId, teamId, id, naam }) {
+export async function pasProfiellidAan({ orgId, teamId, id, naam, functie }) {
   await updateDoc(profiellidRef(orgId, teamId, id), {
     naam: naam || "",
+    ...(functie === undefined ? {} : { functie: schoneFunctie(functie) }),
     bijgewerktOp: serverTimestamp(),
   });
 }

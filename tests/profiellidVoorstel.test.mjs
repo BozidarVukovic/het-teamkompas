@@ -39,6 +39,19 @@ test('het voorstel draagt de kleuren en verder niets', () => {
   assert.equal(voorstel.type, null);
 });
 
+test('de functie gaat mee als de beheerder hem wist', () => {
+  // Niet om de collega iets op te leggen: het scheelt hem intypen wat er al
+  // staat, en bij het overnemen wint een eigen functie altijd.
+  const { voorstel } = voorstelUitProfiellid(profiel({ functie: 'teamleider' }));
+  assert.equal(voorstel.functie, 'teamleider');
+  assert.equal(schoonVoorstel(voorstel).functie, 'teamleider');
+});
+
+test('zonder functie gaat er een lege string mee, geen undefined', () => {
+  const { voorstel } = voorstelUitProfiellid(profiel());
+  assert.equal(voorstel.functie, '');
+});
+
 // De kenmerken zijn al eens uit de kleuren afgeleid. Ze nog een keer meesturen
 // levert twee bronnen op die uit elkaar kunnen lopen; bij het overnemen leidt
 // de app ze opnieuw af, precies zoals bij een upload.
