@@ -55,3 +55,63 @@
   font-size: var(--tk-t-klein);
   line-height: 1.65;
 }
+
+/* ───────────────────────────────────────────────────── de vraagingang
+
+   In eigen woorden zeggen wat er speelt. De keuzes eronder zijn dezelfde
+   regels als elders in de app (.tk-optie), zodat kiezen hier niet anders
+   voelt dan kiezen op een ander scherm. */
+
+.sw-vraagingang .tk-tekstvak {
+  width: 100%;
+}
+
+.sw-keuzes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Een keuze draagt een label en de uitleg eronder: zonder die uitleg kun je
+   niet kiezen tussen twee verklaringen van hetzelfde gedrag. */
+.sw-keuze {
+  width: 100%;
+  text-align: left;
+}
+
+.sw-keuze small {
+  display: block;
+  margin-top: 2px;
+  color: var(--tk-zacht);
+  font-size: var(--tk-t-fijn);
+  line-height: 1.5;
+}
+
+/* De route naar een mens. Een eigen rand, want dit is geen advieskaart en
+   hoort er ook niet uit te zien als een variant daarvan. */
+.sw-veilig {
+  border-left: 3px solid var(--tk-teal);
+}
+
+.sw-veiliglink {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tk-lijn);
+}
+
+/* Stappen zijn geen citaten. tk-zinnen zet alles cursief achter een streep,
+   wat klopt voor iemands eigen woorden en niet voor wat je kunt doen. */
+.sw-stappen {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+.sw-stappen li {
+  margin-bottom: 8px;
+}
+
+.sw-stappen li:last-child {
+  margin-bottom: 0;
+}

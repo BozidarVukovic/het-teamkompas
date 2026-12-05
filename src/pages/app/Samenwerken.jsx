@@ -13,10 +13,11 @@ import { vraagAdvies, vraagDuoadvies, vraagGroepsadvies } from "../../lib/app/ad
 import { blokIdsVan, vergelijkMetEerder } from "../../lib/app/advies/eerderGezien";
 import { VOORBEHOUD } from "../../data/app/waarom";
 import "../../styles/samenwerken.css";
-import { situatiesPerGroep, titelVan } from "../../data/app/situaties";
+import { situatie, situatiesPerGroep, titelVan } from "../../data/app/situaties";
 import { collegasVan, onderscheidendeZinnen } from "../../lib/app/collegas";
 import { MINIMUM_GROEP } from "../../lib/app/advies/groepsregels";
 import { MEERDERE_COLLEGAS } from "../../lib/app/functies";
+import Vraagingang from "../../components/app/Vraagingang";
 import { voornaam } from "../../lib/app/naam";
 import Bol from "../../components/app/Bol";
 import IngangKeuze from "../../components/app/IngangKeuze";
@@ -224,6 +225,13 @@ export default function Samenwerken() {
   const gevolgd = useRef(false);
   const gevraagd = zoek.get("met");
   const [kortePad, setKortePad] = useState(false);
+
+  // De vraagingang is de voordeur: je zegt in eigen woorden wat er speelt. De
+  // lijst met zestien situaties blijft eronder bereikbaar voor wie liever
+  // kiest. `wachtOpSituatie` is het geval waarin de vraag al duidelijk is maar
+  // de collega nog niet -- dan vragen we die pas nu, en niet vooraf.
+  const [toonLijst, setToonLijst] = useState(false);
+  const [wachtOpSituatie, setWachtOpSituatie] = useState(null);
   useEffect(() => {
     if (gevolgd.current || !gevraagd || anderen.length === 0) return;
     gevolgd.current = true;
@@ -417,6 +425,33 @@ export default function Samenwerken() {
     maakAdvies(id);
   };
 
+  /**
+   * Een situatie uit de vraagingang.
+   *
+   * Is er al een collega gekozen, dan kan het advies meteen. Zo niet, dan is
+   * dit het moment om te vragen over wie het gaat -- en niet eerder, want een
+   * vraag over "met wie" voordat iemand zijn verhaal kwijt kan, is precies de
+   * drempel die we weghalen.
+   */
+  const uitVraagingang = (id) => {
+    if (geselecteerd.length > 0) {
+      kiesSituatie(id);
+      return;
+    }
+    setVraagId(id);
+    setWachtOpSituatie(id);
+  };
+
+  // De keuze van een collega komt een tel later binnen dan de klik. Daarom
+  // wacht het advies op de staat en niet op de gebeurtenis.
+  useEffect(() => {
+    if (!wachtOpSituatie || geselecteerd.length === 0) return;
+    const id = wachtOpSituatie;
+    setWachtOpSituatie(null);
+    kiesSituatie(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wachtOpSituatie, geselecteerd.length]);
+
   const kopieerZin = async () => {
     try {
       await navigator.clipboard.writeText(eigenZin || "");
@@ -428,6 +463,7 @@ export default function Samenwerken() {
   };
 
   const opnieuw = () => {
+    setWachtOpSituatie(null);
     setEigenZin(null);
     setZinGekopieerd(false);
     setSituatieId(null);
@@ -472,13 +508,17 @@ export default function Samenwerken() {
           ? titelVan(advies.situatie, voornaam(gekozen.naam, "je collega"))
           : advies
             ? "Samenwerken"
-            : "Met wie wil je samenwerken?"}
+            : toonLijst || meerdere
+              ? "Met wie wil je samenwerken?"
+              : "Waar kan ik je mee helpen?"}
       </h1>
       {/* De uitleg gaat over de keuze die je nog moet maken. Heb je iemand
           gekozen, dan legt hij iets uit wat je al gedaan hebt. */}
       {!advies && (
         <p className="tk-onderkop">
-          Je krijgt een advies op basis van wat jullie allebei hebben gedeeld.
+          {toonLijst || meerdere
+            ? "Je krijgt een advies op basis van wat jullie allebei hebben gedeeld."
+            : "Beschrijf wat er speelt, dan zoek ik er het onderwerp bij. Het advies komt daarna uit wat jullie allebei hebben gedeeld."}
         </p>
       )}
 
@@ -518,10 +558,68 @@ export default function Samenwerken() {
         </div>
       )}
 
+      {/* De voordeur: zeg in je eigen woorden wat er speelt. Wie liever kiest,
+          klikt door naar de lijst; die staat hieronder en verandert niet. */}
+      {anderen.length > 0 && !advies && !meerdere && !toonLijst && !wachtOpSituatie && (
+        <Vraagingang
+          voorGroep={false}
+          onSituatie={uitVraagingang}
+          onToonLijst={() => setToonLijst(true)}
+        />
+      )}
+
+      {/* De vraag is duidelijk, de collega nog niet. Nu pas vragen we over wie
+          het gaat; eerder zou het een drempel zijn voor het verhaal zelf. */}
+      {anderen.length > 0 && !advies && wachtOpSituatie && (
+        <div className="tk-kaart">
+          <h2 style={{ marginTop: 0 }}>Over wie gaat dit?</h2>
+          <p className="tk-fijn">
+            {(situatie(wachtOpSituatie) || {}).label}. Het advies wordt concreter als ik weet met
+            wie het speelt, want dan kan ik meenemen wat die collega zelf heeft gedeeld.
+          </p>
+          <div className="tk-lijst" style={{ marginBottom: 14 }}>
+            {anderen.map((l, i) => (
+              <button
+                key={l.sleutel}
+                type="button"
+                className="tk-persoon"
+                onClick={() => { setGekozenUids([l.sleutel]); setKortePad(true); }}
+              >
+                <Bol naam={l.naam} foto={l.foto} />
+                <span>
+                  {l.naam || "Teamgenoot"}
+                  {regels[i] && (
+                    <small style={{ display: "block", color: "var(--tk-zacht)", fontSize: "var(--tk-t-fijn)" }}>
+                      {regels[i]}
+                    </small>
+                  )}
+                </span>
+                <span className="tk-optie-pijl" aria-hidden="true">›</span>
+              </button>
+            ))}
+          </div>
+          {MEERDERE_COLLEGAS && (situatie(wachtOpSituatie) || {}).voorGroep !== false && (
+            <button
+              type="button"
+              className="tk-tekstknop"
+              onClick={() => { setMeerdere(true); setGekozenUids([]); }}
+            >
+              Het gaat over meerdere mensen tegelijk
+            </button>
+          )}
+          <p className="tk-fijn" style={{ margin: "14px 0 0" }}>
+            Weet je het niet, of gaat het niet over één persoon?{" "}
+            <button type="button" className="tk-tekstknop" onClick={() => { setWachtOpSituatie(null); setToonLijst(false); }}>
+              Terug naar je vraag
+            </button>
+          </p>
+        </div>
+      )}
+
       {/* Twee velden en een knop. De vraag "met wie" en de vraag "waarover"
           passen samen op één scherm; als losse keuzeschermen kostten ze twee
           keer scrollen voordat er iets gebeurde. */}
-      {anderen.length > 0 && !advies && !meerdere && (
+      {anderen.length > 0 && !advies && !meerdere && toonLijst && !wachtOpSituatie && (
         <div className="tk-kaart tk-kiezer">
           <div className="tk-veld">
             <label className="tk-label" htmlFor="tk-met-wie">Kies je collega</label>
@@ -580,6 +678,15 @@ export default function Samenwerken() {
             onClick={() => { setMeerdere(true); setGekozenUids([]); setKortePad(false); opnieuw(); }}
           >
             Een overleg met meerdere collega&apos;s voorbereiden
+          </button>
+
+          <button
+            type="button"
+            className="tk-tekstknop"
+            style={{ marginTop: 10 }}
+            onClick={() => setToonLijst(false)}
+          >
+            Of beschrijf in je eigen woorden wat er speelt
           </button>
         </div>
       )}
