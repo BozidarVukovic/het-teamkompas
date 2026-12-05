@@ -20,7 +20,9 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import { bepaalVoortgang } from "../../lib/app/voortgang";
 import { beantwoord, begroeting, maakContext, voorbeeldvragen } from "../../lib/app/hulpchat";
-import { abonneer } from "../../lib/app/hulpchatTrigger";
+import {
+  abonneer, kennismaking, meldSchermwissel, meldStilstand, meldVoortgang, staatStil, toonMelding,
+} from "../../lib/app/hulpchatTrigger";
 import { meldOnbeantwoord } from "../../lib/app/hulpvragen";
 
 /** Van het adres naar het scherm waar de chat vanuit redeneert. */
@@ -58,6 +60,53 @@ export default function Hulpchat() {
 
   // Een scherm kan het paneel vragen iets aan te bieden; zie hulpchatTrigger.js.
   useEffect(() => abonneer(setMelding), []);
+
+  const opslag = typeof window === "undefined" ? null : window.sessionStorage;
+  const blijvend = typeof window === "undefined" ? null : window.localStorage;
+
+  // Bij binnenkomst: eerst de kennismaking, want die is er maar één keer.
+  // Daarna de stilstand, want dat is het concreetste signaal dat er is.
+  useEffect(() => {
+    if (kennismaking(blijvend)) {
+      toonMelding({
+        tekst: "Loop je ergens op vast? Vraag het me hier.",
+        vraag: "Waar kun je me mee helpen?",
+      });
+      return;
+    }
+    const laatste = (kenmerken || [])
+      .map((k) => k.laatstBevestigdOp)
+      .filter(Boolean)
+      .sort()
+      .pop();
+    if (staatStil({ compleet: voortgang.compleet, laatsteWijziging: laatste }) && meldStilstand(opslag)) {
+      toonMelding({
+        tekst: "Je profiel staat al een tijdje stil. Zal ik je de volgende stap laten zien?",
+        vraag: "Waar ga ik verder?",
+      });
+    }
+    // Eén keer bij binnenkomst; daarna doen de andere patronen hun werk.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Een paar schermen langs zonder dat er iets verandert is zoeken zonder
+  // vinden. Verandert er wel iets, dan gaat de teller terug naar nul.
+  const nagelopen = voortgang.nagelopen;
+  const vorigeVoortgang = useRef(nagelopen);
+  useEffect(() => {
+    if (nagelopen !== vorigeVoortgang.current) {
+      vorigeVoortgang.current = nagelopen;
+      meldVoortgang(opslag);
+      return;
+    }
+    if (meldSchermwissel(opslag)) {
+      toonMelding({
+        tekst: "Zoek je iets? Ik kan je de weg wijzen.",
+        vraag: "Waar kun je me mee helpen?",
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locatie.pathname, nagelopen]);
 
   const stel = (tekst) => {
     const schoon = String(tekst || "").trim();

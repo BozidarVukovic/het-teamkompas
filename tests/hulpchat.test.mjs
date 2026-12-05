@@ -14,8 +14,15 @@ import { ANTWOORDEN, antwoordMet } from "../src/data/app/hulpantwoorden.js";
 import {
   meldPoging,
   meldPuntGeopend,
+  meldSchermwissel,
+  meldStilstand,
+  meldVoortgang,
+  staatStil,
+  kennismaking,
   vergeetBezoek,
   POGINGEN_VOOR_MELDING,
+  SCHERMEN_VOOR_MELDING,
+  STILSTAND_DAGEN,
 } from "../src/lib/app/hulpchatTrigger.js";
 
 const voortgang = (extra = {}) => ({
@@ -277,4 +284,67 @@ test("zonder opslag werkt alles, er komt alleen geen melding", () => {
     setItem: () => { throw new Error("geblokkeerd"); },
   };
   assert.doesNotThrow(() => meldPoging(stuk));
+});
+
+/* ------------------------------------------- de app biedt uit zichzelf hulp */
+
+const dagenGeleden = (n) => new Date(Date.now() - n * 86400000).toISOString();
+
+test("een paar schermen langs zonder dat er iets verandert", () => {
+  const o = opslag();
+  for (let i = 1; i < SCHERMEN_VOOR_MELDING; i += 1) {
+    assert.equal(meldSchermwissel(o), false, `scherm ${i} is nog gewoon rondkijken`);
+  }
+  assert.equal(meldSchermwissel(o), true);
+  // En daarna niet nog een keer in hetzelfde bezoek.
+  assert.equal(meldSchermwissel(o), false);
+});
+
+test("verandert er wel iets, dan was het geen zoeken", () => {
+  const o = opslag();
+  meldSchermwissel(o);
+  meldSchermwissel(o);
+  meldVoortgang(o);
+  for (let i = 1; i < SCHERMEN_VOOR_MELDING; i += 1) assert.equal(meldSchermwissel(o), false);
+  assert.equal(meldSchermwissel(o), true, "pas na een volle reeks opnieuw");
+});
+
+test("de meldingen delen één plek per bezoek", () => {
+  // Twee meldingen in één bezoek is geen hulp meer maar een pop-up.
+  const o = opslag();
+  assert.equal(meldStilstand(o), true);
+  assert.equal(meldStilstand(o), false);
+  for (let i = 0; i <= SCHERMEN_VOOR_MELDING; i += 1) {
+    assert.equal(meldSchermwissel(o), false, "de stilstandmelding was er al");
+  }
+});
+
+test("een onaf profiel dat lang stilligt", () => {
+  assert.equal(staatStil({ compleet: false, laatsteWijziging: dagenGeleden(STILSTAND_DAGEN + 1) }), true);
+  assert.equal(staatStil({ compleet: false, laatsteWijziging: dagenGeleden(1) }), false);
+});
+
+test("een afgerond profiel ligt niet stil, het is af", () => {
+  assert.equal(staatStil({ compleet: true, laatsteWijziging: dagenGeleden(90) }), false);
+});
+
+test("zonder datum geen conclusie", () => {
+  assert.equal(staatStil({ compleet: false, laatsteWijziging: null }), false);
+  assert.equal(staatStil({ compleet: false, laatsteWijziging: "geen datum" }), false);
+  assert.equal(staatStil({}), false);
+});
+
+test("de kennismaking komt één keer, en niet één keer per bezoek", () => {
+  const o = opslag();
+  assert.equal(kennismaking(o), true);
+  assert.equal(kennismaking(o), false);
+  // Een nieuw tabblad met dezelfde blijvende opslag: nog steeds niet.
+  assert.equal(kennismaking(o), false);
+});
+
+test("zonder opslag gebeurt er niets, en gaat er niets stuk", () => {
+  assert.doesNotThrow(() => meldSchermwissel(null));
+  assert.doesNotThrow(() => meldVoortgang(null));
+  assert.doesNotThrow(() => kennismaking(null));
+  assert.equal(meldStilstand(null), true, "zonder opslag mag de melding er zijn");
 });
