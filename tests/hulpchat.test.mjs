@@ -7,7 +7,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { maakContext, beantwoord, voorbeeldvragen, begroeting } from "../src/lib/app/hulpchat.js";
+import {
+  maakContext, beantwoord, voorbeeldvragen, begroeting, rangschik, DREMPEL,
+} from "../src/lib/app/hulpchat.js";
+import { ANTWOORDEN, antwoordMet } from "../src/data/app/hulpantwoorden.js";
 import {
   meldPoging,
   meldPuntGeopend,
@@ -60,7 +63,7 @@ test("er komt geen profielinhoud in de context terecht", () => {
 test("bij twaalf nagelopen en drie gedeeld noemt hij beide getallen", () => {
   const ctx = maakContext({ voortgang: voortgang() });
   const a = beantwoord("Waar ga ik verder?", ctx);
-  assert.equal(a.tekst, "Je hebt alle 12 profielpunten nagelopen. Je team kan 3 punten zien.");
+  assert.equal(a.tekst, "Je hebt alle 12 profielpunten nagelopen. Je team kan 3 punten van je zien.");
   assert.equal(a.knop.label, "Bekijk wat je deelt");
 });
 
@@ -90,12 +93,20 @@ test("een begeleider krijgt te horen dat hij zelf niets deelt", () => {
   assert.match(beantwoord("wat ziet mijn team", ctx).tekst, /begeleidt dit team/);
 });
 
-test("wat de chat niet weet, verzint hij niet", () => {
+test("wat de chat niet zeker weet, raadt hij niet maar vraagt hij na", () => {
   const ctx = maakContext({ voortgang: voortgang() });
   const a = beantwoord("hoeveel verdient mijn collega", ctx);
+  assert.equal(a.id, "bedoel-je");
+  assert.ok(a.onzeker, "dit hoort als onzeker te tellen, want daar groeit de bibliotheek van");
+  assert.ok(a.verder.length > 0, "en er staan onderwerpen bij om uit te kiezen");
+});
+
+test("een vraag die nergens over gaat, krijgt geen gezocht antwoord", () => {
+  const ctx = maakContext({ voortgang: voortgang() });
+  const a = beantwoord("hoe maak ik pasta carbonara", ctx);
   assert.equal(a.id, "onbekend");
-  assert.match(a.tekst, /weet ik niet genoeg van/);
-  assert.ok(a.knop, "ook dan wijst hij naar een scherm");
+  assert.ok(a.onzeker);
+  assert.ok(a.knop, "ook dan wijst hij naar iemand die het wel weet");
 });
 
 test("een lege vraag is geen onbekende vraag", () => {
@@ -104,19 +115,117 @@ test("een lege vraag is geen onbekende vraag", () => {
 
 test("hoofdletters en leestekens maken niet uit", () => {
   const ctx = maakContext({ voortgang: voortgang() });
-  assert.equal(beantwoord("WAT ZIET MIJN TEAM?!", ctx).id, "zichtbaarheid");
-  assert.equal(beantwoord("Kan ik het delen weer intrekken...", ctx).id, "delen-terugdraaien");
+  assert.equal(beantwoord("WAT ZIET MIJN TEAM?!", ctx).id, "delen-wat-ziet-team");
+  assert.equal(beantwoord("Kan ik het delen weer intrekken...", ctx).id, "delen-intrekken");
 });
 
-test("elk scherm heeft twee voorbeeldvragen en een begroeting", () => {
-  ["profiel", "delen"].forEach((scherm) => {
+const SCHERMEN = [
+  "start", "profiel", "delen", "handleiding", "ik", "samenwerken", "hulp",
+  "team", "teambeeld", "teamomgeving", "doelen", "gegevens",
+];
+
+test("elk scherm heeft voorbeeldvragen en een begroeting", () => {
+  SCHERMEN.forEach((scherm) => {
     const ctx = maakContext({ voortgang: voortgang(), scherm });
     const vragen = voorbeeldvragen(ctx);
-    assert.equal(vragen.length, 2);
-    assert.ok(begroeting(ctx).length > 10);
+    assert.ok(vragen.length >= 2, `${scherm}: te weinig voorbeelden`);
+    assert.ok(begroeting(ctx).length > 10, `${scherm}: geen begroeting`);
     // Een voorbeeldvraag die de chat zelf niet begrijpt is een slechte grap.
-    vragen.forEach((v) => assert.notEqual(beantwoord(v, ctx).id, "onbekend", v));
+    vragen.forEach((v) => {
+      const a = beantwoord(v, ctx);
+      assert.ok(!a.onzeker, `${scherm}: op het voorbeeld "${v}" komt geen antwoord`);
+    });
   });
+});
+
+/* ------------------------------------------------------- de bibliotheek zelf */
+
+test("elk antwoord is te vinden met zijn eigen vraag, vanaf elk scherm", () => {
+  // Dit is de belangrijkste test van het stel. Een antwoord dat in de
+  // bibliotheek staat maar niet te vinden is, bestaat niet.
+  for (const a of ANTWOORDEN) {
+    for (const scherm of ["profiel", "team", "gegevens"]) {
+      const ctx = maakContext({ voortgang: voortgang(), scherm });
+      const uit = beantwoord(a.vraagt[0], ctx);
+      assert.equal(uit.id, a.id, `"${a.vraagt[0]}" (vanaf ${scherm}) leidt naar ${uit.id}`);
+    }
+  }
+});
+
+test("elk antwoord heeft een knop en wijst naar een plek in de app", () => {
+  const ctx = maakContext({ voortgang: voortgang() });
+  for (const a of ANTWOORDEN) {
+    const uit = beantwoord(a.vraagt[0], ctx);
+    assert.ok(uit.knop, `${a.id} heeft geen knop`);
+    assert.match(uit.knop.naar, /^\/(app|kennisbank)/, `${a.id} wijst naar ${uit.knop.naar}`);
+    assert.ok(uit.knop.label, `${a.id} heeft een knop zonder tekst`);
+  }
+});
+
+test("elk antwoord eindigt bij een volgende vraag die zelf bestaat", () => {
+  for (const a of ANTWOORDEN) {
+    assert.ok((a.verder || []).length > 0, `${a.id} loopt dood`);
+    for (const id of a.verder) {
+      const volgend = antwoordMet(id);
+      assert.ok(volgend, `${a.id} verwijst naar ${id}, dat niet bestaat`);
+      assert.notEqual(id, a.id, `${a.id} verwijst naar zichzelf`);
+    }
+  }
+});
+
+test("twee antwoorden geven niet hetzelfde id of dezelfde openingsvraag", () => {
+  const ids = new Set();
+  const vragen = new Set();
+  for (const a of ANTWOORDEN) {
+    assert.ok(!ids.has(a.id), `${a.id} staat er twee keer in`);
+    ids.add(a.id);
+    const eerste = a.vraagt[0].toLowerCase();
+    assert.ok(!vragen.has(eerste), `twee antwoorden openen met "${eerste}"`);
+    vragen.add(eerste);
+  }
+});
+
+test("een antwoord is kort genoeg voor een chat", () => {
+  const ctx = maakContext({ voortgang: voortgang() });
+  for (const a of ANTWOORDEN) {
+    const uit = beantwoord(a.vraagt[0], ctx);
+    assert.ok(uit.tekst.length <= 420, `${a.id} is te lang (${uit.tekst.length} tekens)`);
+  }
+});
+
+/* ------------------------------------------------------------- het zoeken */
+
+test("de bibliotheek is overal bereikbaar, ook vanaf een ander scherm", () => {
+  // De aanleiding voor deze hele bibliotheek: Dennis vroeg bij zijn profiel
+  // hoe advies vragen werkt en kreeg "daar weet ik niet genoeg van".
+  const ctx = maakContext({ voortgang: voortgang(), scherm: "profiel" });
+  assert.equal(beantwoord("hoe vraag ik nu advies over en samenwerking", ctx).id, "advies-vragen");
+  assert.equal(beantwoord("wat is insights discovery", ctx).id, "insights-wat");
+  assert.equal(beantwoord("hoe nodig ik iemand uit", ctx).id, "team-uitnodigen");
+  assert.equal(beantwoord("wat kost dit", ctx).id, "product-kosten");
+});
+
+test("het scherm waar je staat beslist alleen bij twijfel", () => {
+  const vraag = "wat wordt er van mij bewaard";
+  const hier = maakContext({ voortgang: voortgang(), scherm: "gegevens" });
+  const daar = maakContext({ voortgang: voortgang(), scherm: "team" });
+  assert.equal(beantwoord(vraag, hier).id, beantwoord(vraag, daar).id);
+});
+
+test("een typefout mag, maar leidt hoogstens tot een voorstel", () => {
+  const ctx = maakContext({ voortgang: voortgang() });
+  const a = beantwoord("hoe werkt de teamchek", ctx);
+  assert.ok(
+    a.id === "teamcheck-wat" || (a.onzeker && a.verder.some((v) => v.toLowerCase().includes("teamcheck"))),
+    `een typefout hoort bij de teamcheck uit te komen, kreeg: ${a.id}`
+  );
+});
+
+test("een zeldzaam woord weegt zwaarder dan een woord dat overal staat", () => {
+  const ctx = maakContext({ voortgang: voortgang() });
+  const lijst = rangschik("insights", ctx);
+  assert.ok(lijst[0].punten >= DREMPEL, "een enkel kernwoord hoort genoeg te zijn");
+  assert.equal(lijst[0].antwoord.domein, "insights");
 });
 
 /* ------------------------------------------------------------------ trigger */

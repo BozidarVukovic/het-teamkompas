@@ -25,6 +25,7 @@ import Teambeeld from "./Teambeeld";
 import MijnGegevens from "./MijnGegevens";
 import Ik from "./Ik";
 import Navigatie from "../../components/app/Navigatie";
+import Hulpchat from "../../components/app/Hulpchat";
 import Accountmenu from "../../components/app/Accountmenu";
 import Balktitel from "../../components/app/Balktitel";
 import KompasDot from "../../components/shared/KompasDot";
@@ -73,6 +74,10 @@ function Schil({ children }) {
       <Navigatie />
 
       {children}
+
+      {/* Op elk scherm, want een vraag over advies vragen kan net zo goed bij
+          je profiel opkomen. Zie hulpchat.js. */}
+      <Hulpchat />
     </div>
   );
 }

@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import { haalAdviessessies } from "../../lib/app/opslag";
+import { geteld, haalHulpvragen } from "../../lib/app/hulpvragen";
 import { cijfers } from "../../lib/app/advies/gebruikscijfers";
 import { situatie } from "../../data/app/situaties";
 import "../../styles/adviescijfers.css";
@@ -46,6 +47,7 @@ export default function Adviescijfers() {
 
   const [sessies, setSessies] = useState(null);
   const [fout, setFout] = useState("");
+  const [hulpvragen, setHulpvragen] = useState(null);
 
   useEffect(() => {
     if (!magHier) return;
@@ -55,6 +57,19 @@ export default function Adviescijfers() {
       .catch((err) => { if (geldig) setFout(err.message || "De cijfers konden niet worden geladen."); });
     return () => { geldig = false; };
   }, [magHier]);
+
+  // De vragen die de hulpchat niet kon beantwoorden. Mislukt dit, dan zeggen we
+  // dat op die plek; het mag de rest van dit scherm niet tegenhouden.
+  useEffect(() => {
+    if (!magHier) return undefined;
+    let geldig = true;
+    haalHulpvragen()
+      .then((lijst) => { if (geldig) setHulpvragen(lijst); })
+      .catch(() => { if (geldig) setHulpvragen([]); });
+    return () => { geldig = false; };
+  }, [magHier]);
+
+  const gemist = useMemo(() => (hulpvragen ? geteld(hulpvragen) : null), [hulpvragen]);
 
   const uit = useMemo(() => (sessies ? cijfers(sessies) : null), [sessies]);
 
@@ -73,6 +88,39 @@ export default function Adviescijfers() {
       {uit && uit.aantal === 0 && (
         <div className="tk-kaart"><p>Er is nog geen enkel advies opgevraagd.</p></div>
       )}
+
+      {/* Elke regel hier is een antwoord dat nog niet in hulpantwoorden.js
+          staat. Staat er een vraag twee keer, dan is dat geen uitschieter maar
+          een gat. */}
+      <div className="tk-kaart">
+        <h2>Wat de hulpchat niet wist</h2>
+        {!gemist && <p className="tk-fijn" style={{ marginBottom: 0 }}>Even laden...</p>}
+        {gemist && gemist.length === 0 && (
+          <p style={{ marginBottom: 0 }}>
+            Nog geen onbeantwoorde vragen. Elke vraag die binnenkomt en geen antwoord krijgt,
+            komt hier te staan, zonder naam erbij.
+          </p>
+        )}
+        {gemist && gemist.length > 0 && <>
+          <p className="tk-fijn">
+            {gemist.length} {gemist.length === 1 ? "vraag" : "verschillende vragen"} zonder antwoord.
+            Hier staat geen naam bij en er is geen weg terug naar wie het vroeg.
+          </p>
+          <ul className="ac-lijst">
+            {gemist.slice(0, 40).map((v) => (
+              <li key={v.vraag} className="ac-rij">
+                <span className="ac-label">
+                  {v.vraag}
+                  {v.schermen.length > 0 && (
+                    <span className="tk-fijn"> &middot; {v.schermen.join(", ")}</span>
+                  )}
+                </span>
+                <span className="ac-aantal">{v.aantal}</span>
+              </li>
+            ))}
+          </ul>
+        </>}
+      </div>
 
       {uit && uit.aantal > 0 && <>
         {!uit.genoegOmIetsTeZeggen && (

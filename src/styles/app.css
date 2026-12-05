@@ -3048,6 +3048,25 @@ a.tk-optie {
   margin-bottom: 12px;
 }
 
+/* De vervolgvragen onder een antwoord. Zelfde knopjes als de voorbeelden
+   onderaan, maar binnen de bel, zodat ze bij dat antwoord horen. */
+.tk-hulpverder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* Dat een onbeantwoorde vraag wordt bewaard, hoort op het scherm te staan
+   waar je hem typt en niet in een privacyverklaring. */
+.tk-hulpvoetnoot {
+  margin: 8px 0 0;
+  font-size: var(--tk-t-fijn);
+  line-height: 1.45;
+  color: var(--tk-zacht);
+}
+
+
 .tk-hulpvoorbeeld {
   padding: 7px 13px;
   border: 1px solid var(--tk-lijn);

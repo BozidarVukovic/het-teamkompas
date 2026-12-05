@@ -18,8 +18,7 @@ import { BRONNEN, CATEGORIEEN, KENMERKEN } from "../../data/app/kenmerken";
 import { KLEUREN, insightsSamenvatting, kleur } from "../../lib/app/insights";
 import InsightsUpload from "../../components/app/InsightsUpload";
 import Voortgang from "../../components/app/Voortgang";
-import Hulpchat from "../../components/app/Hulpchat";
-import { meldPoging, meldPuntGeopend } from "../../lib/app/hulpchatTrigger";
+import { meldPoging, meldPuntGeopend, toonMelding } from "../../lib/app/hulpchatTrigger";
 import { TE_DOEN, bepaalVoortgang, vraagtAandacht } from "../../lib/app/voortgang";
 import { zichtbaarheidVan } from "../../lib/app/zichtbaarheid";
 import { telKenmerken, sleutelVan } from "../../lib/app/telling";
@@ -358,13 +357,12 @@ export default function MijnProfiel() {
   // Kom je voor de tweede keer bij je punten zonder er een te openen, dan biedt
   // de app één keer hulp aan. Hij opent niets uit zichzelf: er komt een vraag
   // naast de knop te staan en pas als je die aanklikt gebeurt er iets.
-  const [hulpmelding, setHulpmelding] = useState(null);
   const opslag = typeof window === "undefined" ? null : window.sessionStorage;
 
   const telPoging = () => {
     if (!voortgang.volgende || voortgang.van === 0) return;
     if (meldPoging(opslag)) {
-      setHulpmelding({
+      toonMelding({
         tekst: "Zal ik je naar het eerste profielpunt brengen?",
         vraag: "Waar ga ik verder?",
       });
@@ -382,7 +380,7 @@ export default function MijnProfiel() {
       const nieuw = huidig === id ? null : id;
       if (nieuw) {
         meldPuntGeopend(opslag);
-        setHulpmelding(null);
+        toonMelding(null);
       }
       return nieuw;
     });
@@ -393,7 +391,6 @@ export default function MijnProfiel() {
   useEffect(() => {
     if (!doen) return;
     naarDePunten();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doen]);
 
   const toonAlles = () => {
@@ -679,14 +676,6 @@ export default function MijnProfiel() {
           </div>
         </div>
       )}
-
-      <Hulpchat
-        scherm={doen === "gedeeld" ? "delen" : "profiel"}
-        voortgang={voortgang}
-        teamNaam={(actiefTeam && actiefTeam.teamNaam) || ""}
-        melding={hulpmelding}
-        onMeldingWeg={() => setHulpmelding(null)}
-      />
 
       {/* Vier lijsten van regels in plaats van vier volle kaarten met twaalf
           formulieren erin. Wat je ziet is je profiel; het invullen zit erachter. */}

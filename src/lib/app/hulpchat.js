@@ -1,15 +1,23 @@
 // De hulpchat: antwoorden uit de app zelf, niet uit een taalmodel.
 //
 // Dat is een keuze, geen beperking. Wat deze chat moet kunnen is iemand
-// vertellen waar hij staat en wat zijn team ziet, en daar heeft de app de
-// precieze getallen al van. Een model zou die getallen moeten krijgen en ze
-// vervolgens kunnen afronden, verzinnen of verkeerd uitleggen -- bij een vraag
-// als "wat ziet mijn team" is een antwoord dat er net naast zit erger dan geen
-// antwoord. Bovendien gaat er zo niets de deur uit.
+// vertellen hoe deze omgeving werkt en waar hij staat, en dat weet de app
+// precies. Een model zou die getallen moeten krijgen en ze vervolgens kunnen
+// afronden, verzinnen of verkeerd uitleggen; bij een vraag als "wat ziet mijn
+// team" is een antwoord dat er net naast zit erger dan geen antwoord. Bovendien
+// gaat er zo niets de deur uit en kost het niets.
 //
-// De prijs ervan: deze chat begrijpt alleen waar hij op is voorbereid. Daarom
-// eindigt elk onbekend antwoord bij het scherm waar je het zelf kunt zien, en
-// nooit bij een gok.
+// De prijs ervan is dekking, en daar zit het werk. De antwoorden staan in
+// hulpantwoorden.js, voor de hele app en niet per scherm: wie bij zijn profiel
+// staat en zich afvraagt hoe advies vragen werkt, hoort antwoord te krijgen.
+//
+// Herkennen gaat op punten en niet op de eerste treffer die langskomt. Een
+// trefwoord dat maar bij één antwoord voorkomt weegt zwaarder dan een woord
+// als "team", dat overal in staat; dat gewicht wordt hieronder één keer
+// uitgerekend. Haalt niets de drempel, dan volgt "Bedoel je dit?" met de drie
+// beste onderwerpen -- nooit een gok, en nooit een doodlopend eind.
+
+import { ANTWOORDEN, NAAR, antwoordMet } from "../../data/app/hulpantwoorden.js";
 
 /** Wat de chat van je weet. Meer dan dit krijgt hij niet. */
 export function maakContext({ voortgang = null, scherm = "profiel", teamNaam = "" } = {}) {
@@ -28,194 +36,279 @@ export function maakContext({ voortgang = null, scherm = "profiel", teamNaam = "
   };
 }
 
-/* ------------------------------------------------------------------ knoppen */
+/* ------------------------------------------------------- woorden en gewicht */
 
-const NAAR_PUNT = (ctx) => ({
-  label: "Ga naar het volgende punt",
-  naar: (ctx.volgende && ctx.volgende.naar) || "/app/profiel?doen=nagelopen",
-});
-
-const NAAR_DELEN = { label: "Bekijk wat je deelt", naar: "/app/profiel?doen=gedeeld" };
-const NAAR_HANDLEIDING = { label: "Naar mijn handleiding", naar: "/app/handleiding" };
-const NAAR_GEGEVENS = { label: "Naar mijn gegevens", naar: "/app/gegevens" };
-const NAAR_IK = { label: "Terug naar Ik", naar: "/app/ik" };
-
-/* ------------------------------------------------------------- de antwoorden */
-
-const telwoord = (n, enkel, meer) => `${n} ${n === 1 ? enkel : meer}`;
-
-// Een teamnaam kan aan het begin van een zin staan. "je team" moet dan met een
-// hoofdletter, "Thuis" heeft er al een.
-const alsZinbegin = (woord) => String(woord || "").charAt(0).toUpperCase() + String(woord || "").slice(1);
-
-/** Waar sta je, en wat is er nu te doen. */
-function voortgangsantwoord(ctx) {
-  if (ctx.van === 0) {
-    return {
-      tekst: "Je profiel is nog leeg. Je kunt je Insights-profiel uploaden of de twaalf punten zelf invullen.",
-      knop: { label: "Naar mijn profiel", naar: "/app/profiel" },
-    };
-  }
-  if (ctx.nagelopen < ctx.van) {
-    return {
-      tekst: `Je hebt ${ctx.nagelopen} van de ${ctx.van} punten nagelopen. Wil je verder met het volgende punt?`,
-      knop: NAAR_PUNT(ctx),
-    };
-  }
-  if (ctx.ikBegeleid) {
-    return {
-      tekst: `Je hebt alle ${ctx.van} punten nagelopen. Je begeleidt dit team, dus je deelt er zelf niets mee.`,
-      knop: NAAR_IK,
-    };
-  }
-  return {
-    tekst: `Je hebt alle ${ctx.van} profielpunten nagelopen. Je team kan ${telwoord(ctx.gedeeld, "punt", "punten")} zien.`,
-    knop: NAAR_DELEN,
-  };
-}
-
-/** Wat ziet mijn team. */
-function zichtbaarheidsantwoord(ctx) {
-  if (ctx.ikBegeleid) {
-    return {
-      tekst: "Je begeleidt dit team en doet er zelf niet aan mee, dus je teamgenoten zien geen punten van jou.",
-      knop: NAAR_IK,
-    };
-  }
-  if (ctx.gedeeld === 0) {
-    return {
-      tekst: `Je deelt op dit moment niets, dus ${ctx.teamNaam} ziet nog geen punten van jou. Wat je deelt is altijd een leesbare zin, nooit een score of een etiket.`,
-      knop: NAAR_DELEN,
-    };
-  }
-  return {
-    tekst: `${alsZinbegin(ctx.teamNaam)} kan ${telwoord(ctx.gedeeld, "punt", "punten")} van je zien, van de ${ctx.van}. Altijd als leesbare zin, nooit als score of etiket. Intrekken kan op elk moment.`,
-    knop: NAAR_DELEN,
-  };
-}
-
-// Elk onderwerp met de woorden waaraan je het herkent. Geen slimmigheid: wie
-// iets vraagt wat hier niet bij staat, hoort dat te merken in plaats van een
-// antwoord te krijgen dat toevallig ergens op lijkt.
-// De volgorde telt: het eerste onderwerp waarvan een woord in de vraag staat,
-// wint. Het specifieke staat daarom boven het algemene -- "kan ik het delen
-// intrekken" gaat over intrekken, al komt het woord delen in beide voor.
-const ONDERWERPEN = [
-  {
-    id: "voortgang",
-    woorden: ["verder", "volgende", "wat nu", "waar ben ik", "hoever", "hoe ver", "nog te doen", "klaar", "af", "nagelopen", "nagekeken", "resterend"],
-    antwoord: voortgangsantwoord,
-  },
-  {
-    id: "delen-terugdraaien",
-    woorden: ["intrekken", "terugdraaien", "ongedaan", "stoppen met delen", "niet meer delen", "uitvinken"],
-    antwoord: () => ({
-      tekst: "Dat kan op elk moment. Zet bij een punt het vinkje uit en je teamgenoten zien het direct niet meer. Alles tegelijk kan ook, met de knop Niets delen.",
-      knop: NAAR_DELEN,
-    }),
-  },
-  {
-    id: "waarom-delen",
-    woorden: ["waarom delen", "moet ik delen", "verplicht", "nut van delen", "waarom zou ik"],
-    antwoord: (ctx) => ({
-      tekst: `Delen is niet verplicht. Je teamgenoten krijgen alleen advies over de samenwerking met jou op basis van wat je deelt, dus hoe meer punten open staan, hoe gerichter dat advies. Je deelt er nu ${ctx.gedeeld} van de ${ctx.van}.`,
-      knop: NAAR_DELEN,
-    }),
-  },
-  {
-    id: "zichtbaarheid",
-    woorden: ["team zien", "ziet mijn team", "wat ziet", "zichtbaar", "wie ziet", "anderen zien", "gedeeld", "deel ik", "delen", "privé", "prive", "geheim"],
-    antwoord: zichtbaarheidsantwoord,
-  },
-  {
-    id: "punten",
-    woorden: ["wat is een punt", "profielpunt", "twaalf punten", "12 punten", "waar gaan de punten over", "wat moet ik invullen"],
-    antwoord: () => ({
-      tekst: "De twaalf punten gaan over hoe jij werkt en samenwerkt: je tempo bij besluiten, hoe je feedback het liefst krijgt, waar je energie van krijgt. Per punt kies je de regel die het beste bij je past. Herken je je in geen van de drie, dan laat je het punt leeg.",
-      knop: { label: "Naar de punten", naar: "/app/profiel" },
-    }),
-  },
-  {
-    id: "insights",
-    woorden: ["insights", "rapport", "pdf", "discovery", "kleuren", "upload"],
-    antwoord: () => ({
-      tekst: "Je Insights-rapport wordt gebruikt om de twaalf punten alvast in te vullen; het bestand zelf wordt niet bewaard. Wat eruit komt is een suggestie tot jij er zelf een regel bij kiest.",
-      knop: { label: "Naar mijn profiel", naar: "/app/profiel" },
-    }),
-  },
-  {
-    id: "handleiding",
-    woorden: ["handleiding", "eigen woorden", "zelf schrijven", "hand-in-handleiding"],
-    antwoord: () => ({
-      tekst: "Je handleiding is optioneel: tien korte stukjes in je eigen woorden. Er staat al een concept op basis van je profiel; je past het aan en bewaart het. Ook daar bepaal je zelf wat je deelt.",
-      knop: NAAR_HANDLEIDING,
-    }),
-  },
-  {
-    id: "gegevens",
-    woorden: ["gegevens", "verwijderen", "downloaden", "meenemen", "bewaard", "avg", "privacy"],
-    antwoord: () => ({
-      tekst: "Onder Mijn gegevens staat precies wat er van je bewaard wordt. Je kunt het daar downloaden als pagina, en alles in één keer laten verwijderen.",
-      knop: NAAR_GEGEVENS,
-    }),
-  },
-  {
-    id: "beheerder",
-    woorden: ["beheerder", "baas", "leidinggevende", "werkgever", "hr"],
-    antwoord: () => ({
-      tekst: "Ook een beheerder ziet alleen wat jij deelt. Je profiel zelf is van jou; daar kan niemand anders in kijken, ook degene niet die het team beheert.",
-      knop: NAAR_DELEN,
-    }),
-  },
-];
+// Woorden die in elke vraag kunnen staan en dus niets onderscheiden.
+const STOPWOORDEN = new Set([
+  "de", "het", "een", "en", "of", "maar", "want", "dus", "als", "dan", "die", "dat", "deze", "dit",
+  "ik", "je", "jij", "jou", "jouw", "mij", "mijn", "we", "wij", "ons", "onze", "ze", "zij", "hij",
+  "hem", "haar", "hun", "er", "is", "ben", "bent", "zijn", "was", "wordt", "worden", "heb", "hebt",
+  "heeft", "hebben", "had", "kan", "kun", "kunt", "kunnen", "kon", "mag", "moet", "moeten", "wil",
+  "wilt", "willen", "zal", "zou", "gaan", "gaat", "ga", "doen", "doet", "doe", "met", "van", "voor",
+  "naar", "bij", "aan", "op", "in", "uit", "om", "te", "ook", "nog", "iets",
+  "wat", "hoe", "waar", "wie", "waarom", "wanneer", "welke", "hier", "daar", "nu", "al", "eens",
+  "even", "graag", "weer", "zo", "heel", "erg", "veel", "meer", "maken", "maak", "zien", "weten",
+]);
 
 const normaliseer = (tekst) =>
   String(tekst || "")
     .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 
+const woordenVan = (tekst) =>
+  normaliseer(tekst)
+    .split(" ")
+    .filter((w) => w.length > 1 && !STOPWOORDEN.has(w));
+
+/** Alles waarop een antwoord te vinden is: zijn voorbeeldvragen en trefwoorden. */
+const sleutelsVan = (antwoord) => [...(antwoord.vraagt || []), ...(antwoord.woorden || [])];
+
+// Hoe zeldzamer een woord, hoe meer het zegt. Geteld over domeinen en niet over
+// losse antwoorden: "handleiding" staat in zes antwoorden maar gaat telkens
+// over hetzelfde onderwerp en wijst dus scherp, terwijl "team" overal opduikt.
+// Eén keer uitgerekend bij het laden; de bibliotheek verandert niet tijdens
+// het gebruik.
+const GEWICHT = (() => {
+  const domeinen = new Map();
+  for (const a of ANTWOORDEN) {
+    const uniek = new Set(sleutelsVan(a).flatMap(woordenVan));
+    for (const w of uniek) {
+      if (!domeinen.has(w)) domeinen.set(w, new Set());
+      domeinen.get(w).add(a.domein);
+    }
+  }
+  const uit = new Map();
+  for (const [woord, waar] of domeinen) {
+    const n = waar.size;
+    uit.set(woord, n <= 1 ? 2 : n <= 2 ? 1.5 : n <= 4 ? 1 : 0.5);
+  }
+  return uit;
+})();
+
+const gewichtVan = (woord) => GEWICHT.get(woord) || 1;
+
+/** Verschilt hooguit één teken: vangt de gewone typefout en het meervoud. */
+function bijnaGelijk(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  // Allebei lang genoeg, anders wordt "pasta" een treffer op "past".
+  if (a.length < 5 || b.length < 5) return false;
+  let i = 0;
+  let j = 0;
+  let fouten = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i += 1;
+      j += 1;
+      continue;
+    }
+    fouten += 1;
+    if (fouten > 1) return false;
+    if (a.length > b.length) i += 1;
+    else if (b.length > a.length) j += 1;
+    else {
+      i += 1;
+      j += 1;
+    }
+  }
+  return fouten + (a.length - i) + (b.length - j) <= 1;
+}
+
+const komtVoor = (woord, gevraagd) => {
+  if (gevraagd.has(woord)) return 1;
+  for (const g of gevraagd) if (bijnaGelijk(woord, g)) return 0.5;
+  return 0;
+};
+
+/** Welk domein hoort bij het scherm waar je staat. Alleen om bij twijfel te wegen. */
+const DOMEIN_VAN_SCHERM = {
+  profiel: "profiel",
+  delen: "delen",
+  handleiding: "handleiding",
+  ik: "profiel",
+  gegevens: "gegevens",
+  samenwerken: "advies",
+  hulp: "advies",
+  team: "team",
+  teambeeld: "team",
+  teamomgeving: "omgeving",
+  doelen: "doelen",
+  start: "product",
+};
+
+/** De drempel waaronder we niet antwoorden maar voorstellen. */
+export const DREMPEL = 3;
+
+/**
+ * Hoe goed past dit antwoord bij deze vraag?
+ *
+ * Een hele voorbeeldvraag die terugkomt telt het zwaarst; losse trefwoorden
+ * tellen mee tot een plafond, zodat een lange trefwoordenlijst niet vanzelf
+ * wint van een kort en precies antwoord.
+ */
+function score(antwoord, gevraagd, ctx) {
+  let besteZin = 0;
+  let losseWoorden = 0;
+  const geteld = new Set();
+
+  for (const sleutel of sleutelsVan(antwoord)) {
+    const woorden = woordenVan(sleutel);
+    if (woorden.length === 0) continue;
+
+    const treffers = woorden.map((w) => komtVoor(w, gevraagd));
+    if (treffers.every((t) => t > 0)) {
+      const zin = woorden.reduce((som, w, i) => som + gewichtVan(w) * treffers[i], 0) * 1.5;
+      besteZin = Math.max(besteZin, zin);
+    }
+
+    woorden.forEach((w, i) => {
+      if (treffers[i] > 0 && !geteld.has(w)) {
+        geteld.add(w);
+        losseWoorden += gewichtVan(w) * treffers[i];
+      }
+    });
+  }
+
+  const domein = DOMEIN_VAN_SCHERM[ctx.scherm] || null;
+  const bonus = domein && domein === antwoord.domein ? 1 : 0;
+  return besteZin + Math.min(4, losseWoorden) + (besteZin + losseWoorden > 0 ? bonus : 0);
+}
+
+/**
+ * Hoeveel woorden deelt de vraag met de openingsvraag van dit antwoord?
+ *
+ * Hier tellen de kleine woorden wél mee, want juist daar zit het verschil
+ * tussen "hoe log ik in" en "hoe log ik uit". Alleen gebruikt om een gelijke
+ * stand te breken; als eerste maat is het te grof.
+ */
+function gelijkenis(antwoord, ruw) {
+  const eigen = normaliseer((antwoord.vraagt || [])[0] || "").split(" ").filter(Boolean);
+  if (eigen.length === 0) return 0;
+  const gedeeld = eigen.filter((w) => ruw.has(w)).length;
+  return gedeeld / eigen.length;
+}
+
+/** De antwoorden op volgorde van hoe goed ze passen. */
+export function rangschik(vraag, context) {
+  const ctx = context || maakContext({});
+  const gevraagd = new Set(woordenVan(vraag));
+  if (gevraagd.size === 0) return [];
+  const ruw = new Set(normaliseer(vraag).split(" ").filter(Boolean));
+  return ANTWOORDEN.map((a) => ({
+    antwoord: a,
+    punten: score(a, gevraagd, ctx),
+    gelijkenis: gelijkenis(a, ruw),
+  }))
+    .filter((r) => r.punten > 0)
+    .sort(
+      (a, b) =>
+        b.punten - a.punten
+        || b.gelijkenis - a.gelijkenis
+        || a.antwoord.id.localeCompare(b.antwoord.id)
+    );
+}
+
+const alsTekst = (veld, ctx) => (typeof veld === "function" ? veld(ctx) : veld);
+
+/** Een antwoord uit de bibliotheek, klaar om te tonen. */
+function toon(antwoord, ctx) {
+  return {
+    id: antwoord.id,
+    tekst: alsTekst(antwoord.tekst, ctx),
+    knop: alsTekst(antwoord.knop, ctx) || null,
+    verder: (antwoord.verder || [])
+      .map((id) => antwoordMet(id))
+      .filter(Boolean)
+      .map((a) => (a.vraagt && a.vraagt[0]) || null)
+      .filter(Boolean),
+  };
+}
+
 /**
  * Het antwoord op een getypte vraag.
  *
- * Geeft altijd iets terug. Weet de chat het niet, dan zegt hij dat en wijst hij
- * naar het scherm waar je het zelf kunt zien; dat is beter dan een antwoord dat
- * er net naast zit.
+ * Geeft altijd iets terug. Haalt niets de drempel, dan komen de drie onderwerpen
+ * die er het dichtst bij zaten als vraag terug -- een gebruiker die het anders
+ * formuleert dan wij, komt er zo alsnog. Pas als er werkelijk niets in de buurt
+ * komt, zegt de chat dat eerlijk en wijst hij naar wie het wél weet.
  */
 export function beantwoord(vraag, context) {
   const ctx = context || maakContext({});
-  const tekst = normaliseer(vraag);
-  if (!tekst) {
-    return { id: "leeg", tekst: "Stel je vraag maar, of kies een van de voorbeelden hierboven." };
+  if (!normaliseer(vraag)) {
+    return { id: "leeg", tekst: "Stel je vraag maar, of kies een van de voorbeelden hierboven.", verder: [] };
   }
 
-  const gevonden = ONDERWERPEN.find((o) => o.woorden.some((w) => tekst.includes(normaliseer(w))));
-  if (gevonden) {
-    return { id: gevonden.id, ...gevonden.antwoord(ctx) };
+  const ranglijst = rangschik(vraag, ctx);
+  const beste = ranglijst[0];
+
+  if (beste && beste.punten >= DREMPEL) {
+    return toon(beste.antwoord, ctx);
+  }
+
+  const dichtbij = ranglijst.slice(0, 3).map((r) => r.antwoord.vraagt[0]);
+  if (dichtbij.length > 0) {
+    return {
+      id: "bedoel-je",
+      onzeker: true,
+      tekst: dichtbij.length === 1
+        ? "Ik weet niet zeker of ik je vraag goed begrijp. Bedoel je dit?"
+        : "Ik weet niet zeker of ik je vraag goed begrijp. Bedoel je een van deze?",
+      verder: dichtbij,
+    };
   }
 
   return {
     id: "onbekend",
-    tekst: "Daar weet ik niet genoeg van om je een goed antwoord te geven. Op je profiel zie je per punt wat je hebt ingevuld en wie het kan zien.",
-    knop: { label: "Naar mijn profiel", naar: "/app/profiel" },
+    onzeker: true,
+    tekst: "Hier weet ik niets over. Ik ken deze omgeving: je profiel, wat je deelt, advies vragen, je team, de teamomgeving en je gegevens. Gaat je vraag over iets anders, dan weet degene die het team beheert vaak meer.",
+    knop: NAAR.team,
+    verder: voorbeeldvragen(ctx),
   };
 }
 
-/** Twee voorbeelden per scherm, passend bij waar je staat. */
+/* ------------------------------------------------- openingszin en voorbeelden */
+
+const VOORBEELDEN = {
+  profiel: ["Waar ga ik verder?", "Wat ziet mijn team van mij?", "Hoe vraag ik advies over een samenwerking?"],
+  delen: ["Wat ziet mijn team van mij?", "Kan ik het delen weer intrekken?", "Waarom zou ik iets delen?"],
+  handleiding: ["Er staat al tekst in mijn handleiding, van wie is die?", "Wie leest mijn handleiding?"],
+  ik: ["Waar ga ik verder?", "Hoe vraag ik advies over een samenwerking?", "Wat wordt er van mij bewaard?"],
+  samenwerken: ["Waar is het advies op gebaseerd?", "Welke situaties kan ik kiezen?", "Weet mijn collega dat ik advies over hem heb gevraagd?"],
+  hulp: ["Hoe vind ik wie mij met een taak kan helpen?", "Hoe vraag ik advies over een samenwerking?"],
+  team: ["Hoe nodig ik een collega uit?", "Wat mag een beheerder?", "Wat is een toegevoegd profiel?"],
+  teambeeld: ["Wat staat er in ons teambeeld?", "Waarom staat er nog niets in ons teambeeld?"],
+  teamomgeving: ["Wat is de teamcheck?", "Waar vind ik de documenten van onze teamdag?"],
+  doelen: ["Wat zijn kwartaaldoelen?", "Wie ziet mijn kwartaaldoelen?"],
+  gegevens: ["Wat wordt er van mij bewaard?", "Kan ik mijn gegevens meenemen?"],
+  start: ["Hoe vraag ik advies over een samenwerking?", "Waar ga ik verder?", "Wat is Mijn Teamkompas eigenlijk?"],
+};
+
+/** Drie voorbeelden, passend bij waar je staat. */
 export function voorbeeldvragen(context) {
   const ctx = context || maakContext({});
-  if (ctx.scherm === "delen") {
-    return ["Wat ziet mijn team?", "Kan ik het delen weer intrekken?"];
-  }
-  return ["Waar ga ik verder?", "Wat ziet mijn team?"];
+  return VOORBEELDEN[ctx.scherm] || VOORBEELDEN.start;
 }
+
+const BEGROETINGEN = {
+  profiel: "Ik kan je helpen met je profiel: waar je gebleven bent, en wat je team van je ziet.",
+  delen: "Ik kan je vertellen wat je team van je ziet en hoe je dat aanpast.",
+  handleiding: "Ik kan je helpen met je handleiding: waar de tekst vandaan komt en wie hem leest.",
+  samenwerken: "Ik kan je vertellen hoe advies vragen werkt en waar het advies op rust.",
+  hulp: "Ik kan je vertellen hoe je vindt wie met je mee kan denken.",
+  team: "Ik kan je helpen met je team: uitnodigen, rollen, en toegevoegde profielen.",
+  teamomgeving: "Ik kan je vertellen wat er in de teamomgeving staat en hoe de teamcheck werkt.",
+  doelen: "Ik kan je helpen met je kwartaaldoelen: wat je deelt en hoeveel ruimte je hebt.",
+  gegevens: "Ik kan je vertellen wat er van je bewaard wordt, en hoe je het meeneemt of weghaalt.",
+};
 
 /** De eerste zin als je de chat opent. */
 export function begroeting(context) {
   const ctx = context || maakContext({});
-  if (ctx.scherm === "delen") {
-    return "Ik kan je vertellen wat je team van je ziet en hoe je dat aanpast.";
-  }
-  return "Ik kan je helpen met je profiel: waar je gebleven bent, en wat je team van je ziet.";
+  return (
+    BEGROETINGEN[ctx.scherm]
+    || "Vraag me gerust iets over deze omgeving: je profiel, wat je deelt, advies vragen, je team of je gegevens."
+  );
 }

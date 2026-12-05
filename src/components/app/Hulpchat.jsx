@@ -1,43 +1,63 @@
 // Hulp bij deze stap.
 //
-// Een paneel naast het scherm waarin je een vraag kunt typen over waar je staat
-// en wat je team van je ziet. De antwoorden komen uit de app zelf; zie
-// hulpchat.js voor waarom daar geen taalmodel achter zit.
+// Een paneel naast het scherm waarin je een vraag kunt typen over deze
+// omgeving. De antwoorden komen uit de app zelf; zie hulpchat.js voor waarom
+// daar geen taalmodel achter zit.
+//
+// Het paneel staat in de schil en dus op elk scherm. Dat is met opzet: iemand
+// die bij zijn profiel staat en zich afvraagt hoe advies vragen werkt, hoort
+// daar antwoord op te krijgen zonder eerst ergens anders heen te moeten. Het
+// scherm waar je staat bepaalt alleen de openingszin, de voorbeelden, en welk
+// antwoord bij twijfel voorgaat.
 //
 // Het paneel staat naast de inhoud en niet eroverheen: je stelt een vraag over
 // het scherm waar je op kijkt, dus dat scherm moet zichtbaar blijven. Op een
 // telefoon past dat niet, daar schuift hij van onderen omhoog met een sluitknop
 // die je met je duim kunt raken.
 
-import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useApp } from "../../lib/app/AppContext";
+import { bepaalVoortgang } from "../../lib/app/voortgang";
 import { beantwoord, begroeting, maakContext, voorbeeldvragen } from "../../lib/app/hulpchat";
+import { abonneer } from "../../lib/app/hulpchatTrigger";
+import { meldOnbeantwoord } from "../../lib/app/hulpvragen";
 
-export default function Hulpchat({
-  scherm = "profiel",
-  voortgang = null,
-  teamNaam = "",
-  melding = null,
-  onMeldingWeg = null,
-}) {
+/** Van het adres naar het scherm waar de chat vanuit redeneert. */
+export function schermVan(pad, doen = "") {
+  const stuk = String(pad || "").replace(/^\/app\/?/, "").split("/")[0];
+  if (stuk === "profiel") return doen === "gedeeld" ? "delen" : "profiel";
+  if (!stuk) return "start";
+  return stuk;
+}
+
+export default function Hulpchat() {
+  const { kenmerken, actiefTeam, handleiding, ikBegeleid } = useApp();
+  const locatie = useLocation();
+  const [zoek] = useSearchParams();
+  const navigeer = useNavigate();
+
   const [open, setOpen] = useState(false);
   const [vraag, setVraag] = useState("");
   const [gesprek, setGesprek] = useState([]);
-  const navigeer = useNavigate();
+  const [melding, setMelding] = useState(null);
   const invoer = useRef(null);
   const onderkant = useRef(null);
 
-  const context = maakContext({ voortgang, scherm, teamNaam });
+  const scherm = schermVan(locatie.pathname, zoek.get("doen") || "");
+  const voortgang = useMemo(
+    () => bepaalVoortgang({ kenmerken, actiefTeam, handleiding, ikBegeleid }),
+    [kenmerken, actiefTeam, handleiding, ikBegeleid]
+  );
+  const context = maakContext({
+    voortgang,
+    scherm,
+    teamNaam: (actiefTeam && actiefTeam.teamNaam) || "",
+  });
   const vragen = voorbeeldvragen(context);
 
-  const openen = (eersteVraag = null) => {
-    setOpen(true);
-    if (onMeldingWeg) onMeldingWeg();
-    setGesprek((eerder) =>
-      eerder.length ? eerder : [{ van: "chat", tekst: begroeting(context) }]
-    );
-    if (eersteVraag) stel(eersteVraag);
-  };
+  // Een scherm kan het paneel vragen iets aan te bieden; zie hulpchatTrigger.js.
+  useEffect(() => abonneer(setMelding), []);
 
   const stel = (tekst) => {
     const schoon = String(tekst || "").trim();
@@ -46,9 +66,27 @@ export default function Hulpchat({
     setGesprek((eerder) => [
       ...eerder,
       { van: "jij", tekst: schoon },
-      { van: "chat", tekst: antwoord.tekst, knop: antwoord.knop || null },
+      {
+        van: "chat",
+        tekst: antwoord.tekst,
+        knop: antwoord.knop || null,
+        verder: antwoord.verder || [],
+      },
     ]);
     setVraag("");
+    // Wat we niet konden beantwoorden, is wat de bibliotheek nog mist.
+    if (antwoord.onzeker) {
+      meldOnbeantwoord({ vraag: schoon, scherm, gevonden: antwoord.id });
+    }
+  };
+
+  const openen = (eersteVraag = null) => {
+    setOpen(true);
+    setMelding(null);
+    setGesprek((eerder) =>
+      eerder.length ? eerder : [{ van: "chat", tekst: begroeting(context) }]
+    );
+    if (eersteVraag) stel(eersteVraag);
   };
 
   // Na het openen staat de cursor in het invoerveld, en na elk antwoord staat
@@ -82,9 +120,13 @@ export default function Hulpchat({
     return () => window.removeEventListener("keydown", bijToets);
   }, [open]);
 
-  const ga = (naar) => {
+  const ga = (knop) => {
+    if (knop.extern) {
+      if (typeof window !== "undefined") window.open(knop.naar, "_blank", "noreferrer");
+      return;
+    }
     setOpen(false);
-    navigeer(naar);
+    navigeer(knop.naar);
   };
 
   return (
@@ -105,7 +147,7 @@ export default function Hulpchat({
               type="button"
               className="tk-hulpmelding-sluiten"
               aria-label="Melding sluiten"
-              onClick={() => onMeldingWeg && onMeldingWeg()}
+              onClick={() => setMelding(null)}
             >
               ×
             </button>
@@ -131,10 +173,21 @@ export default function Hulpchat({
                     type="button"
                     className="tk-knop tk-knop-klein"
                     style={{ marginTop: 10 }}
-                    onClick={() => ga(bericht.knop.naar)}
+                    onClick={() => ga(bericht.knop)}
                   >
                     {bericht.knop.label}
+                    {bericht.knop.extern && <span className="tk-visueel-verborgen">, opent in een nieuw tabblad</span>}
                   </button>
+                )}
+                {/* Elk antwoord eindigt bij een volgende vraag, niet bij een punt. */}
+                {(bericht.verder || []).length > 0 && (
+                  <div className="tk-hulpverder">
+                    {bericht.verder.map((v) => (
+                      <button key={v} type="button" className="tk-hulpvoorbeeld" onClick={() => stel(v)}>
+                        {v}
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
             ))}
@@ -168,6 +221,10 @@ export default function Hulpchat({
                 Vraag
               </button>
             </form>
+            <p className="tk-hulpvoetnoot">
+              Weet ik het antwoord niet, dan bewaren we je vraag zonder je naam, om de hulp te
+              verbeteren.
+            </p>
           </div>
         </div>
       )}

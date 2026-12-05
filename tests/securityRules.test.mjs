@@ -950,6 +950,39 @@ if (!draait) {
     await assertFails(updateDoc(doc(bram(), padProfiellid(TEAM_A, "p10")), { naam: "Van Bram" }));
   });
 
+  /* ------------------ vragen die de hulpchat niet kon beantwoorden -------- */
+
+  test("67. iedereen mag een onbeantwoorde vraag achterlaten, niemand kan hem teruglezen", async () => {
+    await zetKlaar();
+    const vraag = { vraag: "hoe vraag ik advies", scherm: "profiel", gevonden: "bedoel-je" };
+
+    await assertSucceeds(setDoc(doc(anna(), "hulpvragen/v1"), vraag));
+    // Ook een beheerder van haar team komt er niet bij: dit is geen lijst met
+    // mensen, en dan hoort niemand hem te kunnen doorbladeren behalve wij.
+    await assertFails(getDoc(doc(cato(), "hulpvragen/v1")));
+    await assertFails(getDocs(collection(anna(), "hulpvragen")));
+    await assertSucceeds(getDocs(collection(maker(), "hulpvragen")));
+  });
+
+  test("68. er kan geen uid in een hulpvraag sluipen, en hij is niet meer te wijzigen", async () => {
+    await zetKlaar();
+    // De app stuurt geen uid mee. Mocht dat ooit per ongeluk gebeuren, dan
+    // weigert de database het, want anders is de belofte onder het invoerveld
+    // niet waar.
+    await assertFails(
+      setDoc(doc(anna(), "hulpvragen/v2"), { vraag: "iets", scherm: "ik", gevonden: "", uid: "anna" })
+    );
+    await assertFails(setDoc(doc(anna(), "hulpvragen/v3"), { vraag: "", scherm: "ik", gevonden: "" }));
+    await assertFails(
+      setDoc(doc(anna(), "hulpvragen/v4"), { vraag: "x".repeat(301), scherm: "ik", gevonden: "" })
+    );
+
+    await assertSucceeds(setDoc(doc(anna(), "hulpvragen/v5"), { vraag: "iets", scherm: "ik", gevonden: "onbekend" }));
+    // Niet bij te stellen en niet weg te poetsen, ook niet door ons.
+    await assertFails(updateDoc(doc(anna(), "hulpvragen/v5"), { vraag: "anders" }));
+    await assertFails(deleteDoc(doc(maker(), "hulpvragen/v5")));
+  });
+
   test.after(async () => {
     await omgeving.cleanup();
   });

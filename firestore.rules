@@ -859,6 +859,26 @@ service cloud.firestore {
     //
     // De makers van de app mogen de hele collectie wel lezen, want dit is de
     // enige manier om te zien welke adviezen raak zijn en welke niet.
+    /* ══════════════════════════════════════════ onbeantwoorde hulpvragen
+
+       Wat iemand de hulpchat vroeg zonder antwoord te krijgen. Er staat met
+       opzet geen uid, naam of team in: dit is een lijst met vragen, geen lijst
+       met mensen. De regel dwingt dat ook af, zodat er later niet per ongeluk
+       een uid bij kan komen omdat de app iets meestuurt.
+
+       Iedereen die is ingelogd mag er een toevoegen; teruglezen kunnen alleen
+       de makers. Bijwerken en weggooien kan niemand via de app: een lijst die
+       je alleen kunt aanvullen, kan niet stil worden opgeschoond. */
+    match /hulpvragen/{vraagId} {
+      allow create: if ingelogd()
+        && request.resource.data.keys().hasOnly(["vraag", "scherm", "gevonden", "aangemaaktOp"])
+        && request.resource.data.vraag is string
+        && request.resource.data.vraag.size() > 0
+        && request.resource.data.vraag.size() <= 300;
+      allow get, list: if isAdmin();
+      allow update, delete: if false;
+    }
+
     match /adviessessies/{sessieId} {
       allow get: if isAdmin() || (ingelogd() && resource.data.uid == request.auth.uid);
       allow create: if ingelogd() && request.resource.data.uid == request.auth.uid;

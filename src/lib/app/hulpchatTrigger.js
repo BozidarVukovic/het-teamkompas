@@ -56,6 +56,28 @@ export function meldPuntGeopend(opslag) {
   schrijf(opslag, SLEUTEL_GEOPEND, "ja");
 }
 
+/* ------------------------------------------------------------- doorgeven */
+
+// Het hulppaneel staat in de schil van de app en de aanleiding voor een melding
+// ontstaat op een scherm. Die twee staan niet in elkaars boom, dus gaat het
+// bericht hierlangs. Bewust piepklein: één luisteraar, geen geschiedenis, en
+// niets dat blijft staan als het paneel verdwijnt.
+
+let luisteraar = null;
+
+/** Het paneel meldt zich hier aan zolang het bestaat. */
+export function abonneer(fn) {
+  luisteraar = typeof fn === "function" ? fn : null;
+  return () => {
+    if (luisteraar === fn) luisteraar = null;
+  };
+}
+
+/** Een scherm vraagt het paneel om deze melding te tonen. */
+export function toonMelding(melding) {
+  if (luisteraar) luisteraar(melding || null);
+}
+
 /** Alleen voor de tests en voor een nieuw bezoek. */
 export function vergeetBezoek(opslag) {
   [SLEUTEL_POGINGEN, SLEUTEL_GEOPEND, SLEUTEL_GETOOND].forEach((s) => {
