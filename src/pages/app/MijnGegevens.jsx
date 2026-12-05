@@ -114,7 +114,7 @@ export default function MijnGegevens() {
       <h1 className="tk-kop">Mijn gegevens</h1>
       <p className="tk-onderkop">
         Je bent ingelogd als {gebruiker && gebruiker.email}. Hieronder staat precies wat er van je
-        bewaard wordt.
+        is vastgelegd, en wat je ermee kunt.
       </p>
 
       <Melding melding={melding} onSluiten={wisMelding} />
@@ -171,7 +171,11 @@ export default function MijnGegevens() {
       </div>
 
       <div className="tk-kaart">
-        <h2>Wat we van je bewaren</h2>
+        <h2>Hoe we je gegevens gebruiken om je te helpen</h2>
+        <p style={{ marginTop: 0 }}>
+          Hieronder staat per onderdeel wat er van je is vastgelegd, waar het voor dient en wie het
+          kan zien. Meer dan dit is er niet.
+        </p>
         <div className="tk-rij">
           <span>Je naam{functie ? ", functie" : ""} en e-mailadres</span>
           <span className="tk-fijn">Voor inloggen en herkenning in je team</span>

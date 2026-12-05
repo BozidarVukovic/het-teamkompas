@@ -9,9 +9,19 @@ import VolgendeStap from "../../components/app/VolgendeStap";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
 import { SECTIES, conceptVoorSectie } from "../../data/app/handleiding";
+import { SECTIES_UIT_PROFIEL } from "../../lib/app/insightsParser";
 import { bepaalWaarden } from "../../lib/app/advies/regels";
 
-function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatschappen, bewaar }) {
+function Sectie({
+  sectie,
+  opgeslagen,
+  concept,
+  uitProfiel,
+  buitenHetProfiel = false,
+  klaargezet,
+  lidmaatschappen,
+  bewaar,
+}) {
   // Staat er nog niets, dan begint het vak met het concept uit je profiel. Niet
   // als grijze suggestie eronder maar als tekst waar je in kunt typen: wie hier
   // komt, hoeft alleen nog te bevestigen of bij te stellen.
@@ -122,6 +132,12 @@ function Sectie({ sectie, opgeslagen, concept, uitProfiel, klaargezet, lidmaatsc
         )}
       </div>
 
+      {buitenHetProfiel && (
+        <p className="tk-fijn" style={{ marginTop: 12, marginBottom: 0 }}>
+          Hier zegt je Insights-profiel niets over. Dit stukje is helemaal van jou.
+        </p>
+      )}
+
       {uitProfiel && uitProfiel.length > 0 && (
         <div style={{ marginTop: 12 }}>
           <button
@@ -212,6 +228,7 @@ export default function MijnHandleiding() {
   );
 
   const waarden = useMemo(() => bepaalWaarden(kenmerken), [kenmerken]);
+  const heeftProfiel = Boolean(profiel && profiel.insights);
 
   return (
     <div className="tk-inhoud">
@@ -259,6 +276,7 @@ export default function MijnHandleiding() {
           opgeslagen={handleiding[s.id]}
           concept={conceptVoorSectie(s.id, waarden)}
           uitProfiel={uitProfiel[s.id]}
+          buitenHetProfiel={heeftProfiel && !SECTIES_UIT_PROFIEL.includes(s.id)}
           klaargezet={
             klaargezetteSecties[s.id]
               ? { tekst: klaargezetteSecties[s.id], vanNaam: klaargezet.vanNaam }

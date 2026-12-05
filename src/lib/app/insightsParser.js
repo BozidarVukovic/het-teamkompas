@@ -259,6 +259,19 @@ const PROFIELKOPPEN = [
   { kop: "persoonlijke aantekeningen", sectie: null },
 ];
 
+/**
+ * De stukjes van de handleiding waar een Insights-rapport iets over zegt.
+ *
+ * Afgeleid uit de lijst hierboven en niet apart opgeschreven: verhuist een
+ * kopje naar een ander stukje, dan klopt deze verzameling vanzelf mee. Het
+ * scherm gebruikt hem om bij de overige stukjes te zeggen dat je profiel daar
+ * niets over zegt -- dat is eerlijker dan een lege plek waar bij de buren wel
+ * iets staat.
+ */
+export const SECTIES_UIT_PROFIEL = Object.freeze(
+  [...new Set(PROFIELKOPPEN.map((k) => k.sectie).filter(Boolean))].sort()
+);
+
 // Het ene profiel zet het opsommingsteken op een eigen regel met de tekst
 // eronder, het andere zet teken en tekst op dezelfde regel. Allebei komen voor.
 const ALLEEN_TEKEN = /^[●•▪◦‣]\s*$/;

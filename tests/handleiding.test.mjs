@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 
 import { SECTIES, conceptVoorSectie } from "../src/data/app/handleiding.js";
 import { kenmerk } from "../src/data/app/kenmerken.js";
+import { SECTIES_UIT_PROFIEL } from "../src/lib/app/insightsParser.js";
 
 test("elk stukje heeft een titel, een uitleg en een voorbeeld", () => {
   assert.equal(SECTIES.length, 11);
@@ -74,4 +75,17 @@ test("elk punt onder een verzoek-stukje heeft ook een verzoekzin", () => {
       });
     });
   });
+});
+
+test("de stukjes waar het rapport niets over zegt, zijn bekend", () => {
+  // Het scherm zegt bij deze stukjes dat je profiel er niets over zegt. Die
+  // lijst wordt afgeleid uit de koppeling in de parser, niet apart bijgehouden,
+  // zodat hij meeverhuist als een kopje een ander stukje krijgt. Deze test is
+  // er om te merken dát het schuift, niet om het tegen te houden.
+  const buiten = SECTIES.map((s) => s.id).filter((id) => !SECTIES_UIT_PROFIEL.includes(id));
+  assert.deepEqual(buiten, ["feedback", "spanning", "energie", "energieverlies"]);
+  // En wat er wel in staat, bestaat ook echt.
+  SECTIES_UIT_PROFIEL.forEach((id) =>
+    assert.ok(SECTIES.some((s) => s.id === id), `de parser wijst naar onbekend stukje ${id}`)
+  );
 });
