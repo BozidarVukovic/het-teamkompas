@@ -18,10 +18,15 @@ export const SECTIES = [
   },
   {
     id: "bereiken",
-    titel: "Hoe je mij het beste bereikt",
-    uitleg: "Wanneer en op welke manier een vraag of overleg het beste landt.",
+    // De kop heette "Hoe je mij het beste bereikt" en werd gelezen als: mail of
+    // telefoon. Daar gaat dit stukje niet over. De twee punten eronder gaan over
+    // waar een gesprek mee begint en of iemand ter plekke meedenkt, en de regels
+    // uit het Insights-profiel die hier landen zijn tips voor de ander over hoe
+    // hij jou aanspreekt. De inhoud klopte dus; de belofte erboven niet.
+    titel: "Hoe een gesprek met mij het beste loopt",
+    uitleg: "Waar je mee begint, en of ik meteen meedenk of eerst even tijd wil.",
     kenmerken: ["contact", "denken"],
-    voorbeeld: "Een kort bericht werkt bij mij beter dan een spontaan telefoontje.",
+    voorbeeld: "Begin gerust meteen bij de inhoud; als ik even stil ben, ben ik aan het nadenken en niet afgehaakt.",
   },
   {
     id: "besluiten",
