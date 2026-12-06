@@ -200,10 +200,11 @@ export default function Inloggen() {
 
       {verstuurd ? (
         <div className="tk-kaart">
-          <h2>Kijk in je mail</h2>
+          <h2>{email ? "Kijk in je mail" : "Vul je code in"}</h2>
           <p>
-            We hebben een mail gestuurd naar <strong>{email}</strong>. Klik op de link, of vul
-            hieronder de code uit die mail in.
+            {email
+              ? <>We hebben een mail gestuurd naar <strong>{email}</strong>. Klik op de link, of vul hieronder de code uit die mail in.</>
+              : "Vul het adres in waar de mail naartoe ging, en de zes cijfers die erin staan."}
           </p>
           <p style={{ marginBottom: 12 }}>
             <strong>Niets ontvangen?</strong> Kijk bij ongewenste berichten of spam. De eerste mail
@@ -235,8 +236,23 @@ export default function Inloggen() {
             }}
             style={{ marginBottom: 14 }}
           >
+            {!email && (
+              <>
+                <label className="tk-label" htmlFor="tk-codemail">E-mailadres</label>
+                <input
+                  id="tk-codemail"
+                  className="tk-invoer"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="jij@voorbeeld.nl"
+                  style={{ marginBottom: 14 }}
+                />
+              </>
+            )}
             <label className="tk-label" htmlFor="tk-inlogcode">
-              Of vul de code uit de mail in
+              {email ? "Of vul de code uit de mail in" : "De code uit de mail"}
             </label>
             <p className="tk-fijn" style={{ margin: "0 0 8px" }}>
               Handig als je deze omgeving vanaf je beginscherm opent of je mail op een ander
@@ -269,7 +285,7 @@ export default function Inloggen() {
             className="tk-knop tk-knop-rand tk-knop-klein"
             onClick={() => setVerstuurd(false)}
           >
-            Ander adres gebruiken
+            {email ? "Ander adres gebruiken" : "Toch een mail aanvragen"}
           </button>
         </div>
       ) : (
@@ -290,6 +306,18 @@ export default function Inloggen() {
               {bezig ? "Versturen..." : "Stuur mij een inloglink"}
             </button>
           </div>
+
+          {/* Wie zijn mail op een ander apparaat leest, of deze omgeving vanaf
+              zijn beginscherm opent, heeft de code al in handen en hoeft geen
+              tweede mail. Zonder deze knop moest hij er wel een aanvragen. */}
+          <button
+            type="button"
+            className="tk-tekstknop"
+            style={{ marginTop: 14 }}
+            onClick={() => setVerstuurd(true)}
+          >
+            Ik heb al een code uit een eerdere mail
+          </button>
         </form>
       )}
 
