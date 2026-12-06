@@ -27,6 +27,43 @@ import {
 // en de knop op het inlogscherm hoeft alleen te verschijnen waar hij zin heeft.
 const SLEUTEL = "tk-faceid";
 
+/**
+ * Waarom de browser geen sleutel wilde maken of gebruiken.
+ *
+ * Deze stond eerst allemaal onder één zin: "Dit toestel kon geen sleutel
+ * maken." Daarmee is niet te zien of iemand het zelf afbrak, of dat de sleutel
+ * er al stond, of dat dit soort venster het niet toestaat -- en dat zijn drie
+ * heel verschillende dingen, waarvan er maar één een fout is.
+ *
+ * De namen komen uit de webstandaard en zijn in elke browser hetzelfde.
+ */
+export function browserreden(fout) {
+  const naam = (fout && fout.name) || "";
+
+  // Afgebroken of te lang gewacht. Geen fout: iemand bedacht zich.
+  if (naam === "NotAllowedError" || naam === "AbortError") return { gestopt: true };
+
+  // Er staat al een sleutel voor dit account op dit toestel. Dat is geen
+  // probleem maar het antwoord: het staat al aan. Komt voor als je de app in
+  // een ander venster opent, want wat dit toestel onthoudt, onthoudt elk
+  // venster apart.
+  if (naam === "InvalidStateError") return { alAan: true };
+
+  if (naam === "NotSupportedError") {
+    return { fout: "Dit toestel of deze browser kan Face ID nog niet voor websites gebruiken." };
+  }
+  if (naam === "SecurityError") {
+    return {
+      fout:
+        "In dit venster kan het niet. Open mijnteamkompas.nl in Safari of Chrome, of vanaf je beginscherm, en probeer het daar.",
+    };
+  }
+  if (naam === "ConstraintError") {
+    return { fout: "Je toestel vraagt eerst om een schermvergrendeling met Face ID, Touch ID of een code." };
+  }
+  return { fout: "Dit lukte niet. Je kunt gewoon met een code uit je mail inloggen." };
+}
+
 /** De uitweg hier is altijd dezelfde: vraag een inloglink aan. */
 export const netteFout = (fout) => vertaal(fout, "Vraag hieronder een inloglink aan.");
 
@@ -97,10 +134,15 @@ export async function zetFaceidAan() {
   try {
     antwoord = await startRegistration({ optionsJSON: opties });
   } catch (fout) {
-    if (fout && (fout.name === "NotAllowedError" || fout.name === "AbortError")) {
-      return { gestopt: true };
+    const reden = browserreden(fout);
+    if (reden.gestopt) return { gestopt: true };
+    // De sleutel stond er al. Dan hoeft er niets gemaakt te worden; dit
+    // toestel wist het alleen nog niet in dit venster.
+    if (reden.alAan) {
+      schrijf(true);
+      return { alAan: true };
     }
-    throw new Error("Dit toestel kon geen sleutel maken.");
+    throw new Error(reden.fout);
   }
 
   try {
@@ -133,10 +175,9 @@ export async function logInMetFaceid() {
   try {
     antwoord = await startAuthentication({ optionsJSON: opties });
   } catch (fout) {
-    if (fout && (fout.name === "NotAllowedError" || fout.name === "AbortError")) {
-      return { gestopt: true };
-    }
-    throw new Error("Inloggen met Face ID lukte niet.");
+    const reden = browserreden(fout);
+    if (reden.gestopt || reden.alAan) return { gestopt: true };
+    throw new Error(reden.fout);
   }
 
   let uitkomst;

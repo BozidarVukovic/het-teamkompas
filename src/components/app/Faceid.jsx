@@ -45,7 +45,7 @@ export default function Faceid() {
     setBezig(true);
     try {
       const uitkomst = await zetFaceidAan();
-      if (uitkomst.gelukt) setAan(true);
+      if (uitkomst.gelukt || uitkomst.alAan) setAan(true);
     } catch (err) {
       setFout((err && err.message) || "Dit lukte niet. Probeer het straks opnieuw.");
     }

@@ -60,7 +60,10 @@ export default function Faceidaanbod({ nadruk = true }) {
                 setBezig(true);
                 try {
                   const uitkomst = await zetFaceidAan();
-                  if (uitkomst.gelukt) setKlaar(true);
+                  // "Stond al aan" is hetzelfde goede nieuws als "gelukt":
+                  // er ligt een sleutel op dit toestel en de volgende keer
+                  // kom je ermee binnen.
+                  if (uitkomst.gelukt || uitkomst.alAan) setKlaar(true);
                   else setToon(false);
                 } catch (err) {
                   setFout((err && err.message) || "Dit lukte niet. Je kunt het later bij Ik aanzetten.");

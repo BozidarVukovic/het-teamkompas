@@ -363,6 +363,35 @@ export default function Inloggen() {
           >
             Ik heb al een code uit een eerdere mail
           </button>
+
+          {/* Wat dit toestel onthoudt, onthoudt elk venster apart: wie zijn
+              sleutel in Safari aanmaakte en de omgeving nu vanaf zijn
+              beginscherm opent, ziet de knop hierboven niet staan terwijl de
+              sleutel er wel is. Daarom hier een weg voor wie weet dat hij hem
+              heeft. Hij staat klein en onderaan, want voor iedereen die geen
+              sleutel heeft doet hij niets. */}
+          {!faceidHier && (
+            <button
+              type="button"
+              className="tk-tekstknop"
+              style={{ marginTop: 4 }}
+              disabled={faceidBezig}
+              onClick={async () => {
+                setFout("");
+                setFaceidBezig(true);
+                try {
+                  const uitkomst = await inloggenMetFaceid();
+                  if (uitkomst.gelukt) navigeer("/app", { replace: true });
+                  else setFout("Er staat geen Face ID-sleutel op dit toestel. Vraag hierboven een inloglink aan.");
+                } catch (err) {
+                  setFout((err && err.message) || "Inloggen met Face ID lukte niet.");
+                }
+                setFaceidBezig(false);
+              }}
+            >
+              Ik heb Face ID op dit toestel aangezet
+            </button>
+          )}
         </form>
       )}
 
