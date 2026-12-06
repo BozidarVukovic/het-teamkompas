@@ -10,6 +10,7 @@ import {
   isSignInWithEmailLink,
   onAuthStateChanged,
   signInWithEmailLink,
+  signInWithCustomToken,
   signOut,
 } from "firebase/auth";
 import { getFunctions, httpsCallable } from "firebase/functions";
@@ -226,6 +227,33 @@ function terugkeeradres() {
   }, [uitnodigingscode]);
 
   const isInloglink = useCallback(() => isSignInWithEmailLink(auth, window.location.href), []);
+
+  /**
+   * Inloggen met de zes cijfers uit de mail.
+   *
+   * Een link logt je in in het venster waar hij opent, en dat is altijd de
+   * browser. Wie de omgeving vanaf zijn beginscherm opent, zit in een eigen
+   * venster met een eigen geheugen en wordt daar dus nooit ingelogd. Met de
+   * code gebeurt het aanmelden hier, in het venster waar iemand al staat.
+   *
+   * De functie geeft een custom token terug; Firebase maakt daar dezelfde
+   * sessie van als bij de link, met dezelfde opslag en dezelfde regels.
+   */
+  const inloggenMetCode = useCallback(async (email, code) => {
+    const adres = String(email || "").trim().toLowerCase();
+    const cijfers = String(code || "").replace(/\D/g, "");
+    if (!adres) throw new Error("Vul eerst je e-mailadres in.");
+    if (cijfers.length !== 6) throw new Error("De code bestaat uit zes cijfers.");
+
+    const functies = getFunctions(undefined, "us-central1");
+    const uitkomst = await httpsCallable(functies, "wisselInlogcode")({ email: adres, code: cijfers });
+    const token = uitkomst && uitkomst.data && uitkomst.data.token;
+    if (!token) throw new Error("Die code klopt niet of is verlopen. Vraag een nieuwe aan.");
+
+    await signInWithCustomToken(auth, token);
+    schrijfOpslag(SLEUTEL_EMAIL, adres);
+    return adres;
+  }, []);
 
   const voltooiInloggen = useCallback(async (emailAlsGevraagd) => {
     const email = emailAlsGevraagd || leesOpslag(SLEUTEL_EMAIL);
@@ -917,6 +945,7 @@ function terugkeeradres() {
       stuurInloglink,
       isInloglink,
       voltooiInloggen,
+      inloggenMetCode,
       logUit,
       zetNaam,
       zetProfielgegevens,
@@ -939,7 +968,7 @@ function terugkeeradres() {
       gebruiker, authKlaar, gegevensKlaar, gebruikerDoc, naam, functie, foto, lidmaatschappen, actiefTeam,
       kenmerken, handleiding, profiel, uitnodigingscode, vergeetUitnodiging, teamOverzicht,
       onderdeelInstellingen, onderdelenKlaar, zetOnderdeelAan, ikBegeleid, begeleideTeams, zetRol, bewaarAfspraak, verwijderAfspraak, experimenten, startExperiment, blikTerug, sessies, reflecties, bewaarReflectie, laadTeamOverzicht, voorstellen, tekstvoorstellen, wijsTekstvoorstelAf, neemInsightsOver, neemVoorstelOver,
-      wijsVoorstelAf, kiesTeam, stuurInloglink, isInloglink, voltooiInloggen,
+      wijsVoorstelAf, kiesTeam, stuurInloglink, isInloglink, voltooiInloggen, inloggenMetCode,
       logUit, zetNaam, bewaarKenmerk, bewaarMeerKenmerken, bewaarSectie, bewaarInsights,
       wisInsights, zetKleurenDelen, maakTeam, doeMee, verlaatTeam, verwijderTeam, vernieuwCode, magTeams, verwijderAlles, laadGegevens,
     ]

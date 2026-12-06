@@ -241,6 +241,9 @@ const { inlogAdres } = require("./inloglinkAdres");
 // De mail zelf staat apart, met de uitleg erbij.
 const { mailtekst } = require("./inloglinkMail");
 
+// De zes cijfers die naast de link meegaan; zie inlogcode.js voor waarom.
+const { maakInlogcode } = require("./inlogcode");
+
 /**
  * Maakt een inloglink en stuurt hem op.
  *
@@ -296,7 +299,15 @@ exports.stuurInloglink = onCall({ secrets: [RESEND_API_KEY] }, async (request) =
   }
   const link = inlogAdres(vanFirebase, terug, code);
 
-  const { html, plat } = mailtekst({ link, teamNaam, code });
+  // Mislukt het klaarzetten van de code, dan gaat de mail gewoon weg met
+  // alleen de link. Een inlog die afketst omdat een extra manier niet lukte,
+  // is erger dan een mail zonder die extra manier.
+  const inlogcode = await maakInlogcode(db, email).catch((err) => {
+    console.error("Inlogcode klaarzetten mislukt", err && err.message);
+    return null;
+  });
+
+  const { html, plat } = mailtekst({ link, teamNaam, code, inlogcode });
 
   const antwoord = await fetch("https://api.resend.com/emails", {
     method: "POST",

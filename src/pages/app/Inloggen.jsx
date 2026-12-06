@@ -38,7 +38,9 @@ function foutmelding(err) {
 }
 
 export default function Inloggen() {
-  const { stuurInloglink, isInloglink, voltooiInloggen, gebruiker, uitnodigingscode } = useApp();
+  const {
+    stuurInloglink, isInloglink, voltooiInloggen, inloggenMetCode, gebruiker, uitnodigingscode,
+  } = useApp();
   const navigeer = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -48,6 +50,13 @@ export default function Inloggen() {
   const [vraagEmail, setVraagEmail] = useState(false);
   const [afhandelen, setAfhandelen] = useState(false);
   const [toonUitleg, setToonUitleg] = useState(false);
+
+  // De zes cijfers uit de mail. Een link logt je in in het venster waar hij
+  // opent, en dat is altijd de browser; wie de omgeving vanaf zijn
+  // beginscherm opent komt daardoor nooit ingelogd binnen. Met de code
+  // gebeurt het aanmelden hier.
+  const [inlogcode, setInlogcode] = useState("");
+  const [codeBezig, setCodeBezig] = useState(false);
   const alGeprobeerd = useRef(false);
 
   useEffect(() => {
@@ -193,8 +202,8 @@ export default function Inloggen() {
         <div className="tk-kaart">
           <h2>Kijk in je mail</h2>
           <p>
-            We hebben een inloglink gestuurd naar <strong>{email}</strong>. Open die op dit
-            apparaat, dan ben je meteen ingelogd.
+            We hebben een mail gestuurd naar <strong>{email}</strong>. Klik op de link, of vul
+            hieronder de code uit die mail in.
           </p>
           <p style={{ marginBottom: 12 }}>
             <strong>Niets ontvangen?</strong> Kijk bij ongewenste berichten of spam. De eerste mail
@@ -208,6 +217,53 @@ export default function Inloggen() {
               die het team beheert.
             </p>
           )}
+          {/* De code werkt wél in dit venster. Daarom staat hij hier en niet
+              weggestopt: wie vanaf zijn beginscherm binnenkomt, heeft aan de
+              link niets. */}
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (codeBezig) return;
+              setCodeBezig(true);
+              setFout("");
+              try {
+                await inloggenMetCode(email, inlogcode);
+              } catch (err) {
+                setFout((err && err.message) || "Die code klopt niet of is verlopen.");
+              }
+              setCodeBezig(false);
+            }}
+            style={{ marginBottom: 14 }}
+          >
+            <label className="tk-label" htmlFor="tk-inlogcode">
+              Of vul de code uit de mail in
+            </label>
+            <p className="tk-fijn" style={{ margin: "0 0 8px" }}>
+              Handig als je deze omgeving vanaf je beginscherm opent of je mail op een ander
+              apparaat leest: dan logt de link je in het verkeerde venster in.
+            </p>
+            <div className="tk-knoppen">
+              <input
+                id="tk-inlogcode"
+                className="tk-invoer"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={7}
+                value={inlogcode}
+                onChange={(e) => setInlogcode(e.target.value)}
+                placeholder="123456"
+                style={{ maxWidth: 140, letterSpacing: "0.18em" }}
+              />
+              <button
+                type="submit"
+                className="tk-knop tk-knop-klein"
+                disabled={codeBezig || inlogcode.replace(/\D/g, "").length !== 6}
+              >
+                {codeBezig ? "Bezig..." : "Inloggen"}
+              </button>
+            </div>
+          </form>
+
           <button
             type="button"
             className="tk-knop tk-knop-rand tk-knop-klein"

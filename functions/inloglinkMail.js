@@ -5,8 +5,15 @@
 // negen mensen als eerste van dit product zien, hoort niet het enige stuk te
 // zijn dat niemand ooit heeft nagekeken.
 
-/** De mail zelf. Nederlands, "je", en één ding om te doen. */
-function mailtekst({ link, teamNaam, code }) {
+/**
+ * De mail zelf. Nederlands, "je", en één ding om te doen.
+ *
+ * `code` is de teamcode uit een uitnodiging. `inlogcode` is iets anders: zes
+ * cijfers waarmee je kunt inloggen in het venster waar je al staat. Die is er
+ * voor wie de omgeving vanaf zijn beginscherm opent, want een link opent
+ * altijd in de browser en dus in een ander venster dan dat icoontje.
+ */
+function mailtekst({ link, teamNaam, code, inlogcode }) {
   const over = teamNaam
     ? `Je bent uitgenodigd voor <strong>${teamNaam}</strong> in Mijn Teamkompas.`
     : "Je vroeg een inloglink aan voor Mijn Teamkompas.";
@@ -19,6 +26,13 @@ function mailtekst({ link, teamNaam, code }) {
     "Klik op deze link om in te loggen:",
     link,
     "",
+    ...(inlogcode
+      ? [
+        `Of vul deze code in op het scherm waar je al staat: ${inlogcode}`,
+        "Dat is handig als je de omgeving vanaf je beginscherm hebt geopend, of als je je mail op een ander apparaat leest. De code is een kwartier geldig.",
+        "",
+      ]
+      : []),
     "De link werkt één keer. Heb je hem niet aangevraagd, dan kun je deze mail negeren.",
     ...(code
       ? [
@@ -81,6 +95,18 @@ function mailtekst({ link, teamNaam, code }) {
                  font-size:16px;font-weight:600;text-decoration:none;">Inloggen</a>
             </td></tr>
           </table>
+          ${inlogcode ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
+            <tr><td style="border:1px solid #d7dee6;border-radius:12px;padding:16px 18px;">
+              <p class="tk-fijn" style="margin:0 0 8px;color:#5b6b7c;font-size:13.5px;line-height:1.5;">
+                Open je de omgeving vanaf je beginscherm, of lees je deze mail op een ander
+                apparaat? Vul dan deze code in op het scherm waar je al staat:
+              </p>
+              <p class="tk-tekst" style="margin:0;color:#1c2b3a;font-size:30px;font-weight:700;letter-spacing:6px;">${inlogcode}</p>
+              <p class="tk-fijn" style="margin:8px 0 0;color:#5b6b7c;font-size:13px;line-height:1.5;">
+                Een kwartier geldig.
+              </p>
+            </td></tr>
+          </table>` : ""}
           <p class="tk-fijn" style="margin:0 0 8px;color:#5b6b7c;font-size:13.5px;line-height:1.5;">
             Werkt de knop niet? Plak deze link in je browser:
           </p>

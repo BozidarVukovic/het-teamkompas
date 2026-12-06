@@ -931,3 +931,4 @@ exports.healthCheck = onRequest(async (req, res) => {
 // dat aan Firebase over te laten. Zie functions/inloglink.js.
 exports.stuurInloglink = require("./inloglink").stuurInloglink;
 exports.stuurVraagAanMakers = require("./vraagAanMakers").stuurVraagAanMakers;
+exports.wisselInlogcode = require("./inlogcode").wisselInlogcode;
