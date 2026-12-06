@@ -14,6 +14,7 @@
 // nakijken.
 
 import { getFunctions, httpsCallable } from "firebase/functions";
+import { codeVan, netteFout as vertaal } from "./functiefouten.js";
 import {
   startRegistration,
   startAuthentication,
@@ -26,31 +27,12 @@ import {
 // en de knop op het inlogscherm hoeft alleen te verschijnen waar hij zin heeft.
 const SLEUTEL = "tk-faceid";
 
-/**
- * Een fout van de server in gewone taal.
- *
- * Een mislukte aanroep komt binnen met een code en soms met het woord
- * "INTERNAL" als boodschap. Dat heeft een keer letterlijk op het inlogscherm
- * gestaan, en wie dat leest weet niet of hij iets fout deed, of moet wachten,
- * of beter een mail kan aanvragen. Dus vertalen we het, en zeggen we er altijd
- * bij wat de uitweg is.
- */
-export function netteFout(fout) {
-  const code = String((fout && fout.code) || "").replace("functions/", "");
-  if (code === "unavailable" || code === "deadline-exceeded") {
-    return new Error("Er is even geen verbinding. Probeer het zo nog eens.");
-  }
-  if (code === "permission-denied" || code === "unauthenticated") {
-    // De server heeft hier zelf een zin bij gezet die uitlegt wat er mis is.
-    const eigen = fout && fout.message;
-    return new Error(eigen && eigen !== "INTERNAL" ? eigen : "Inloggen met Face ID lukte niet.");
-  }
-  return new Error("Inloggen met Face ID lukte even niet. Vraag hieronder een inloglink aan.");
-}
+/** De uitweg hier is altijd dezelfde: vraag een inloglink aan. */
+export const netteFout = (fout) => vertaal(fout, "Vraag hieronder een inloglink aan.");
 
 /** Zegt de server dat deze sleutel hier niet meer bekend is? */
 export function sleutelOnbekend(fout) {
-  const code = String((fout && fout.code) || "").replace("functions/", "");
+  const code = codeVan(fout);
   return code === "permission-denied" && /niet bekend/i.test(String((fout && fout.message) || ""));
 }
 

@@ -29,6 +29,7 @@
 
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
+const { bewaakt } = require("./bewaakt");
 const crypto = require("crypto");
 
 /** Zo lang is een code bruikbaar. Lang genoeg om te zoeken, kort genoeg om niets waard te zijn. */
@@ -83,7 +84,7 @@ async function maakInlogcode(db, email) {
  * nooit heeft bestaan of bij een ander adres hoort, is niets wat iemand van
  * buitenaf uit elkaar hoort te kunnen houden.
  */
-exports.wisselInlogcode = onCall(async (request) => {
+exports.wisselInlogcode = onCall(async (request) => bewaakt("wisselInlogcode", async () => {
   const email = String((request.data && request.data.email) || "").trim().toLowerCase();
   const code = String((request.data && request.data.code) || "").replace(/\D/g, "");
 
@@ -137,7 +138,7 @@ exports.wisselInlogcode = onCall(async (request) => {
   }
 
   return { token: await admin.auth().createCustomToken(gebruiker.uid) };
-});
+}));
 
 exports.maakInlogcode = maakInlogcode;
 exports.GELDIG_MINUTEN = GELDIG_MINUTEN;

@@ -20,6 +20,7 @@
 
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
+const { bewaakt } = require("./bewaakt");
 const {
   generateRegistrationOptions,
   verifyRegistrationResponse,
@@ -36,24 +37,6 @@ const HERKOMSTEN = ["https://www.mijnteamkompas.nl", "https://mijnteamkompas.nl"
 
 /** Een uitdaging is een paar minuten geldig. Langer hoeft niet en is alleen maar ruimte. */
 const UITDAGING_MINUTEN = 5;
-
-/**
- * Voert een functie uit en laat nooit een kale fout naar buiten.
- *
- * Een fout die hier niet wordt gevangen, komt bij de browser aan als het
- * woord "INTERNAL" -- en dat stond een keer letterlijk op het inlogscherm.
- * Wat de gebruiker hoort te zien is een zin; wat wij nodig hebben is een
- * logregel die zegt welke stap het was. Vandaar allebei.
- */
-async function bewaakt(naam, werk) {
-  try {
-    return await werk();
-  } catch (fout) {
-    if (fout instanceof HttpsError) throw fout;
-    console.error(`${naam} mislukt`, (fout && fout.stack) || fout);
-    throw new HttpsError("internal", "Dit lukte niet. Log in met een code uit je mail.");
-  }
-}
 
 const uitdagingRef = (db, id) => db.collection("passkeyuitdagingen").doc(id);
 const passkeyRef = (db, id) => db.collection("passkeys").doc(id);

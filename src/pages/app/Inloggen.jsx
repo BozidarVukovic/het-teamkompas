@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import KompasDot from "../../components/shared/KompasDot";
 import { heeftFaceidOpDitToestel } from "../../lib/app/faceid";
+import { netteFout } from "../../lib/app/functiefouten";
 
 /**
  * Vertaalt een Firebase-foutcode naar iets waar iemand wat aan heeft.
@@ -272,7 +273,9 @@ export default function Inloggen() {
               try {
                 await inloggenMetCode(email, inlogcode);
               } catch (err) {
-                setFout((err && err.message) || "Die code klopt niet of is verlopen.");
+                // Een kale foutcode ("INTERNAL") stuurt mensen nergens heen.
+                // Wat hier hoort te staan is een zin met een uitweg erin.
+                setFout(netteFout(err, "Of vraag hierboven een nieuwe mail aan.").message);
               }
               setCodeBezig(false);
             }}
