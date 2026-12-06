@@ -1,17 +1,19 @@
 // Wanneer de tip over inspreken op het scherm komt.
 //
-// Twee grenzen, en ze zijn er beide om een reden. Op een laptop staat er geen
-// microfoontje op het toetsenbord; een tip over een knop die je niet hebt,
-// maakt mensen onzeker over wat ze missen. En de tip hoort één keer te komen,
-// niet bij elk tekstvak: wie het weet, weet het, en daarna is het ruis.
+// Drie grenzen, en ze zijn er alle drie om een reden. Op een laptop staat er
+// geen microfoontje op het toetsenbord; een tip over een knop die je niet
+// hebt, maakt mensen onzeker over wat ze missen. Boven een vak waar al iets
+// in staat is hij te laat. En zodra iemand ergens begint te typen is hij
+// overal klaar: wie typt, weet hoe zijn toetsenbord werkt, en bij elk volgend
+// vak zou de tip ruis zijn.
 
 import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
   magTonen,
-  alGezien,
-  onthoudGezien,
+  alGetypt,
+  onthoudGetypt,
   heeftAanraakscherm,
   browseropslag,
 } from "../src/lib/app/inspreken.js";
@@ -38,15 +40,20 @@ test("op een laptop komt hij niet", () => {
   assert.equal(magTonen({ opslag: nepOpslag(), venster: laptop }), false);
 });
 
-test("na wegklikken komt hij nergens meer terug", () => {
+test("boven een vak waar al iets staat komt hij niet", () => {
+  // Dan is hij te laat: wie al schrijft, heeft hem niet nodig gehad.
+  assert.equal(magTonen({ opslag: nepOpslag(), venster: telefoon, leeg: false }), false);
+});
+
+test("zodra iemand ergens begint te typen is hij overal klaar", () => {
   const opslag = nepOpslag();
   assert.equal(magTonen({ opslag, venster: telefoon }), true);
-  // Nog niet weggeklikt: hij blijft staan, ook bij een volgend tekstvak. Een
-  // tip die na één keer kijken verdwijnt, mist precies degene voor wie hij is.
+  // Nog niet getypt: hij blijft staan, ook bij een volgend leeg vak. Een tip
+  // die na één keer kijken verdwijnt, mist precies degene voor wie hij is.
   assert.equal(magTonen({ opslag, venster: telefoon }), true);
 
-  onthoudGezien(opslag);
-  assert.equal(alGezien(opslag), true);
+  onthoudGetypt(opslag);
+  assert.equal(alGetypt(opslag), true);
   assert.equal(magTonen({ opslag, venster: telefoon }), false);
 });
 
@@ -69,6 +76,6 @@ test("een browser zonder opslag breekt de tip niet", () => {
   // de tip al heeft gezien, en komt hij nog een keer. Dat is de goede kant om
   // naar de verkeerde kant te vallen -- een tip te veel is hinderlijk, een tip
   // te weinig laat iemand met een leeg veld zitten.
-  assert.equal(alGezien(browseropslag), false);
-  assert.doesNotThrow(() => onthoudGezien(browseropslag));
+  assert.equal(alGetypt(browseropslag), false);
+  assert.doesNotThrow(() => onthoudGetypt(browseropslag));
 });

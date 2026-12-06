@@ -244,7 +244,7 @@ function Formulier({ kwartaal, gedeeld, opBewaren, opSluiten, bezig }) {
         </label>
       ) : (
         <>
-          <Inspreektip />
+          <Inspreektip leeg={!veld.titel} />
 
           <label className="kd-veld">
             <span className="tk-label">Welk resultaat wil je bereiken?</span>

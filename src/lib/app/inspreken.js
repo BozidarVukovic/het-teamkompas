@@ -4,11 +4,16 @@
 // toetsenbord -- maar niemand weet dat. Voor wie niet opgroeide met typen op
 // glas is dat het verschil tussen drie regels en een leeg veld.
 //
-// Twee grenzen. Een laptop heeft dat microfoontje niet, dus daar hoort de tip
+// Drie grenzen. Een laptop heeft dat microfoontje niet, dus daar hoort de tip
 // niet te staan: een tip over een knop die je niet hebt, maakt mensen onzeker
-// over wat ze missen. En hij hoort één keer te komen, niet bij elk tekstvak:
-// wie het weet, weet het. Daarna is het ruis, en ruis in een omgeving als deze
-// kost vertrouwen.
+// over wat ze missen. Hij hoort alleen boven een leeg vak te staan, want wie al
+// iets heeft geschreven heeft hem niet meer nodig. En zodra iemand ergens
+// begint te typen is hij overal klaar: dan weet die persoon hoe zijn
+// toetsenbord werkt, en bij elk volgend vak zou de tip ruis zijn.
+//
+// Daarmee is er ook geen wegklikknop meer nodig. Die stond er eerst wel, en
+// dat was er een te veel: een tip die zichzelf op het goede moment terugtrekt
+// hoeft niet ook nog om een handeling te vragen.
 //
 // Dit staat los van het scherm zodat de regel te lezen en te testen is zonder
 // React erbij.
@@ -52,24 +57,24 @@ export function heeftAanraakscherm(venster = typeof window === "undefined" ? nul
   return "ontouchstart" in venster || (venster.navigator && venster.navigator.maxTouchPoints > 0);
 }
 
-/** Is de tip al eens weggeklikt? */
-export function alGezien(opslag = browseropslag) {
+/** Heeft deze persoon hier al eens getypt? */
+export function alGetypt(opslag = browseropslag) {
   return opslag.lees(SLEUTEL) === "ja";
 }
 
-/** Onthoud dat iemand het weet. Geldt voor alle tekstvakken, niet alleen dit. */
-export function onthoudGezien(opslag = browseropslag) {
+/** Onthoud dat iemand is begonnen. Geldt voor alle tekstvakken, niet alleen dit. */
+export function onthoudGetypt(opslag = browseropslag) {
   opslag.schrijf(SLEUTEL, "ja");
 }
 
 /**
  * De hele regel in één vraag.
  *
- * Telt niets mee en onthoudt niets: alleen wegklikken is een antwoord. Zo
- * blijft de tip staan tot iemand hem gelezen heeft, ook als hij drie keer
- * langs hetzelfde scherm komt.
+ * `leeg` zegt of het vak eronder nog leeg is. Staat er al tekst, dan is de tip
+ * te laat: dan heeft iemand hem niet nodig gehad.
  */
-export function magTonen({ opslag = browseropslag, venster } = {}) {
-  if (alGezien(opslag)) return false;
+export function magTonen({ opslag = browseropslag, venster, leeg = true } = {}) {
+  if (!leeg) return false;
+  if (alGetypt(opslag)) return false;
   return heeftAanraakscherm(venster);
 }

@@ -36,7 +36,7 @@ function Formulier({ begin = null, onBewaar, onSluit, bezig }) {
       <label className="tk-label" htmlFor="tk-afspraak-uitleg" style={{ marginTop: 14 }}>
         Waarom deze afspraak <span style={{ fontWeight: 400, textTransform: "none" }}>(optioneel)</span>
       </label>
-      <Inspreektip />
+      <Inspreektip leeg={!tekst} />
 
       <textarea
         id="tk-afspraak-uitleg"

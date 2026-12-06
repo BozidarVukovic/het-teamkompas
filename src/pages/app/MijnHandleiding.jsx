@@ -94,7 +94,7 @@ function Sectie({
         </div>
       )}
 
-      <Inspreektip />
+      <Inspreektip leeg={!tekst} />
 
       <textarea
         className="tk-tekstvak"

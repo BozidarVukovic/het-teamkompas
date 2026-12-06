@@ -134,7 +134,7 @@ function Formulier({ afspraken, bestaand, naam, bezig, bewaren, set }) {
       : <>
         <p className="to-eyebrow">Tot slot</p>
         <h3 className="tc-stelling">{set.openVraag}</h3>
-        <Inspreektip />
+        <Inspreektip leeg={!open} />
 
         <textarea
           className="tk-tekstvak"

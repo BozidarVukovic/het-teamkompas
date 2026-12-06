@@ -2221,12 +2221,6 @@ a.tk-optie {
 /* De knop in de tip heeft de 44 pixels van een raakvlak niet nodig: hij staat
    in een regel tekst en zou die anders uit elkaar duwen. Wegklikken is hier
    geen handeling die iets verandert; de tip verdwijnt en dat is alles. */
-.tk-inspreektip .tk-tekstknop {
-  min-height: 0;
-  padding: 0;
-  margin-left: 0;
-}
-
 .tk-tekstknop {
   /* Geen vulling maar wel hoogte: het raakvlak hoort 44 pixels te zijn, ook
      als de tekst er maar de helft van vult. De negatieve zijmarge houdt de
