@@ -1010,6 +1010,24 @@ if (!draait) {
     await assertFails(deleteDoc(doc(maker(), "adviesherkenning/r5")));
   });
 
+  /* ----------------------------- inloggen met Face ID -------------------- */
+
+  test("71. niemand kan bij de sleutels van Face ID", async () => {
+    await zetKlaar();
+    const sleutel = { uid: "anna", publiekeSleutel: "abc", teller: 0 };
+
+    // Wie zijn eigen publieke sleutel kon overschrijven, kon het slot van zijn
+    // account vervangen. Dus ook voor jezelf staat hier niets open.
+    await assertFails(setDoc(doc(anna(), "passkeys/s1"), sleutel));
+    await assertFails(getDoc(doc(anna(), "passkeys/s1")));
+    await assertFails(getDocs(collection(maker(), "passkeys")));
+    await assertFails(setDoc(doc(maker(), "passkeys/s2"), sleutel));
+
+    // En de uitdaging van één poging mag niemand lezen of opnieuw neerzetten.
+    await assertFails(setDoc(doc(anna(), "passkeyuitdagingen/u1"), { uitdaging: "x" }));
+    await assertFails(getDoc(doc(anna(), "passkeyuitdagingen/u1")));
+  });
+
   test.after(async () => {
     await omgeving.cleanup();
   });

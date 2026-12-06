@@ -933,3 +933,12 @@ exports.stuurInloglink = require("./inloglink").stuurInloglink;
 exports.stuurVraagAanMakers = require("./vraagAanMakers").stuurVraagAanMakers;
 exports.wisselInlogcode = require("./inlogcode").wisselInlogcode;
 exports.herinnerAanTerugblik = require("./terugblikmail").herinnerAanTerugblik;
+
+// Inloggen met Face ID. Vier functies: twee om een sleutel aan te maken vanuit
+// een sessie die er al is, twee om er mee in te loggen. Zie functions/passkey.js.
+const passkey = require("./passkey");
+exports.beginPasskey = passkey.beginPasskey;
+exports.bewaarPasskey = passkey.bewaarPasskey;
+exports.beginPasskeyInlog = passkey.beginPasskeyInlog;
+exports.wisselPasskey = passkey.wisselPasskey;
+exports.verwijderPasskeys = passkey.verwijderPasskeys;

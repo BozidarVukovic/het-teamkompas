@@ -16,6 +16,7 @@ import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
 import Voortgang from "../../components/app/Voortgang";
 import Beginscherm from "../../components/app/Beginscherm";
+import Faceid from "../../components/app/Faceid";
 import { bepaalVoortgang } from "../../lib/app/voortgang";
 import Fotokiezer from "../../components/app/Fotokiezer";
 import {
@@ -420,6 +421,7 @@ export default function Ik() {
 
       <Weergave />
       <Beginscherm />
+      <Faceid />
     </div>
   );
 }

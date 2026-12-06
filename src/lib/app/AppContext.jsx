@@ -14,6 +14,7 @@ import {
   signOut,
 } from "firebase/auth";
 import { getFunctions, httpsCallable } from "firebase/functions";
+import { logInMetFaceid, vergeetFaceidOpDitToestel } from "./faceid";
 import { wachtOpAanmelding } from "./wachttijd";
 import { haalInstellingen, zetOnderdeel } from "./onderdelenOpslag";
 import { auth } from "../firebase";
@@ -253,6 +254,29 @@ function terugkeeradres() {
     await signInWithCustomToken(auth, token);
     schrijfOpslag(SLEUTEL_EMAIL, adres);
     return adres;
+  }, []);
+
+  /**
+   * Inloggen met Face ID.
+   *
+   * Hetzelfde eindpunt als de code: een custom token, waar Firebase dezelfde
+   * sessie van maakt. Het verschil zit aan de voorkant -- geen mail, geen
+   * zes cijfers, één blik.
+   *
+   * Lukt het niet, dan vergeten we dat dit toestel een sleutel had. Anders
+   * blijft er een knop staan die niets doet, en dat is erger dan geen knop.
+   */
+  const inloggenMetFaceid = useCallback(async () => {
+    let uitkomst;
+    try {
+      uitkomst = await logInMetFaceid();
+    } catch (fout) {
+      vergeetFaceidOpDitToestel();
+      throw fout;
+    }
+    if (uitkomst.gestopt) return { gestopt: true };
+    await signInWithCustomToken(auth, uitkomst.token);
+    return { gelukt: true };
   }, []);
 
   const voltooiInloggen = useCallback(async (emailAlsGevraagd) => {
@@ -946,6 +970,7 @@ function terugkeeradres() {
       isInloglink,
       voltooiInloggen,
       inloggenMetCode,
+      inloggenMetFaceid,
       logUit,
       zetNaam,
       zetProfielgegevens,
@@ -968,7 +993,7 @@ function terugkeeradres() {
       gebruiker, authKlaar, gegevensKlaar, gebruikerDoc, naam, functie, foto, lidmaatschappen, actiefTeam,
       kenmerken, handleiding, profiel, uitnodigingscode, vergeetUitnodiging, teamOverzicht,
       onderdeelInstellingen, onderdelenKlaar, zetOnderdeelAan, ikBegeleid, begeleideTeams, zetRol, bewaarAfspraak, verwijderAfspraak, experimenten, startExperiment, blikTerug, sessies, reflecties, bewaarReflectie, laadTeamOverzicht, voorstellen, tekstvoorstellen, wijsTekstvoorstelAf, neemInsightsOver, neemVoorstelOver,
-      wijsVoorstelAf, kiesTeam, stuurInloglink, isInloglink, voltooiInloggen, inloggenMetCode,
+      wijsVoorstelAf, kiesTeam, stuurInloglink, isInloglink, voltooiInloggen, inloggenMetCode, inloggenMetFaceid,
       logUit, zetNaam, bewaarKenmerk, bewaarMeerKenmerken, bewaarSectie, bewaarInsights,
       wisInsights, zetKleurenDelen, maakTeam, doeMee, verlaatTeam, verwijderTeam, vernieuwCode, magTeams, verwijderAlles, laadGegevens,
     ]

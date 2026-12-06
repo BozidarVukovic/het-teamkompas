@@ -26,6 +26,7 @@ import { collegasVan } from "../../lib/app/collegas";
 import { uitgelichteAfspraak } from "../../lib/app/afspraken";
 import { voornaam } from "../../lib/app/naam";
 import TeamomgevingLink from "../../components/app/TeamomgevingLink";
+import Faceidaanbod from "../../components/app/Faceidaanbod";
 
 /**
  * Eén van de twee dagelijkse vragen.
@@ -91,6 +92,8 @@ export default function Start() {
   return (
     <div className="tk-inhoud">
       <h1 className="tk-kop">Hallo {voornaam(naam, "daar")}</h1>
+
+      <Faceidaanbod />
 
       {uitnodigingscode && (
         <div className="tk-kaart tk-kaart-klaar">

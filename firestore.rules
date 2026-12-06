@@ -891,6 +891,22 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Inloggen met Face ID. Hier staat per sleutel de publieke helft en een
+    // teller; de geheime helft blijft op het toestel. Alleen de functies
+    // schrijven en lezen hier, via de Admin SDK, die buiten deze regels om
+    // gaat. Voor de app zelf staat alles dicht: wie zijn eigen publieke sleutel
+    // kon overschrijven, kon het slot van zijn account vervangen, en wie de
+    // lijst kon lezen zag welke accounts een sleutel hebben.
+    match /passkeys/{sleutelId} {
+      allow read, write: if false;
+    }
+
+    // De uitdaging die hoort bij één poging. Leesbaar zou een aanvaller een
+    // oude handtekening kunnen hergebruiken; daarom ook hier niets.
+    match /passkeyuitdagingen/{uitdagingId} {
+      allow read, write: if false;
+    }
+
     match /hulpvragen/{vraagId} {
       allow create: if ingelogd()
         && request.resource.data.keys().hasOnly(["vraag", "scherm", "gevonden", "aangemaaktOp"])

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import KompasDot from "../../components/shared/KompasDot";
+import { heeftFaceidOpDitToestel } from "../../lib/app/faceid";
 
 /**
  * Vertaalt een Firebase-foutcode naar iets waar iemand wat aan heeft.
@@ -39,7 +40,8 @@ function foutmelding(err) {
 
 export default function Inloggen() {
   const {
-    stuurInloglink, isInloglink, voltooiInloggen, inloggenMetCode, gebruiker, uitnodigingscode,
+    stuurInloglink, isInloglink, voltooiInloggen, inloggenMetCode, inloggenMetFaceid,
+    gebruiker, uitnodigingscode,
   } = useApp();
   const navigeer = useNavigate();
 
@@ -57,6 +59,12 @@ export default function Inloggen() {
   // gebeurt het aanmelden hier.
   const [inlogcode, setInlogcode] = useState("");
   const [codeBezig, setCodeBezig] = useState(false);
+  // Face ID staat alleen op het scherm als er op dít toestel een sleutel is
+  // gemaakt. Een knop die bij iedereen staat en bij bijna niemand werkt, leert
+  // mensen knoppen negeren.
+  const [faceidHier] = useState(() => heeftFaceidOpDitToestel());
+  const [faceidBezig, setFaceidBezig] = useState(false);
+
   const alGeprobeerd = useRef(false);
 
   useEffect(() => {
@@ -197,6 +205,40 @@ export default function Inloggen() {
       </p>
 
       {fout && <div className="tk-melding tk-melding-fout">{fout}</div>}
+
+      {/* Face ID staat boven het formulier, want wie hier een sleutel heeft
+          hoort zijn mail niet meer nodig te hebben. Het formulier blijft
+          eronder staan: een toestel kan van eigenaar wisselen, en een sleutel
+          kan weg zijn zonder dat wij dat weten. */}
+      {faceidHier && !verstuurd && (
+        <div className="tk-kaart" style={{ marginBottom: 14 }}>
+          <button
+            className="tk-knop"
+            type="button"
+            disabled={faceidBezig}
+            onClick={async () => {
+              setFout("");
+              setFaceidBezig(true);
+              try {
+                const uitkomst = await inloggenMetFaceid();
+                if (uitkomst.gelukt) navigeer("/app", { replace: true });
+              } catch (err) {
+                setFout(
+                  (err && err.message) ||
+                    "Inloggen met Face ID lukte niet. Vraag hieronder een inloglink aan."
+                );
+              }
+              setFaceidBezig(false);
+            }}
+          >
+            {faceidBezig ? "Bezig..." : "Inloggen met Face ID"}
+          </button>
+          <p className="tk-fijn" style={{ margin: "10px 0 0" }}>
+            Op dit toestel heb je Face ID aangezet. Lukt het niet, vraag dan hieronder gewoon een
+            inloglink aan.
+          </p>
+        </div>
+      )}
 
       {verstuurd ? (
         <div className="tk-kaart">
