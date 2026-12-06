@@ -184,7 +184,8 @@ export default function KansenCarrousel({ isMobile = false }) {
                         aria-hidden="true"
                         style={{
                           width: 14, height: 14, borderRadius: "50%", flexShrink: 0,
-                          background: `conic-gradient(${PUB.groen} 0 25%,${PUB.blauw} 25% 50%,${PUB.oranje} 50% 75%,${PUB.paars} 75% 100%)`,
+                          // Zelfde volgorde als KompasDot: zoals het kompas in de huisstijl staat.
+                          background: `conic-gradient(${PUB.groen} 0 25%,${PUB.oranje} 25% 50%,${PUB.paars} 50% 75%,${PUB.blauw} 75% 100%)`,
                         }}
                       />
                       <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal }}>
