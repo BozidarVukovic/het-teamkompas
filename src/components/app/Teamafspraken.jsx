@@ -10,6 +10,7 @@ import { useApp } from "../../lib/app/AppContext";
 import { MAX_TEKST, herkomstVan, sorteerAfspraken } from "../../lib/app/afspraken";
 import useActie from "./useActie";
 import Melding from "./Melding";
+import Inspreektip from "./Inspreektip";
 
 function Formulier({ begin = null, onBewaar, onSluit, bezig }) {
   const [tekst, setTekst] = useState((begin && begin.tekst) || "");
@@ -35,6 +36,8 @@ function Formulier({ begin = null, onBewaar, onSluit, bezig }) {
       <label className="tk-label" htmlFor="tk-afspraak-uitleg" style={{ marginTop: 14 }}>
         Waarom deze afspraak <span style={{ fontWeight: 400, textTransform: "none" }}>(optioneel)</span>
       </label>
+      <Inspreektip />
+
       <textarea
         id="tk-afspraak-uitleg"
         className="tk-tekstvak"

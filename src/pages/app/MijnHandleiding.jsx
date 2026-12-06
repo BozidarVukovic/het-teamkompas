@@ -11,6 +11,7 @@ import Melding from "../../components/app/Melding";
 import { SECTIES, conceptVoorSectie } from "../../data/app/handleiding";
 import { SECTIES_UIT_PROFIEL } from "../../lib/app/insightsParser";
 import { bepaalWaarden } from "../../lib/app/advies/regels";
+import Inspreektip from "../../components/app/Inspreektip";
 
 function Sectie({
   sectie,
@@ -92,6 +93,8 @@ function Sectie({
           </div>
         </div>
       )}
+
+      <Inspreektip />
 
       <textarea
         className="tk-tekstvak"

@@ -25,6 +25,7 @@ import {
   ALGEMENE_EERSTE_STAP, MAX_VERDUIDELIJKINGEN, VERDUIDELIJKING, herkenVraag,
 } from "../../lib/app/advies/vraagherkenning";
 import { meldHerkenning } from "../../lib/app/herkenningscijfers";
+import Inspreektip from "./Inspreektip";
 
 /* ------------------------------------------------------------ veiligheid */
 
@@ -162,6 +163,7 @@ export default function Vraagingang({ voorGroep = false, onSituatie, onToonLijst
           <p className="tk-fijn" style={{ margin: "0 0 10px" }}>
             Schrijf het op zoals je het tegen een collega zou zeggen. Eén of twee zinnen is genoeg.
           </p>
+          <Inspreektip />
           <textarea
             id="sw-vraag"
             className="tk-tekstvak"

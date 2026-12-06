@@ -49,6 +49,7 @@ import {
   zichtbaarVoor,
 } from "../../lib/app/kwartaal/weergave";
 import "../../styles/kwartaal.css";
+import Inspreektip from "../../components/app/Inspreektip";
 
 /* ════════════════════════════════════════════════════════ kleine bouwstenen */
 
@@ -243,6 +244,8 @@ function Formulier({ kwartaal, gedeeld, opBewaren, opSluiten, bezig }) {
         </label>
       ) : (
         <>
+          <Inspreektip />
+
           <label className="kd-veld">
             <span className="tk-label">Welk resultaat wil je bereiken?</span>
             <textarea

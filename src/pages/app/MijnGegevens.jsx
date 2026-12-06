@@ -11,6 +11,7 @@ import { gedeeldeKenmerken as gedeeldeKenmerkenVoor } from "../../lib/app/tellin
 import { alsLeesbarePagina } from "../../lib/app/gegevensExport";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
+import Waarom from "../../components/app/Waarom";
 
 export default function MijnGegevens() {
   const { gebruiker, naam, functie, zetProfielgegevens, lidmaatschappen, kenmerken, handleiding, verwijderAlles } =
@@ -200,13 +201,16 @@ export default function MijnGegevens() {
           <span>Je adviessessies</span>
           <span className="tk-fijn">Welke situatie, en of het hielp</span>
         </div>
-        <p className="tk-fijn" style={{ marginTop: 12 }}>
-          Van een adviessessie bewaren we dát je advies hebt opgevraagd, bij welke situatie, en of
-          je het bruikbaar vond. Nooit over wie het ging of wat er stond. Vond je een advies niet
-          bruikbaar, dan kun je er één zin bij schrijven; die lezen de makers van de app om het
-          advies te verbeteren. Je teamgenoten en je beheerder zien daar niets van. Er is geen
-          scoring, geen ranglijst en geen profilering.
-        </p>
+        <Waarom
+          kort="Van een adviessessie bewaren we dát je advies opvroeg, bij welke situatie, en of je het bruikbaar vond. Nooit over wie het ging of wat er stond."
+          label="Wat er verder niet gebeurt"
+        >
+          <p className="tk-fijn">
+            Vond je een advies niet bruikbaar, dan kun je er één zin bij schrijven; die lezen de
+            makers van de app om het advies te verbeteren. Je teamgenoten en je beheerder zien
+            daar niets van. Er is geen scoring, geen ranglijst en geen profilering.
+          </p>
+        </Waarom>
       </div>
 
       <div className="tk-kaart">
@@ -224,13 +228,14 @@ export default function MijnGegevens() {
         >
           Mijn gegevens downloaden
         </button>
-        <p className="tk-fijn" style={{ marginTop: 12, marginBottom: 0 }}>
-          Wil je ze meenemen naar een ander systeem?{" "}
-          <button type="button" className="tk-tekstknop" onClick={() => exporteer("json")} disabled={bezig}>
-            Download ze als JSON-bestand
-          </button>
-          . Daarin staat precies hetzelfde, in een vorm die software kan lezen.
-        </p>
+        <Waarom label="Naar een ander systeem meenemen">
+          <p className="tk-fijn">
+            <button type="button" className="tk-tekstknop" onClick={() => exporteer("json")} disabled={bezig}>
+              Download ze als JSON-bestand
+            </button>
+            . Daarin staat precies hetzelfde, in een vorm die software kan lezen.
+          </p>
+        </Waarom>
       </div>
 
       <div className="tk-kaart">

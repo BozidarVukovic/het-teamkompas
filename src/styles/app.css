@@ -2173,6 +2173,60 @@ a.tk-optie {
   color: var(--tk-teal);
 }
 
+/* Uitleg die op een telefoon is ingeklapt. De korte zin staat er altijd; wat
+   erachter zit is de onderbouwing. Zie components/app/Waarom.jsx.
+
+   Niet "tk-waarom": dat is hierboven het ronde i-knopje bij het delen. Deze
+   regels stonden er eerst wél onder die naam, en de marge erin overschreef
+   stilletjes de marge van dat knopje -- dezelfde fout die bij de collegalijst
+   al een keer is gemaakt. Vandaar een eigen naam. */
+.tk-vouw {
+  margin: 10px 0 0;
+}
+
+.tk-vouw-kort {
+  margin: 0;
+}
+
+/* De knop staat dichter op zijn zin dan een losse uitklapknop: hij hoort bij
+   de regel erboven en niet bij het blok eronder. */
+.tk-vouw-knop {
+  margin-top: 0;
+}
+
+.tk-vouw-meer > :first-child {
+  margin-top: 0;
+}
+
+.tk-vouw-meer > :last-child {
+  margin-bottom: 0;
+}
+
+/* De tip over inspreken. Staat boven het tekstvak, want wie hem onder het vak
+   zet, laat hem achter het toetsenbord verdwijnen op het moment dat hij nodig
+   is. Een eigen vlak, zodat hij niet als uitleg bij het label wordt gelezen. */
+.tk-inspreektip {
+  /* Gewone tekstflow, geen flex: flex maakt van het microfoontje en van de
+     zin ernaast twee aparte items, en dan staat het tekentje op een regel in
+     zijn eentje. Gemeten op 390 pixels. */
+  margin: 0 0 8px;
+  padding: 7px 11px;
+  /* Een waas teal in plaats van een eigen vlakkleur: dit werkt in het lichte
+     en het donkere thema zonder een tweede token dat nergens anders voor
+     dient. */
+  background: rgba(0, 168, 150, 0.1);
+  border-radius: 10px;
+}
+
+/* De knop in de tip heeft de 44 pixels van een raakvlak niet nodig: hij staat
+   in een regel tekst en zou die anders uit elkaar duwen. Wegklikken is hier
+   geen handeling die iets verandert; de tip verdwijnt en dat is alles. */
+.tk-inspreektip .tk-tekstknop {
+  min-height: 0;
+  padding: 0;
+  margin-left: 0;
+}
+
 .tk-tekstknop {
   /* Geen vulling maar wel hoogte: het raakvlak hoort 44 pixels te zijn, ook
      als de tekst er maar de helft van vult. De negatieve zijmarge houdt de

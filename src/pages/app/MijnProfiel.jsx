@@ -14,6 +14,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import Vingerafdruk from "../../components/app/Vingerafdruk";
 import { kleurenOmTeDelen } from "../../lib/app/vingerafdruk";
+import Waarom from "../../components/app/Waarom";
 import { BRONNEN, CATEGORIEEN, KENMERKEN } from "../../data/app/kenmerken";
 import { KLEUREN, insightsSamenvatting, kleur } from "../../lib/app/insights";
 import InsightsUpload from "../../components/app/InsightsUpload";
@@ -550,10 +551,17 @@ export default function MijnProfiel() {
     <div className="tk-inhoud">
       <h1 className="tk-kop">Mijn profiel</h1>
       <p className="tk-onderkop">
-        Niets hiervan is zichtbaar voor anderen, behalve wat je zelf deelt, en de
-        kleuren van je profiel, die bij je naam in het team staan. Hieronder zie je
-        wat dat is en kun je het uitzetten.
+        Niets hiervan is zichtbaar voor anderen, behalve wat je zelf deelt.
       </p>
+      <Waarom
+        kort="De kleuren van je profiel staan wel bij je naam in het team."
+        label="Wat je team dan ziet"
+      >
+        <p className="tk-fijn">
+          Alleen de kleuren, niet wat je per punt hebt ingevuld. Hieronder zie je welke dat zijn
+          en kun je het uitzetten.
+        </p>
+      </Waarom>
 
       <Kleurenkeuze />
 
@@ -722,11 +730,16 @@ export default function MijnProfiel() {
       {kanDelen && (
         <div className="tk-kaart">
           <h2>Klaar? Deel het met {actiefTeam.teamNaam || "je team"}</h2>
-          <p>
+          <p style={{ marginBottom: 0 }}>
             Je teamgenoten zien alleen wat je deelt, en altijd als leesbare zin. Nooit als score of
-            etiket. Hoe meer je deelt, hoe gerichter het advies dat zij over de samenwerking met jou
-            krijgen. Intrekken kan op elk moment.
+            etiket.
           </p>
+          <Waarom label="Waarom delen helpt">
+            <p className="tk-fijn">
+              Hoe meer je deelt, hoe gerichter het advies dat zij over de samenwerking met jou
+              krijgen. Intrekken kan op elk moment.
+            </p>
+          </Waarom>
           <p style={{ marginBottom: 12 }}>
             <strong>
               {gedeeld === 0

@@ -23,6 +23,7 @@ import {
   haalAlleAntwoorden, zetRonde,
 } from "../../lib/app/teamcheckOpslag";
 import { schrijfDatum } from "../../lib/app/teamomgeving";
+import Inspreektip from "./Inspreektip";
 
 const RONDE_IDS = RONDES.map((r) => r.id);
 
@@ -133,6 +134,8 @@ function Formulier({ afspraken, bestaand, naam, bezig, bewaren, set }) {
       : <>
         <p className="to-eyebrow">Tot slot</p>
         <h3 className="tc-stelling">{set.openVraag}</h3>
+        <Inspreektip />
+
         <textarea
           className="tk-tekstvak"
           value={open}
