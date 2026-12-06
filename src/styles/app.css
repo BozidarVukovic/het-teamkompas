@@ -1300,6 +1300,7 @@
   .tk-app {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
+
 }
 
 /* Wie je hebt gekozen, samengevat in één regel.
@@ -2941,6 +2942,21 @@ a.tk-optie {
   margin: 0;
 }
 
+/* Op een telefoon staat de navigatie onderaan te zweven. De knop hoort
+   daarboven en niet eroverheen; dezelfde maat als de ruimte die de app onder
+   de inhoud vrijhoudt, zodat ze samen opschuiven.
+
+   Deze regel staat hier en niet bij de andere telefoonregels verderop, omdat
+   die eerder in het bestand staan dan de basisregel hierboven en het dan van
+   de volgorde afhangt welke wint. */
+@media (max-width: 720px) {
+  .tk-hulpknop {
+    right: 10px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 20px);
+  }
+}
+
 /* Op de pagina eronder staat van alles, dus de knop heeft een eigen vlak
    nodig om leesbaar te blijven. */
 .tk-hulpknop > .tk-knop {
@@ -3060,9 +3076,13 @@ body.tk-hulp-open .tk-hulpknop {
   color: var(--tk-tekst);
 }
 
+/* De voet is waar jij iets doet; daarboven staat het gesprek. Dat verschil
+   moet te zien zijn zonder erover na te denken, dus de voet ligt op een eigen
+   vlak in plaats van alleen achter een lijntje. */
 .tk-hulppaneel-voet {
   padding: 14px 18px 18px;
   border-top: 1px solid var(--tk-lijn);
+  background: var(--tk-navy);
 }
 
 .tk-hulpvoorbeelden {
@@ -3072,13 +3092,54 @@ body.tk-hulp-open .tk-hulpknop {
   margin-bottom: 12px;
 }
 
-/* De vervolgvragen onder een antwoord. Zelfde knopjes als de voorbeelden
-   onderaan, maar binnen de bel, zodat ze bij dat antwoord horen. */
+/* Genummerde stappen die je zelf uitvoert. Geen citaat, dus niet cursief
+   achter een streep zoals tk-zinnen. */
+.tk-stappenlijst {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+.tk-stappenlijst li {
+  margin-bottom: 6px;
+}
+
+.tk-stappenlijst li:last-child {
+  margin-bottom: 0;
+}
+
+/* De vervolgvragen onder een antwoord.
+   Ze stonden er als dezelfde knopjes als de voorbeelden onderin het paneel, en
+   op een telefoon zag je daardoor twee rijen vragen die niets met elkaar te
+   maken leken te hebben. Nu horen ze zichtbaar bij het antwoord erboven: een
+   kopje, een lijn, en een gevulde vorm in plaats van een omlijnde. */
 .tk-hulpverder {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--tk-lijn);
+}
+
+.tk-hulpverder-kop {
+  margin: 12px 0 0;
+  font-size: var(--tk-t-mini);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tk-zacht);
+}
+
+.tk-hulpverder .tk-hulpvoorbeeld {
+  border-color: transparent;
+  background: var(--tk-navy-3);
+  color: var(--tk-tekst);
+}
+
+.tk-hulpverder .tk-hulpvoorbeeld:hover {
+  border-color: var(--tk-teal);
+  color: var(--tk-teal);
 }
 
 /* De vraag die naar Bozidar en Ed gaat. Staat dicht tot iemand hem opent:

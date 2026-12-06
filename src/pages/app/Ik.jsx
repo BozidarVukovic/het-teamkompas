@@ -15,6 +15,7 @@ import { isAan } from "../../lib/app/onderdelen";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
 import Voortgang from "../../components/app/Voortgang";
+import Beginscherm from "../../components/app/Beginscherm";
 import { bepaalVoortgang } from "../../lib/app/voortgang";
 import Fotokiezer from "../../components/app/Fotokiezer";
 import {
@@ -418,6 +419,7 @@ export default function Ik() {
       )}
 
       <Weergave />
+      <Beginscherm />
     </div>
   );
 }

@@ -242,6 +242,9 @@ export default function Hulpchat() {
                 )}
                 {/* Elk antwoord eindigt bij een volgende vraag, niet bij een punt. */}
                 {(bericht.verder || []).length > 0 && (
+                  <p className="tk-hulpverder-kop">Verder vragen</p>
+                )}
+                {(bericht.verder || []).length > 0 && (
                   <div className="tk-hulpverder">
                     {bericht.verder.map((v) => (
                       <button key={v} type="button" className="tk-hulpvoorbeeld" onClick={() => stel(v)}>
@@ -256,13 +259,19 @@ export default function Hulpchat() {
           </div>
 
           <div className="tk-hulppaneel-voet">
-            <div className="tk-hulpvoorbeelden">
-              {vragen.map((v) => (
-                <button key={v} type="button" className="tk-hulpvoorbeeld" onClick={() => stel(v)}>
-                  {v}
-                </button>
-              ))}
-            </div>
+            {/* Alleen aan het begin. Zodra er een gesprek loopt nemen de
+                vervolgvragen in het antwoord het over, en twee rijen vragen
+                naast elkaar las als twee menu's die niets met elkaar te maken
+                hadden. */}
+            {!gesprek.some((b) => b.van === "jij") && (
+              <div className="tk-hulpvoorbeelden">
+                {vragen.map((v) => (
+                  <button key={v} type="button" className="tk-hulpvoorbeeld" onClick={() => stel(v)}>
+                    {v}
+                  </button>
+                ))}
+              </div>
+            )}
             <form
               className="tk-hulpinvoer"
               onSubmit={(e) => {
