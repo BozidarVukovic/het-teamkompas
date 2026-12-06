@@ -26,6 +26,34 @@ import {
 // en de knop op het inlogscherm hoeft alleen te verschijnen waar hij zin heeft.
 const SLEUTEL = "tk-faceid";
 
+/**
+ * Een fout van de server in gewone taal.
+ *
+ * Een mislukte aanroep komt binnen met een code en soms met het woord
+ * "INTERNAL" als boodschap. Dat heeft een keer letterlijk op het inlogscherm
+ * gestaan, en wie dat leest weet niet of hij iets fout deed, of moet wachten,
+ * of beter een mail kan aanvragen. Dus vertalen we het, en zeggen we er altijd
+ * bij wat de uitweg is.
+ */
+export function netteFout(fout) {
+  const code = String((fout && fout.code) || "").replace("functions/", "");
+  if (code === "unavailable" || code === "deadline-exceeded") {
+    return new Error("Er is even geen verbinding. Probeer het zo nog eens.");
+  }
+  if (code === "permission-denied" || code === "unauthenticated") {
+    // De server heeft hier zelf een zin bij gezet die uitlegt wat er mis is.
+    const eigen = fout && fout.message;
+    return new Error(eigen && eigen !== "INTERNAL" ? eigen : "Inloggen met Face ID lukte niet.");
+  }
+  return new Error("Inloggen met Face ID lukte even niet. Vraag hieronder een inloglink aan.");
+}
+
+/** Zegt de server dat deze sleutel hier niet meer bekend is? */
+export function sleutelOnbekend(fout) {
+  const code = String((fout && fout.code) || "").replace("functions/", "");
+  return code === "permission-denied" && /niet bekend/i.test(String((fout && fout.message) || ""));
+}
+
 function roep(naam, gegevens) {
   const functies = getFunctions(undefined, "us-central1");
   return httpsCallable(functies, naam)(gegevens || {});
@@ -74,7 +102,12 @@ export async function faceidMogelijk() {
  * geen fout en hoort geen rode melding te worden.
  */
 export async function zetFaceidAan() {
-  const begin = await roep("beginPasskey");
+  let begin;
+  try {
+    begin = await roep("beginPasskey");
+  } catch (fout) {
+    throw netteFout(fout);
+  }
   const { uitdagingId, opties } = (begin && begin.data) || {};
   if (!uitdagingId || !opties) throw new Error("Dit lukte niet. Probeer het straks opnieuw.");
 
@@ -88,7 +121,11 @@ export async function zetFaceidAan() {
     throw new Error("Dit toestel kon geen sleutel maken.");
   }
 
-  await roep("bewaarPasskey", { uitdagingId, antwoord });
+  try {
+    await roep("bewaarPasskey", { uitdagingId, antwoord });
+  } catch (fout) {
+    throw netteFout(fout);
+  }
   schrijf(true);
   return { gelukt: true };
 }
@@ -101,7 +138,12 @@ export async function zetFaceidAan() {
  * dezelfde sessie als bij de mailcode.
  */
 export async function logInMetFaceid() {
-  const begin = await roep("beginPasskeyInlog");
+  let begin;
+  try {
+    begin = await roep("beginPasskeyInlog");
+  } catch (fout) {
+    throw netteFout(fout);
+  }
   const { uitdagingId, opties } = (begin && begin.data) || {};
   if (!uitdagingId || !opties) throw new Error("Inloggen met Face ID lukte niet.");
 
@@ -115,7 +157,16 @@ export async function logInMetFaceid() {
     throw new Error("Inloggen met Face ID lukte niet.");
   }
 
-  const uitkomst = await roep("wisselPasskey", { uitdagingId, antwoord });
+  let uitkomst;
+  try {
+    uitkomst = await roep("wisselPasskey", { uitdagingId, antwoord });
+  } catch (fout) {
+    // Alleen hier kan blijken dat de sleutel van dit toestel niet meer
+    // bestaat; dat geven we door zodat de knop kan verdwijnen.
+    const nette = netteFout(fout);
+    nette.sleutelWeg = sleutelOnbekend(fout);
+    throw nette;
+  }
   const token = uitkomst && uitkomst.data && uitkomst.data.token;
   if (!token) throw new Error("Inloggen met Face ID lukte niet.");
   return { token };

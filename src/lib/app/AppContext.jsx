@@ -263,15 +263,17 @@ function terugkeeradres() {
    * sessie van maakt. Het verschil zit aan de voorkant -- geen mail, geen
    * zes cijfers, één blik.
    *
-   * Lukt het niet, dan vergeten we dat dit toestel een sleutel had. Anders
-   * blijft er een knop staan die niets doet, en dat is erger dan geen knop.
+   * De knop verdwijnt alleen als de server zegt dat deze sleutel niet meer
+   * bestaat. Bij een storing of een haperende verbinding blijft hij staan:
+   * iemand zijn snelle weg naar binnen afpakken omdat de server even plat
+   * lag, is erger dan een knop die vandaag niet werkt.
    */
   const inloggenMetFaceid = useCallback(async () => {
     let uitkomst;
     try {
       uitkomst = await logInMetFaceid();
     } catch (fout) {
-      vergeetFaceidOpDitToestel();
+      if (fout && fout.sleutelWeg) vergeetFaceidOpDitToestel();
       throw fout;
     }
     if (uitkomst.gestopt) return { gestopt: true };

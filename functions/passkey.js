@@ -37,6 +37,24 @@ const HERKOMSTEN = ["https://www.mijnteamkompas.nl", "https://mijnteamkompas.nl"
 /** Een uitdaging is een paar minuten geldig. Langer hoeft niet en is alleen maar ruimte. */
 const UITDAGING_MINUTEN = 5;
 
+/**
+ * Voert een functie uit en laat nooit een kale fout naar buiten.
+ *
+ * Een fout die hier niet wordt gevangen, komt bij de browser aan als het
+ * woord "INTERNAL" -- en dat stond een keer letterlijk op het inlogscherm.
+ * Wat de gebruiker hoort te zien is een zin; wat wij nodig hebben is een
+ * logregel die zegt welke stap het was. Vandaar allebei.
+ */
+async function bewaakt(naam, werk) {
+  try {
+    return await werk();
+  } catch (fout) {
+    if (fout instanceof HttpsError) throw fout;
+    console.error(`${naam} mislukt`, (fout && fout.stack) || fout);
+    throw new HttpsError("internal", "Dit lukte niet. Log in met een code uit je mail.");
+  }
+}
+
 const uitdagingRef = (db, id) => db.collection("passkeyuitdagingen").doc(id);
 const passkeyRef = (db, id) => db.collection("passkeys").doc(id);
 
@@ -65,7 +83,7 @@ const willekeurigId = () => admin.firestore().collection("_").doc().id;
  * Alleen vanuit een sessie die er al is. Een passkey aanmaken voor iemand die
  * niet is ingelogd zou betekenen dat je een slot op andermans deur zet.
  */
-exports.beginPasskey = onCall(async (request) => {
+exports.beginPasskey = onCall(async (request) => bewaakt("beginPasskey", async () => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Log eerst in.");
   const uid = request.auth.uid;
   const email = String((request.auth.token && request.auth.token.email) || "");
@@ -100,7 +118,7 @@ exports.beginPasskey = onCall(async (request) => {
   });
 
   return { uitdagingId, opties };
-});
+}));
 
 /**
  * Stap 2: de sleutel die de telefoon maakte controleren en bewaren.
@@ -108,7 +126,7 @@ exports.beginPasskey = onCall(async (request) => {
  * Van wat hier binnenkomt bewaren we de publieke helft en een teller. Meer is
  * er niet, en meer hoort er niet te zijn.
  */
-exports.bewaarPasskey = onCall(async (request) => {
+exports.bewaarPasskey = onCall(async (request) => bewaakt("bewaarPasskey", async () => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Log eerst in.");
   const uid = request.auth.uid;
   const db = admin.firestore();
@@ -149,7 +167,7 @@ exports.bewaarPasskey = onCall(async (request) => {
   });
 
   return { gelukt: true };
-});
+}));
 
 /* ─────────────────────────────────────────── inloggen met een passkey */
 
@@ -160,7 +178,7 @@ exports.bewaarPasskey = onCall(async (request) => {
  * hoort. Daardoor hoeft niemand eerst zijn adres te typen, en verraadt deze
  * functie ook niet of een adres bestaat.
  */
-exports.beginPasskeyInlog = onCall(async () => {
+exports.beginPasskeyInlog = onCall(async () => bewaakt("beginPasskeyInlog", async () => {
   const db = admin.firestore();
   const opties = await generateAuthenticationOptions({
     rpID: DOMEIN,
@@ -175,7 +193,7 @@ exports.beginPasskeyInlog = onCall(async () => {
   });
 
   return { uitdagingId, opties };
-});
+}));
 
 /**
  * Stap 2: de handtekening controleren en er een sessie van maken.
@@ -185,7 +203,7 @@ exports.beginPasskeyInlog = onCall(async () => {
  * synchroniseren is een teller van nul normaal, dus daar kijken we alleen
  * naar als het toestel er zelf een bijhoudt.
  */
-exports.wisselPasskey = onCall(async (request) => {
+exports.wisselPasskey = onCall(async (request) => bewaakt("wisselPasskey", async () => {
   const db = admin.firestore();
   const uitdagingId = String((request.data && request.data.uitdagingId) || "");
   const antwoord = request.data && request.data.antwoord;
@@ -227,16 +245,16 @@ exports.wisselPasskey = onCall(async (request) => {
   await snap.ref.update({ teller: nieuweTeller, laatstGebruiktOp: admin.firestore.FieldValue.serverTimestamp() });
 
   return { token: await admin.auth().createCustomToken(sleutel.uid) };
-});
+}));
 
 /** Een sleutel weghalen. Alleen je eigen, en alleen vanuit een sessie. */
-exports.verwijderPasskeys = onCall(async (request) => {
+exports.verwijderPasskeys = onCall(async (request) => bewaakt("verwijderPasskeys", async () => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Log eerst in.");
   const db = admin.firestore();
   const eigen = await db.collection("passkeys").where("uid", "==", request.auth.uid).get();
   await Promise.all(eigen.docs.map((d) => d.ref.delete()));
   return { verwijderd: eigen.size };
-});
+}));
 
 // Voor de tests. De controle van een handtekening zit in de bibliotheek; wat
 // hier eigen logica is, is de uitdaging: eenmalig en kort geldig.
