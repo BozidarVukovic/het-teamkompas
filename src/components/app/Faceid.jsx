@@ -98,7 +98,10 @@ export default function Faceid() {
               geweest: dan ben je nu uitgelogd en straks niet meer.
             </p>
             <div className="tk-knoppen">
-              <button type="button" className="tk-knop" onClick={aanzetten} disabled={bezig}>
+              {/* Zie Beginscherm.jsx: twee instellingen onder elkaar, dus
+                  allebei een rand. Wat hier zwaar hoort te zijn, is het
+                  aanbod op Start -- daar is het een vraag en niet een rij. */}
+              <button type="button" className="tk-knop tk-knop-rand" onClick={aanzetten} disabled={bezig}>
                 {bezig ? "Bezig..." : "Face ID aanzetten"}
               </button>
             </div>

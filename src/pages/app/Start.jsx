@@ -34,14 +34,22 @@ import Faceidaanbod from "../../components/app/Faceidaanbod";
  * De vraag staat er in de eerste persoon ("ik wil...") omdat je hem zo ook in
  * je hoofd stelt. De knop zegt wat er gebeurt als je hem indrukt, niet wat het
  * onderdeel heet.
+ *
+ * `nadruk` bepaalt of de knop een volle knop is of een rand. Is je profiel nog
+ * niet af, dan staat hieronder de volgende stap, en dan zijn dit niet twee
+ * gelijkwaardige keuzes maar twee dingen die ook later kunnen. Drie even zware
+ * knoppen onder elkaar is voor wie twijfelt een keuze te veel; dan wordt er
+ * niet gekozen maar weggeklikt.
  */
-function Route({ titel, uitleg, knop, naar, uit }) {
+function Route({ titel, uitleg, knop, naar, uit, nadruk = true }) {
   if (uit) return null;
   return (
     <article className="tk-kaart tk-route">
       <h3 className="tk-route-kop">{titel}</h3>
       <p className="tk-route-uitleg">{uitleg}</p>
-      <Link className="tk-knop tk-knop-klein" to={naar}>{knop}</Link>
+      <Link className={`tk-knop tk-knop-klein${nadruk ? "" : " tk-knop-rand"}`} to={naar}>
+        {knop}
+      </Link>
     </article>
   );
 }
@@ -93,7 +101,7 @@ export default function Start() {
     <div className="tk-inhoud">
       <h1 className="tk-kop">Hallo {voornaam(naam, "daar")}</h1>
 
-      <Faceidaanbod />
+      <Faceidaanbod nadruk={voortgang.compleet} />
 
       {uitnodigingscode && (
         <div className="tk-kaart tk-kaart-klaar">
@@ -124,12 +132,14 @@ export default function Start() {
               uitleg="Bereid een gesprek voor of ontdek wat jullie samenwerking helpt."
               knop="Kies een collega"
               naar="/app/samenwerken"
+              nadruk={voortgang.compleet}
             />
             <Route
               titel="Ik zoek hulp bij een taak"
               uitleg="Beschrijf je vraag en verken wie kan meedenken."
               knop="Beschrijf je taak"
               naar="/app/hulp"
+              nadruk={voortgang.compleet}
             />
           </div>
         </section>

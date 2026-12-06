@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { faceidMogelijk, heeftFaceidOpDitToestel, zetFaceidAan } from "../../lib/app/faceid";
 import { magVragen } from "../../lib/app/faceidaanbod";
 
-export default function Faceidaanbod() {
+export default function Faceidaanbod({ nadruk = true }) {
   const [toon, setToon] = useState(false);
   const [bezig, setBezig] = useState(false);
   const [klaar, setKlaar] = useState(false);
@@ -53,7 +53,7 @@ export default function Faceidaanbod() {
           <div className="tk-knoppen">
             <button
               type="button"
-              className="tk-knop tk-knop-klein"
+              className={`tk-knop tk-knop-klein${nadruk ? "" : " tk-knop-rand"}`}
               disabled={bezig}
               onClick={async () => {
                 setFout("");

@@ -93,7 +93,11 @@ export default function Beginscherm() {
 
             {aanbod && !gedaan && (
               <div className="tk-knoppen">
-                <button type="button" className="tk-knop" onClick={zetErop}>
+                {/* Een randknop en geen volle: dit is een instelling onderaan
+                    Ik, en daar staan er twee van onder elkaar. Twee volle
+                    knoppen naast elkaar zeggen allebei "doe mij eerst", en dan
+                    zegt geen van beide nog iets. */}
+                <button type="button" className="tk-knop tk-knop-rand" onClick={zetErop}>
                   Op mijn beginscherm zetten
                 </button>
               </div>
