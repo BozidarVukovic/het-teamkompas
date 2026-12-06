@@ -22,24 +22,26 @@
 /**
  * Kun je een actie vasthouden?
  *
- * Uit in deze versie -- om dezelfde reden als de terugblikvraag: de app kan
- * niemand bereiken. Je zegt "dit ga ik dertig dagen proberen", en daarna is er
- * geen mail, geen melding en geen moment waarop de app er nog iets mee doet.
- * Wie niet uit zichzelf het Ik-scherm opent, ziet zijn eigen voornemen nooit
- * meer terug. Een belofte die alleen bestaat als je hem toevallig opzoekt, is
- * geen belofte.
+ * Dit stond uit, en de reden was goed: de app kon niemand bereiken. Je zei
+ * "dit ga ik dertig dagen proberen", en daarna was er geen mail, geen melding
+ * en geen moment waarop de app er nog iets mee deed. Wie niet uit zichzelf het
+ * Ik-scherm opende, zag zijn eigen voornemen nooit meer terug. Een belofte die
+ * alleen bestaat als je hem toevallig opzoekt, is geen belofte.
  *
- * Deze schakelaar zet beide kanten tegelijk uit: de knop onder een advies en
+ * Die reden is vervallen. Er gaat nu een mail uit zodra een experiment dertig
+ * dagen loopt en er nog geen terugblik op staat; zie functions/terugblikmail.js.
+ * Daarmee komt de app er wél op terug, één keer, op het moment dat het zin
+ * heeft.
+ *
+ * Deze schakelaar zet beide kanten tegelijk aan: de knop onder een advies en
  * het blok op Ik. Los van elkaar is erger dan allebei -- een knop die iets
  * belooft dat nergens meer te zien is, of een leeg blok dat nooit vult.
  *
- * De kleine actie zelf blijft gewoon onder elk advies staan. Die is het
- * advies; het vasthouden was de administratie eromheen.
- *
- * Alles eromheen blijft staan: deze functies, hun tests, de securityregel en
- * wat er al bewaard is. Zet dit op true en het is terug.
+ * Moet hij ooit weer uit, dan kan dat hier, en dan hoort ook die mail uit te
+ * gaan. Een herinnering aan iets dat niet meer te vinden is, is erger dan
+ * geen herinnering.
  */
-export const KAN_VASTHOUDEN = false;
+export const KAN_VASTHOUDEN = true;
 
 /** Een experiment loopt dertig dagen. Lang genoeg om iets te merken, kort genoeg om te overzien. */
 export const LOOPTIJD_DAGEN = 30;

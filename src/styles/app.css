@@ -241,6 +241,38 @@
   padding-bottom: 64px;
 }
 
+/* De kleinste maten op een telefoon.
+   Hierboven staat waarom de schaal niet in zijn geheel omhoog is gegaan: dat
+   is geprobeerd en het werkte averechts. Grotere lopende tekst in dezelfde
+   kaart maakt het voller, niet rustiger. Die bevinding blijft staan, dus de
+   lopende tekst, de koppen en de getallen veranderen hier niet.
+
+   Wat wel een probleem is, is de onderkant van de schaal. Een bijschrift van
+   12,5 pixels is op een telefoon geen bijschrift maar een grijze streep, en
+   juist daar staat waar iets vandaan komt, wie iets kan zien en wat er
+   bewaard wordt. Dat zijn de regels die er het meest toe doen voor iemand die
+   twijfelt of hij dit wel moet invullen.
+
+   Dus alleen de drie kleinste maten, en alleen op een telefoon. De verhouding
+   tot de lopende tekst wordt daarmee kleiner, en dat is precies de bedoeling:
+   het verschil tussen hoofdzaak en bijzaak hoort uit de kleur en de plek te
+   komen, niet uit onleesbaarheid. */
+@media (max-width: 720px) {
+  :root {
+    --tk-t-mini: 12.5px;
+    --tk-t-fijn: 14px;
+    --tk-t-klein: 14.5px;
+  }
+
+  /* Bij een grotere letter hoort meer lucht tussen de regels, anders wordt
+     een voetnoot van drie regels een blok. */
+  .tk-fijn,
+  .tk-voetnoot {
+    line-height: 1.65;
+  }
+}
+
+
 .tk-app * {
   box-sizing: border-box;
 }
