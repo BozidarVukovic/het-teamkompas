@@ -1641,6 +1641,58 @@ a.tk-optie {
   margin-left: 10px;
 }
 
+/* Een lange stand mag de titel niet platdrukken.
+   Gemeten op 390 pixels: een team met een naam als "Test, Eva, Bozi en Nikki"
+   maakte van de stand een blok dat niet wilde krimpen -- flex: 0 0 auto plus
+   nowrap -- en wat overbleef voor de titel was één woord per regel. "Tempo bij
+   besluiten" stond verticaal.
+
+   De stand hoort erbij, maar hij is bijzaak. Op een telefoon gaat hij daarom
+   op een eigen regel onder de titel staan, en op een breed scherm mag hij
+   krimpen in plaats van de titel weg te duwen. De regels staan ná de basis,
+   want bij gelijke specificiteit wint de laatste. */
+.tk-optie-tekst {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 721px) {
+  .tk-optie-stand {
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 720px) {
+  .tk-optie {
+    flex-wrap: wrap;
+  }
+
+  .tk-optie-tekst {
+    flex: 1 1 0;
+  }
+
+  .tk-optie-pijl {
+    order: 2;
+  }
+
+  .tk-optie-stand {
+    order: 3;
+    flex: 1 0 100%;
+    /* Inspringen tot waar de titel begint: het nummer is 18 breed en de rij
+       heeft 12 ruimte tussen de kolommen. Zonder dit begint de stand onder
+       het nummer en lijkt hij bij de rij erboven te horen. */
+    margin-left: 30px;
+    white-space: normal;
+  }
+
+  /* De pijl stond met tien pixels links van zich naast de stand. Nu staan ze
+     niet meer naast elkaar, dus die ruimte hoort weg. */
+  .tk-optie-stand + .tk-optie-pijl {
+    margin-left: 0;
+  }
+}
+
 /* Je collega's als bollen met hun naam eronder.
    Het startscherm verwees eerst naar dezelfde plekken als het menu. Dit is wat
    het menu niet kan geven: de mensen zelf, met één tik naar het advies. */
