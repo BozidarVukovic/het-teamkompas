@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { ButtonLink, Card, Eyebrow, PageShell, Section } from "../../components/design-system";
 import KompasDot from "../../components/shared/KompasDot";
 import { SEO_PAGINAS } from "../../content/seoPaginas";
+import Faq from "../../components/shared/Faq";
 
 // Pagina /high-performing-team, november 2026.
 //
@@ -179,9 +180,7 @@ export default function HighPerformingTeam() {
       <Section>
         <div className="tk-section-heading"><Eyebrow>Veelgestelde vragen</Eyebrow><h2 className="tk-heading-lg">Vragen over high performing teams</h2></div>
         <div style={{ display: "grid", gap: 12, maxWidth: 860 }}>
-          {faqs.map(([vraag, antwoord]) => (
-            <Card key={vraag}><h3>{vraag}</h3><p>{antwoord}</p></Card>
-          ))}
+          <Faq items={faqs} />
         </div>
       </Section>
 

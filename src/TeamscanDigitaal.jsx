@@ -7,6 +7,7 @@ import { sendTeamscanConfirmationEmail } from "./email";
 import { getCurrentPageInfo } from "./contactMetadata";
 import { LerendTeamBijdrage } from "./components/teamontwikkeling/LerendTeam";
 import { SEO_PAGINAS } from "./content/seoPaginas";
+import Faq from "./components/shared/Faq";
 
 const C = {
   donker: "#0D1B2A",
@@ -146,7 +147,6 @@ const TEAMSCAN_FAQ = [
 export default function TeamscanDigitaal() {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const [openFaq, setOpenFaq] = useState(null);
   const aanvraagRef = useRef(null);
   const pageViewTrackedRef = useRef(false);
   const formStartTrackedRef = useRef(false);
@@ -835,24 +835,7 @@ export default function TeamscanDigitaal() {
             <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: C.teal, marginBottom: 10 }}>Veelgestelde vragen</div>
             <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 26px" }}>Vragen over de online Teamscan</h2>
             <div style={{ display: "grid", gap: 10 }}>
-              {TEAMSCAN_FAQ.map(([vraag, antwoord], i) => (
-                <div key={i} style={{ border: `1px solid ${C.lijn}`, borderRadius: 16, overflow: "hidden", background: C.wit }}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    aria-expanded={openFaq === i}
-                    style={{ width: "100%", background: openFaq === i ? C.licht : C.wit, border: "none", padding: "17px 20px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, cursor: "pointer", fontFamily: "inherit" }}
-                  >
-                    <span style={{ fontSize: 16, fontWeight: 800, color: C.donker, lineHeight: 1.4 }}>{vraag}</span>
-                    <span aria-hidden="true" style={{ fontSize: 20, color: C.teal, fontWeight: 800, flexShrink: 0, transform: openFaq === i ? "rotate(45deg)" : "none", transition: "transform .2s" }}>+</span>
-                  </button>
-                  {openFaq === i && (
-                    <div style={{ padding: "4px 20px 18px", background: C.licht }}>
-                      <p style={{ fontSize: 15, lineHeight: 1.8, color: C.sub, margin: 0 }}>{antwoord}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
+              <Faq items={TEAMSCAN_FAQ} />
             </div>
             <p style={{ fontSize: 15, lineHeight: 1.8, color: C.sub, marginTop: 22 }}>
               Wil je de scan combineren met een begeleide dag? Bekijk hoe je{" "}

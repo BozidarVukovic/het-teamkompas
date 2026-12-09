@@ -389,3 +389,30 @@ a { color: inherit; }
 .tk-schema-zone--comfort { background: #e6eff8; border-color: #b4cde6; }
 .tk-schema-zone--apathie { background: var(--tk-color-bg); }
 @media (max-width: 600px) { .tk-schema-zone { padding: 14px; min-height: 0; } .tk-schema-zone strong { font-size: 16px; } .tk-schema-zone span { font-size: 14px; } }
+
+/* Veelgestelde vragen (components/shared/Faq.jsx) */
+.tk-faq { display: grid; gap: 10px; max-width: 860px; }
+.tk-faq__item { border: 1px solid var(--tk-color-border); border-radius: 14px; background: #fff; transition: border-color .18s ease, box-shadow .18s ease; }
+.tk-faq__item:hover { border-color: color-mix(in srgb, var(--tk-color-teal), white 55%); }
+.tk-faq__item[open] { border-color: var(--tk-color-teal); box-shadow: 0 6px 20px rgba(13,27,42,.05); }
+.tk-faq__vraag { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 22px; cursor: pointer; list-style: none; font-size: 17px; font-weight: 700; line-height: 1.4; color: var(--tk-color-ink); border-radius: 14px; }
+.tk-faq__vraag::-webkit-details-marker, .tk-faq__vraag::marker { display: none; content: ""; }
+.tk-faq__vraag:focus-visible { outline: 3px solid rgba(15,118,110,.35); outline-offset: 2px; }
+.tk-faq__teken { position: relative; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: rgba(15,118,110,.08); }
+.tk-faq__teken::before, .tk-faq__teken::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 2px; background: var(--tk-color-teal); transition: transform .2s ease; }
+.tk-faq__teken::after { transform: rotate(90deg); }
+.tk-faq__item[open] .tk-faq__teken::after { transform: rotate(0deg); }
+.tk-faq__antwoord { padding: 0 22px 20px; color: var(--tk-color-muted); font-size: 16px; line-height: 1.75; }
+.tk-faq__antwoord > :first-child { margin-top: 0; }
+.tk-faq__antwoord > :last-child { margin-bottom: 0; }
+.tk-faq__antwoord p { margin: 0 0 10px; }
+.tk-faq--donker .tk-faq__item { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.12); }
+.tk-faq--donker .tk-faq__item:hover { border-color: rgba(255,255,255,.24); }
+.tk-faq--donker .tk-faq__item[open] { border-color: rgba(45,212,191,.5); box-shadow: none; }
+.tk-faq--donker .tk-faq__vraag { color: #fff; }
+.tk-faq--donker .tk-faq__teken { background: rgba(255,255,255,.08); }
+.tk-faq--donker .tk-faq__teken::before, .tk-faq--donker .tk-faq__teken::after { background: #5eead4; }
+.tk-faq--donker .tk-faq__antwoord { color: rgba(255,255,255,.76); }
+@media (max-width: 640px) { .tk-faq__vraag { padding: 16px 18px; font-size: 16px; } .tk-faq__antwoord { padding: 0 18px 18px; font-size: 15.5px; } }
+@media (prefers-reduced-motion: reduce) { .tk-faq__item, .tk-faq__teken::before, .tk-faq__teken::after { transition: none; } }
+@media print { .tk-faq__item { break-inside: avoid; } .tk-faq__teken { display: none; } }

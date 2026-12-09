@@ -3,6 +3,7 @@ import { ButtonLink, Card, Eyebrow, PageShell, Section } from "../../components/
 import KompasDot from "../../components/shared/KompasDot";
 import { EigenaarschapPatroon } from "../../components/shared/KennisSchemas";
 import { SEO_PAGINAS } from "../../content/seoPaginas";
+import Faq from "../../components/shared/Faq";
 
 const SEO = SEO_PAGINAS.eigenaarschap;
 
@@ -407,12 +408,7 @@ export default function EigenaarschapInTeams() {
       <Section id="faq" className="tk-jdr-band">
         <div className="tk-section-heading"><Eyebrow>Veelgestelde vragen</Eyebrow><h2 className="tk-heading-lg">Veelgestelde vragen over eigenaarschap</h2></div>
         <div className="tk-grid" style={{ maxWidth: 860 }}>
-          {faqs.map(([q, a]) => (
-            <details key={q} className="tk-card" style={{ padding: "18px 22px" }}>
-              <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--tk-color-ink)", fontSize: 17, lineHeight: 1.4 }}>{q}</summary>
-              <p style={{ margin: "12px 0 0", color: "var(--tk-color-muted)", lineHeight: 1.75 }}>{a}</p>
-            </details>
-          ))}
+          <Faq items={faqs} />
         </div>
       </Section>
 

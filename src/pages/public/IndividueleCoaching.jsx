@@ -18,6 +18,7 @@ import { LerendTeamBijdrage } from "../../components/teamontwikkeling/LerendTeam
 import { useKennismaking } from "../../lib/kennismaking";
 import { PUB } from "../../styles/tokens";
 import { donkerVlak, binnen, kop, bovenregel, oranjeKnop, omlijndeKnop } from "./Sprekers";
+import Faq from "../../components/shared/Faq";
 
 const HERKENBAAR = [
   "Je team functioneert op zich goed, en jij loopt tegen je eigen manier van sturen aan.",
@@ -237,12 +238,7 @@ export default function IndividueleCoaching() {
             <div style={bovenregel}>Veelgestelde vragen</div>
             <h2 style={{ ...kop, marginBottom: 26 }}>Praktische vragen over individuele coaching</h2>
             <div style={{ display: "grid", gap: 14 }}>
-              {FAQ.map(([vraag, antwoord]) => (
-                <details key={vraag} style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 14, padding: "18px 22px" }}>
-                  <summary style={{ fontSize: 17, fontWeight: 700, color: PUB.wit, cursor: "pointer", listStyle: "revert" }}>{vraag}</summary>
-                  <p style={{ fontSize: 16, lineHeight: 1.72, color: "rgba(255,255,255,0.76)", margin: "12px 0 0" }}>{antwoord}</p>
-                </details>
-              ))}
+              <Faq items={FAQ} variant="donker" />
             </div>
           </div>
         </section>

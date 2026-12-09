@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { ButtonLink, Card, Eyebrow, PageShell, Section } from "../../components/design-system";
 import KompasDot from "../../components/shared/KompasDot";
+import Faq from "../../components/shared/Faq";
 
 const ROUTE = "/kennis/impact-van-een-teamdag";
 const IMAGE = "https://www.mijnteamkompas.nl/teamkompas-samen-richting.jpg";
@@ -338,12 +339,7 @@ export default function ImpactVanEenTeamdag() {
       <Section id="faq" className="tk-jdr-band">
         <div className="tk-section-heading"><Eyebrow>Veelgestelde vragen</Eyebrow><h2 className="tk-heading-lg">Veelgestelde vragen over impact en borging</h2></div>
         <div className="tk-grid" style={{ maxWidth: 860 }}>
-          {faqs.map(([q, a]) => (
-            <details key={q} className="tk-card" style={{ padding: "18px 22px" }}>
-              <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--tk-color-ink)", fontSize: 17, lineHeight: 1.4 }}>{q}</summary>
-              <p style={{ margin: "12px 0 0", color: "var(--tk-color-muted)", lineHeight: 1.75 }}>{a}</p>
-            </details>
-          ))}
+          <Faq items={faqs} />
         </div>
       </Section>
 

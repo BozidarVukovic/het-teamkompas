@@ -9,6 +9,7 @@ import { trackEvent } from "../../lib/analytics";
 import { bepaalHerkomst, vorigeInternePagina } from "../../lib/herkomst";
 import { useKennismaking } from "../../lib/kennismaking";
 import { PUB } from "../../styles/tokens";
+import Faq from "../../components/shared/Faq";
 
 // Aanbodpagina /samenwerken-met-ai, november 2026.
 //
@@ -214,12 +215,7 @@ export default function SamenwerkenMetAi() {
             <div style={label}>Veelgestelde vragen</div>
             <h2 style={kop}>Vragen over samenwerken met AI</h2>
             <div style={{ display: "grid", gap: 12 }}>
-              {faqs.map(([vraag, antwoord]) => (
-                <details key={vraag} style={{ background: PUB.licht, border: `1px solid ${PUB.lijn}`, borderRadius: 14, padding: "16px 20px" }}>
-                  <summary style={{ cursor: "pointer", fontSize: 17, fontWeight: 800, minHeight: 28 }}>{vraag}</summary>
-                  <p style={{ margin: "12px 0 0", fontSize: 15, lineHeight: 1.75, color: PUB.sub }}>{antwoord}</p>
-                </details>
-              ))}
+              <Faq items={faqs} />
             </div>
           </div>
         </section>

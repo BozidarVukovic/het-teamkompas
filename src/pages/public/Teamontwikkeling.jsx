@@ -4,6 +4,7 @@ import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { PUB } from "../../styles/tokens";
 import { ButtonLink, Card, Eyebrow, PageShell, Section } from "../../components/design-system";
+import Faq from "../../components/shared/Faq";
 
 export default function Teamontwikkeling() {
     const registreerEvent = async (event) => {
@@ -475,7 +476,7 @@ export default function Teamontwikkeling() {
     </div>
 
     <div style={{ display: "grid", gap: 14 }}>
-      {[
+      <Faq items={[
         {
           vraag: "Is dit hetzelfde als een teamdag?",
           antwoord:
@@ -496,39 +497,7 @@ export default function Teamontwikkeling() {
           antwoord:
             "Ja. Juist klein beginnen werkt vaak het beste. Een eerste scan of verkennend gesprek kan al veel richting geven.",
         },
-      ].map((item) => (
-        <details
-          key={item.vraag}
-          style={{
-            background: "white",
-            border: `1px solid ${PUB.border}`,
-            borderRadius: 22,
-            padding: "20px 22px",
-            boxShadow: "0 14px 35px rgba(15,23,42,.05)",
-          }}
-        >
-          <summary
-            style={{
-              cursor: "pointer",
-              fontWeight: 900,
-              fontSize: 18,
-              color: PUB.navy,
-            }}
-          >
-            {item.vraag}
-          </summary>
-          <p
-            style={{
-              margin: "14px 0 0",
-              color: PUB.muted,
-              lineHeight: 1.65,
-              fontSize: 16,
-            }}
-          >
-            {item.antwoord}
-          </p>
-        </details>
-      ))}
+      ]} />
     </div>
   </div>
 

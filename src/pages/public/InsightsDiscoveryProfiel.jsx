@@ -8,6 +8,7 @@ import { useIsMobile } from "../../components/shared/hooks";
 import { LerendTeamBijdrage } from "../../components/teamontwikkeling/LerendTeam";
 import { ButtonLink, Card, Eyebrow, Field, PageShell, Section } from "../../components/design-system";
 import { getCurrentPageInfo } from "../../contactMetadata";
+import Faq from "../../components/shared/Faq";
 
 const initialForm = {
   naam: "",
@@ -309,6 +310,6 @@ export default function InsightsDiscoveryProfiel() {
 
     <LerendTeamBijdrage isMobile={isMobile} tekst={"Een Insights Discovery-profiel geeft taal voor communicatievoorkeuren, zelfinzicht en gedrag onder druk. Het profiel zegt niet hoe je bent, maar helpt bij de vraag welk gedrag een situatie vraagt en wat je wilt oefenen. Daar kan een team daarna in het dagelijks werk op terugkomen."} />
 
-    <Section style={{ background: PUB.licht }}><Eyebrow>FAQ</Eyebrow><h2 className="tk-heading-lg">Veelgestelde vragen</h2><div style={{ display: "grid", gap: 14, marginTop: 26 }}>{faqItems.map(([vraag, antwoord])=><details key={vraag} style={{ background: "white", border: `1px solid ${PUB.border}`, borderRadius: 22, padding: "20px 22px" }}><summary style={{ cursor: "pointer", fontWeight: 900, fontSize: 18 }}>{vraag}</summary><p style={{ color: PUB.muted, lineHeight: 1.7 }}>{antwoord}</p></details>)}</div></Section>
+    <Section style={{ background: PUB.licht }}><Eyebrow>FAQ</Eyebrow><h2 className="tk-heading-lg">Veelgestelde vragen</h2><div style={{ display: "grid", gap: 14, marginTop: 26 }}><Faq items={faqItems} /></div></Section>
   </PageShell>;
 }

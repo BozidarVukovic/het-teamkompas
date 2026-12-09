@@ -137,6 +137,7 @@ import {
   orderBy,
   serverTimestamp,
 } from "firebase/firestore";
+import Faq from "./components/shared/Faq";
 
 // ─────────────────────────────────────────────
 // DESIGN TOKENS
@@ -661,47 +662,6 @@ function NavBar({ isMobile, onLoginClick, openModal }) {
   );
 }
 
-function SeoFaqItem({ vraag, antwoord, isMobile }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div
-      style={{
-        background: open ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.04)",
-        border: `1px solid ${open ? "rgba(0,168,150,0.24)" : "rgba(255,255,255,0.08)"}`,
-        borderRadius: 12,
-        overflow: "hidden",
-        transition: "all 0.2s ease",
-      }}
-    >
-      <button
-        onClick={() => setOpen(!open)}
-        style={{
-          width: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 16,
-          background: "transparent",
-          border: "none",
-          color: PUB.wit,
-          padding: isMobile ? "16px 18px" : "18px 22px",
-          textAlign: "left",
-          cursor: "pointer",
-        }}
-      >
-        <span style={{ fontSize: isMobile ? 15 : 16, fontWeight: 600, lineHeight: 1.45 }}>{vraag}</span>
-        <span style={{ color: PUB.teal, fontSize: 22, lineHeight: 1, flexShrink: 0 }}>{open ? "−" : "+"}</span>
-      </button>
-      {open && (
-        <div style={{ padding: isMobile ? "0 18px 18px" : "0 22px 20px", fontSize: 14, color: "rgba(255,255,255,0.7)", lineHeight: 1.75 }}>
-          {antwoord}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function InsightDiscoveryLandingSection({ isMobile, openModal }) {
   const voordelen = [
     "Meer begrip voor verschillen in communicatiestijl en werkvoorkeur.",
@@ -865,9 +825,7 @@ function InsightDiscoveryLandingSection({ isMobile, openModal }) {
             </p>
           </Fade>
           <div style={{ display: "grid", gap: 12 }}>
-            {faqs.map(([vraag, antwoord]) => (
-              <SeoFaqItem key={vraag} vraag={vraag} antwoord={antwoord} isMobile={isMobile} />
-            ))}
+            <Faq items={faqs} variant="donker" />
           </div>
           <Fade delay={0.1}>
             <div style={{ marginTop: 30, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 12 }}>
@@ -9837,12 +9795,7 @@ function TeamontwikkelingSeoLandingspagina({ onLoginClick = () => {} }) {
               <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>Kort antwoord op vragen die vaak leven bij leidinggevenden, HR en teams die een eerste stap willen zetten.</p>
             </Fade>
             <div style={{ display: "grid", gap: 12 }}>
-              {faqs.map(([vraag, antwoord]) => (
-                <details key={vraag} style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderRadius: 16, padding: "18px 20px", boxShadow: "none" }}>
-                  <summary style={{ cursor: "pointer", fontSize: 17, fontWeight: 850, color: PUB.donker }}>{vraag}</summary>
-                  <p style={{ margin: "12px 0 0", fontSize: 15, lineHeight: 1.75, color: PUB.sub }}>{antwoord}</p>
-                </details>
-              ))}
+              <Faq items={faqs} />
             </div>
           </div>
         </section>
@@ -10159,7 +10112,6 @@ function TeamcoachingPage() {
 
 function PsychologischeVeiligheidPage() {
   const [modalOpen, setModalOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState(null);
   const isMobile = useIsMobile();
   const openModal = () => setModalOpen(true);
   // De knop in de menubalk opent dit venster in plaats van weg te navigeren
@@ -10718,23 +10670,7 @@ function PsychologischeVeiligheidPage() {
               Veelgestelde vragen over psychologische veiligheid in teams
             </h2>
             <div style={{ display: "grid", gap: 10 }}>
-              {faqs.map(([vraag, antwoord], i) => (
-                <div key={i} style={{ border: `1px solid ${PUB.lijn}`, borderRadius: 16, overflow: "hidden" }}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    style={{ width: "100%", background: openFaq === i ? PUB.licht : PUB.wit, border: "none", padding: "18px 22px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, cursor: "pointer", fontFamily: "inherit" }}
-                  >
-                    <span style={{ fontSize: 16, fontWeight: 700, color: PUB.donker, lineHeight: 1.4 }}>{vraag}</span>
-                    <span style={{ fontSize: 20, color: PUB.teal, fontWeight: 700, flexShrink: 0, transform: openFaq === i ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</span>
-                  </button>
-                  {openFaq === i && (
-                    <div style={{ padding: "6px 22px 20px", background: PUB.licht }}>
-                      <p style={{ fontSize: 15, lineHeight: 1.8, color: PUB.sub, margin: 0 }}>{antwoord}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
+              <Faq items={faqs} />
             </div>
           </div>
         </section>
@@ -10777,7 +10713,6 @@ function PsychologischeVeiligheidPage() {
 
 function SocialeVeiligheidPage() {
   const [modalOpen, setModalOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState(null);
   const isMobile = useIsMobile();
   const openModal = () => setModalOpen(true);
   // De knop in de menubalk opent dit venster in plaats van weg te navigeren
@@ -11140,23 +11075,7 @@ function SocialeVeiligheidPage() {
               Veelgestelde vragen over sociale veiligheid in teams
             </h2>
             <div style={{ display: "grid", gap: 10 }}>
-              {faqs.map(([vraag, antwoord], i) => (
-                <div key={i} style={{ border: `1px solid ${PUB.lijn}`, borderRadius: 16, overflow: "hidden" }}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    style={{ width: "100%", background: openFaq === i ? PUB.wit : PUB.licht, border: "none", padding: "18px 22px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, cursor: "pointer", fontFamily: "inherit" }}
-                  >
-                    <span style={{ fontSize: 16, fontWeight: 700, color: PUB.donker, lineHeight: 1.4 }}>{vraag}</span>
-                    <span style={{ fontSize: 20, color: PUB.teal, fontWeight: 700, flexShrink: 0, transform: openFaq === i ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</span>
-                  </button>
-                  {openFaq === i && (
-                    <div style={{ padding: "6px 22px 20px", background: PUB.wit }}>
-                      <p style={{ fontSize: 15, lineHeight: 1.8, color: PUB.sub, margin: 0 }}>{antwoord}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
+              <Faq items={faqs} />
             </div>
           </div>
         </section>
@@ -11199,7 +11118,6 @@ function SocialeVeiligheidPage() {
 
 function BovenOnderstroomPage() {
   const [modalOpen, setModalOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const isMobile = useIsMobile();
   const openModal = () => setModalOpen(true);
@@ -11607,23 +11525,7 @@ function BovenOnderstroomPage() {
               Veelgestelde vragen over boven- en onderstroom
             </h2>
             <div style={{ display: "grid", gap: 10 }}>
-              {faqs.map(([vraag, antwoord], i) => (
-                <div key={i} style={{ border: `1px solid ${PUB.lijn}`, borderRadius: 16, overflow: "hidden" }}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    style={{ width: "100%", background: openFaq === i ? PUB.licht : PUB.wit, border: "none", padding: "18px 22px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, cursor: "pointer", fontFamily: "inherit" }}
-                  >
-                    <span style={{ fontSize: 16, fontWeight: 700, color: PUB.donker, lineHeight: 1.4 }}>{vraag}</span>
-                    <span style={{ fontSize: 20, color: PUB.teal, fontWeight: 700, flexShrink: 0, transform: openFaq === i ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</span>
-                  </button>
-                  {openFaq === i && (
-                    <div style={{ padding: "6px 22px 20px", background: PUB.licht }}>
-                      <p style={{ fontSize: 15, lineHeight: 1.8, color: PUB.sub, margin: 0 }}>{antwoord}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
+              <Faq items={faqs} />
             </div>
           </div>
         </section>
@@ -11694,7 +11596,6 @@ function BovenOnderstroomPage() {
 
 function BreinEnSamenwerkingPage() {
   const [modalOpen, setModalOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState(null);
   const isMobile = useIsMobile();
   const openModal = () => setModalOpen(true);
   // De knop in de menubalk opent dit venster in plaats van weg te navigeren
@@ -12073,23 +11974,7 @@ function BreinEnSamenwerkingPage() {
               Veelgestelde vragen over brein en samenwerking
             </h2>
             <div style={{ display: "grid", gap: 10 }}>
-              {faqs.map(([vraag, antwoord], i) => (
-                <div key={i} style={{ border: `1px solid ${PUB.lijn}`, borderRadius: 16, overflow: "hidden" }}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    style={{ width: "100%", background: openFaq === i ? PUB.wit : PUB.licht, border: "none", padding: "18px 22px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, cursor: "pointer", fontFamily: "inherit" }}
-                  >
-                    <span style={{ fontSize: 16, fontWeight: 700, color: PUB.donker, lineHeight: 1.4 }}>{vraag}</span>
-                    <span style={{ fontSize: 20, color: PUB.teal, fontWeight: 700, flexShrink: 0, transform: openFaq === i ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</span>
-                  </button>
-                  {openFaq === i && (
-                    <div style={{ padding: "6px 22px 20px", background: PUB.wit }}>
-                      <p style={{ fontSize: 15, lineHeight: 1.8, color: PUB.sub, margin: 0 }}>{antwoord}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
+              <Faq items={faqs} />
             </div>
           </div>
         </section>
@@ -12132,7 +12017,6 @@ function BreinEnSamenwerkingPage() {
 
 function KleineExperimentenPage() {
   const [modalOpen, setModalOpen] = useState(false);
-  const [openFaq, setOpenFaq] = useState(null);
   const isMobile = useIsMobile();
   const openModal = () => setModalOpen(true);
   // De knop in de menubalk opent dit venster in plaats van weg te navigeren
@@ -12564,23 +12448,7 @@ function KleineExperimentenPage() {
               Veelgestelde vragen over kleine experimenten
             </h2>
             <div style={{ display: "grid", gap: 10 }}>
-              {faqs.map(([vraag, antwoord], i) => (
-                <div key={i} style={{ border: `1px solid ${PUB.lijn}`, borderRadius: 16, overflow: "hidden" }}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    style={{ width: "100%", background: openFaq === i ? PUB.wit : PUB.licht, border: "none", padding: "18px 22px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, cursor: "pointer", fontFamily: "inherit" }}
-                  >
-                    <span style={{ fontSize: 16, fontWeight: 700, color: PUB.donker, lineHeight: 1.4 }}>{vraag}</span>
-                    <span style={{ fontSize: 20, color: PUB.teal, fontWeight: 700, flexShrink: 0, transform: openFaq === i ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</span>
-                  </button>
-                  {openFaq === i && (
-                    <div style={{ padding: "6px 22px 20px", background: PUB.wit }}>
-                      <p style={{ fontSize: 15, lineHeight: 1.8, color: PUB.sub, margin: 0 }}>{antwoord}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
+              <Faq items={faqs} />
             </div>
           </div>
         </section>
@@ -12830,7 +12698,7 @@ function TeamdagPage() {
         <LerendTeamBijdrage isMobile={isMobile} tekst={"Een goede teamdag eindigt niet met een lijst inzichten, maar met een gezamenlijk ontwikkeldoel, een paar concrete afspraken en één of twee kleine experimenten. Na een paar weken kijkt het team samen terug: wat werkte, wat houden we vast en wat passen we aan?"} />
 
         <section style={sectionStyle()}>
-          <div style={{ maxWidth: 980, margin: "0 auto" }}><div style={{ marginBottom: 28 }}><div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Veelgestelde vragen</div><h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: 0 }}>FAQ over een teamdag organiseren</h2></div><div style={{ display: "grid", gap: 14 }}>{faqs.map(([vraag, antwoord]) => <details key={vraag} style={{ background: PUB.licht, border: `1px solid ${PUB.lijn}`, borderRadius: 16, padding: "18px 20px" }}><summary style={{ cursor: "pointer", fontWeight: 900, fontSize: 17 }}>{vraag}</summary><p style={{ color: PUB.sub, lineHeight: 1.75, marginBottom: 0 }}>{antwoord}</p></details>)}</div></div>
+          <div style={{ maxWidth: 980, margin: "0 auto" }}><div style={{ marginBottom: 28 }}><div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Veelgestelde vragen</div><h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: 0 }}>FAQ over een teamdag organiseren</h2></div><div style={{ display: "grid", gap: 14 }}><Faq items={faqs} /></div></div>
         </section>
 
         <section style={{ padding: isMobile ? "58px 22px" : "88px 60px", background: PUB.donker, color: PUB.wit, textAlign: "center" }}>
