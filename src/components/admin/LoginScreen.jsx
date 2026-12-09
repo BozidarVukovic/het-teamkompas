@@ -2,6 +2,7 @@ import { useState } from "react";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { auth, ADMIN_EMAILS } from "../../lib/firebase";
 import { ADM, PUB } from "../../styles/tokens";
+import Icoon from "../shared/Icoon";
 export default function LoginScreen({ onLogin, onBack }) {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
@@ -96,7 +97,7 @@ export default function LoginScreen({ onLogin, onBack }) {
               boxShadow: "0 0 24px rgba(0,168,150,0.4)",
             }}
           >
-            🧭
+            <Icoon naam="kompas" kleur="#fff" />
           </div>
           <div style={{ fontSize: 20, fontWeight: 700, color: ADM.white, marginBottom: 4 }}>
             Mijn Teamkompas

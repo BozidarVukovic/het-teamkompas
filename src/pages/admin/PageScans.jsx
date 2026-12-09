@@ -19,6 +19,7 @@ import {
 import { db } from "../../lib/firebase";
 import { ADM } from "../../styles/tokens";
 import { getScanTemplate } from "../../data/scanData";
+import Icoon from "../../components/shared/Icoon";
 
 export default function PageScans({ ScanResultaten, exporteerScanAlsCsv }) {
   const [lijsten,    setLijsten]    = useState([]);
@@ -143,7 +144,7 @@ export default function PageScans({ ScanResultaten, exporteerScanAlsCsv }) {
           backdropFilter:"blur(6px)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
           <div style={{background:ADM.navy,border:`1px solid ${ADM.border}`,borderRadius:16,
             padding:"32px",maxWidth:420,width:"100%",boxShadow:"0 40px 100px rgba(0,0,0,0.6)"}}>
-            <div style={{fontSize:32,marginBottom:16,textAlign:"center"}}>🗑️</div>
+            <div style={{fontSize:32,marginBottom:16,textAlign:"center",color:ADM.orange}}><Icoon naam="prullenbak" /></div>
             <div style={{fontSize:17,fontWeight:700,color:ADM.white,marginBottom:8,textAlign:"center"}}>
               Scan verwijderen?
             </div>
@@ -153,7 +154,7 @@ export default function PageScans({ ScanResultaten, exporteerScanAlsCsv }) {
             {antwoordenVoor(teVerwijderen.id).length > 0 && (
               <div style={{fontSize:12,color:ADM.orange,background:"rgba(243,156,18,0.1)",
                 padding:"10px 14px",borderRadius:8,marginBottom:16,textAlign:"center"}}>
-                ⚠️ Deze scan heeft {antwoordenVoor(teVerwijderen.id).length} ingevulde antwoorden. Die blijven bewaard in Firestore.
+                <Icoon naam="waarschuwing" style={{marginRight:6}} />Deze scan heeft {antwoordenVoor(teVerwijderen.id).length} ingevulde antwoorden. Die blijven bewaard in Firestore.
               </div>
             )}
             <div style={{display:"flex",gap:10,marginTop:20}}>
@@ -228,18 +229,18 @@ export default function PageScans({ ScanResultaten, exporteerScanAlsCsv }) {
                     )}
                   </div>
                   <div style={{fontSize:12,color:ADM.muted,marginBottom:10}}>
-                    🏢 {lijst.klant} · 📅 {lijst.aangemaakt} · {(lijst.stellingen||[]).length} stellingen
+                    <Icoon naam="gebouw" style={{marginRight:4}} />{lijst.klant} · <Icoon naam="kalender" style={{marginRight:4}} />{lijst.aangemaakt} · {(lijst.stellingen||[]).length} stellingen
                   </div>
 
                   {/* Responsstatus */}
                   <div style={{display:"flex",gap:14,marginBottom:12,flexWrap:"wrap"}}>
                     <span style={{fontSize:12,color:ADM.muted}}>
                       <span style={{display:"inline-block",width:7,height:7,borderRadius:"50%",background:mwResp.length>=5?ADM.green:mwResp.length>0?ADM.orange:ADM.border,marginRight:5}}/>
-                      👥 Medewerkers: <strong style={{color:ADM.white}}>{mwResp.length}</strong>{mwResp.length<5?<span style={{color:ADM.orange}}> (min. 5)</span>:null}
+                      <Icoon naam="team" style={{marginRight:4}} />Medewerkers: <strong style={{color:ADM.white}}>{mwResp.length}</strong>{mwResp.length<5?<span style={{color:ADM.orange}}> (min. 5)</span>:null}
                     </span>
                     <span style={{fontSize:12,color:ADM.muted}}>
                       <span style={{display:"inline-block",width:7,height:7,borderRadius:"50%",background:mgResp.length>=1?ADM.green:ADM.border,marginRight:5}}/>
-                      👔 Manager: <strong style={{color:ADM.white}}>{mgResp.length}</strong>{mgResp.length===0?<span style={{color:ADM.orange}}> (nog niet)</span>:null}
+                      <Icoon naam="leidinggevende" style={{marginRight:4}} />Manager: <strong style={{color:ADM.white}}>{mgResp.length}</strong>{mgResp.length===0?<span style={{color:ADM.orange}}> (nog niet)</span>:null}
                     </span>
                   </div>
 
@@ -250,19 +251,19 @@ export default function PageScans({ ScanResultaten, exporteerScanAlsCsv }) {
                         color:gekopieerd===`${lijst.id}_medewerker`?ADM.green:"#5A8C3C",
                         border:`1px solid ${gekopieerd===`${lijst.id}_medewerker`?"rgba(46,204,113,0.4)":"rgba(90,140,60,0.3)"}`,
                         borderRadius:6,padding:"7px 12px",fontSize:12,cursor:"pointer",fontWeight:600}}>
-                      {gekopieerd===`${lijst.id}_medewerker` ? "✓ Gekopieerd!" : "🔗 Link medewerkers"}
+                      {gekopieerd===`${lijst.id}_medewerker` ? "✓ Gekopieerd!" : <><Icoon naam="link" style={{marginRight:4}} />Link medewerkers</>}
                     </button>
                     <button onClick={()=>kopieerLink(lijst.id,"manager")}
                       style={{background:gekopieerd===`${lijst.id}_manager`?"rgba(46,204,113,0.15)":"rgba(107,78,158,0.12)",
                         color:gekopieerd===`${lijst.id}_manager`?ADM.green:"#6B4E9E",
                         border:`1px solid ${gekopieerd===`${lijst.id}_manager`?"rgba(46,204,113,0.4)":"rgba(107,78,158,0.3)"}`,
                         borderRadius:6,padding:"7px 12px",fontSize:12,cursor:"pointer",fontWeight:600}}>
-                      {gekopieerd===`${lijst.id}_manager` ? "✓ Gekopieerd!" : "🔗 Link manager"}
+                      {gekopieerd===`${lijst.id}_manager` ? "✓ Gekopieerd!" : <><Icoon naam="link" style={{marginRight:4}} />Link manager</>}
                     </button>
                     <button onClick={()=>setGeselecteerd(lijst)}
                       style={{background:"rgba(255,255,255,0.05)",color:ADM.muted,border:`1px solid ${ADM.border}`,
                         borderRadius:6,padding:"7px 12px",fontSize:12,cursor:"pointer"}}>
-                      📊 Resultaten ({resp.length})
+                      <Icoon naam="grafiek" style={{marginRight:4}} />Resultaten ({resp.length})
                     </button>
                     <button onClick={()=>exporteerScanAlsCsv(lijst, resp)} disabled={resp.length === 0}
                       style={{background:resp.length === 0 ? "rgba(255,255,255,0.03)" : "rgba(0,168,150,0.12)",
@@ -271,12 +272,12 @@ export default function PageScans({ ScanResultaten, exporteerScanAlsCsv }) {
                         borderRadius:6,padding:"7px 12px",fontSize:12,
                         cursor:resp.length === 0 ? "not-allowed" : "pointer",fontWeight:600}}
                       title={resp.length === 0 ? "Nog geen respondenten" : "Download alle antwoorden als CSV"}>
-                      ⬇ CSV-export
+                      <Icoon naam="download" style={{marginRight:4}} />CSV-export
                     </button>
                     <button onClick={()=>setTeVerwijderen(lijst)}
                       style={{background:"rgba(231,76,60,0.1)",color:ADM.red,border:`1px solid rgba(231,76,60,0.25)`,
                         borderRadius:6,padding:"7px 12px",fontSize:12,cursor:"pointer",fontWeight:600}}>
-                      🗑️ Verwijderen
+                      <Icoon naam="prullenbak" style={{marginRight:4}} />Verwijderen
                     </button>
                   </div>
                 </div>

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { DOMEINEN, contenttype, tagLabel, tijdLabel } from "../../data/kennisbank/taxonomie";
 import { trackEvent } from "../../lib/analytics";
+import Icoon from "../shared/Icoon";
 
 const VORM_LABEL = { individueel: "Individueel", samen: "Met het team", beide: "Alleen of samen" };
 
@@ -41,7 +42,7 @@ export default function ResultaatKaart({ resultaat, favoriet = false, onFavoriet
   return (
     <article className="kb-kaart" style={{ "--kb-accent": accentKleur(item) }} aria-labelledby={"kb-titel-" + item.id}>
       <div className="kb-kaart-kop">
-        <span className="kb-type"><span aria-hidden="true">{soort.icoon}</span>{soort.label}</span>
+        <span className="kb-type"><Icoon naam={soort.icoon} />{soort.label}</span>
       </div>
       <h3 id={"kb-titel-" + item.id}>
         {extern
@@ -51,8 +52,8 @@ export default function ResultaatKaart({ resultaat, favoriet = false, onFavoriet
       <p className="kb-kaart-samenvatting">{item.samenvatting}</p>
 
       <div className="kb-meta">
-        <span><span aria-hidden="true">⏱</span>{tijdLabel(item.tijdMinuten)}</span>
-        <span><span aria-hidden="true">👥</span>{VORM_LABEL[item.vorm] || VORM_LABEL.beide}</span>
+        <span><Icoon naam="klok" />{tijdLabel(item.tijdMinuten)}</span>
+        <span><Icoon naam="team" />{VORM_LABEL[item.vorm] || VORM_LABEL.beide}</span>
       </div>
 
       {toonReden && reden && (

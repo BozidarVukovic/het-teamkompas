@@ -27,14 +27,14 @@ export const DOMEIN_IDS = DOMEINEN.map((d) => d.id);
 /** Contenttypes. `bucket` bepaalt de diversiteit van de aanbevelingen:
  *  van elke bucket verschijnt bij voorkeur maximaal één item in de top zes. */
 export const CONTENTTYPES = [
-  { id: "artikel", label: "Artikel", meervoud: "Artikelen", icoon: "📖", bucket: "verdieping", uitleg: "Achtergrond en inzicht om te begrijpen wat er speelt." },
-  { id: "reflectievraag", label: "Reflectievragen", meervoud: "Reflectievragen", icoon: "🪞", bucket: "reflectie", uitleg: "Korte vragen voor jezelf of voor het gesprek." },
-  { id: "werkvorm", label: "Werkvorm", meervoud: "Werkvormen", icoon: "🧩", bucket: "werkvorm", uitleg: "Een uitgeschreven werkvorm die je zelf kunt begeleiden." },
-  { id: "interventie", label: "Teaminterventie", meervoud: "Teaminterventies", icoon: "🎯", bucket: "beweging", uitleg: "Een kleine, afgebakende interventie op zichtbaar gedrag." },
-  { id: "experiment", label: "Experiment", meervoud: "Experimenten", icoon: "🧪", bucket: "beweging", uitleg: "Een klein experiment om nieuw gedrag te testen." },
-  { id: "download", label: "Download", meervoud: "Downloads", icoon: "⬇️", bucket: "hulpmiddel", uitleg: "Canvas, kaart of stappenplan om te gebruiken." },
-  { id: "gespreksvoorbereider", label: "Gespreksvoorbereider", meervoud: "Gespreksvoorbereiders", icoon: "💬", bucket: "hulpmiddel", uitleg: "Stap voor stap een lastig gesprek voorbereiden." },
-  { id: "scan", label: "Scanonderdeel", meervoud: "Scanonderdelen", icoon: "📊", bucket: "meten", uitleg: "Maak met een scan zichtbaar wat er speelt." },
+  { id: "artikel", label: "Artikel", meervoud: "Artikelen", icoon: "boek", bucket: "verdieping", uitleg: "Achtergrond en inzicht om te begrijpen wat er speelt." },
+  { id: "reflectievraag", label: "Reflectievragen", meervoud: "Reflectievragen", icoon: "spiegel", bucket: "reflectie", uitleg: "Korte vragen voor jezelf of voor het gesprek." },
+  { id: "werkvorm", label: "Werkvorm", meervoud: "Werkvormen", icoon: "werkvorm", bucket: "werkvorm", uitleg: "Een uitgeschreven werkvorm die je zelf kunt begeleiden." },
+  { id: "interventie", label: "Teaminterventie", meervoud: "Teaminterventies", icoon: "doel", bucket: "beweging", uitleg: "Een kleine, afgebakende interventie op zichtbaar gedrag." },
+  { id: "experiment", label: "Experiment", meervoud: "Experimenten", icoon: "experiment", bucket: "beweging", uitleg: "Een klein experiment om nieuw gedrag te testen." },
+  { id: "download", label: "Download", meervoud: "Downloads", icoon: "download", bucket: "hulpmiddel", uitleg: "Canvas, kaart of stappenplan om te gebruiken." },
+  { id: "gespreksvoorbereider", label: "Gespreksvoorbereider", meervoud: "Gespreksvoorbereiders", icoon: "gesprek", bucket: "hulpmiddel", uitleg: "Stap voor stap een lastig gesprek voorbereiden." },
+  { id: "scan", label: "Scanonderdeel", meervoud: "Scanonderdelen", icoon: "grafiek", bucket: "meten", uitleg: "Maak met een scan zichtbaar wat er speelt." },
 ];
 
 export const CONTENTTYPE_IDS = CONTENTTYPES.map((t) => t.id);

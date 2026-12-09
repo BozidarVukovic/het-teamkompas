@@ -9,6 +9,7 @@ import { trackEvent } from "../../lib/analytics";
 import ResultaatKaart from "../../components/kennisbank/ResultaatKaart";
 import ReflectiekaartFormulier from "../../ReflectiekaartFormulier";
 import "../../styles/kennisbank.css";
+import Icoon from "../../components/shared/Icoon";
 
 const SITE = "https://www.mijnteamkompas.nl";
 const VORM_LABEL = { individueel: "Individueel te doen", samen: "Met het team", beide: "Alleen of samen" };
@@ -107,14 +108,14 @@ export default function KennisbankItem() {
               <li><Link to={"/kennisbank?type=" + item.type}>{soort.meervoud}</Link></li>
             </ol>
           </nav>
-          <span className="kb-type"><span aria-hidden="true">{soort.icoon}</span>{soort.label}</span>
+          <span className="kb-type"><Icoon naam={soort.icoon} />{soort.label}</span>
           <h1>{item.titel}</h1>
           <p>{item.samenvatting}</p>
           <ul className="kb-detail-meta">
-            <li><span aria-hidden="true">⏱</span>{tijdLabel(item.tijdMinuten)}</li>
-            <li><span aria-hidden="true">👥</span>{VORM_LABEL[item.vorm] || VORM_LABEL.beide}</li>
-            {niveau && <li><span aria-hidden="true">📈</span>{niveau.label}</li>}
-            {item.voorbereiding && <li><span aria-hidden="true">🧾</span>Voorbereiding: {item.voorbereiding}</li>}
+            <li><Icoon naam="klok" />{tijdLabel(item.tijdMinuten)}</li>
+            <li><Icoon naam="team" />{VORM_LABEL[item.vorm] || VORM_LABEL.beide}</li>
+            {niveau && <li><Icoon naam="trend" />{niveau.label}</li>}
+            {item.voorbereiding && <li><Icoon naam="lijst" />Voorbereiding: {item.voorbereiding}</li>}
           </ul>
         </div>
       </header>
@@ -234,7 +235,7 @@ export default function KennisbankItem() {
               <span aria-hidden="true">{bewaard ? "★" : "☆"}</span>{bewaard ? "Bewaard" : "Bewaar dit item"}
             </button>
             <button type="button" className="kb-icoonknop" onClick={() => window.print()}>
-              <span aria-hidden="true">🖨</span>Afdrukken
+              <Icoon naam="printer" />Afdrukken
             </button>
             <Link className="kb-icoonknop" to="/kennisbank">Naar de kenniswijzer</Link>
           </div>

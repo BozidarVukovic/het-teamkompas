@@ -1,4 +1,5 @@
 import { PRIVACY_UITLEG } from "../../data/gespreksvoorbereider/teksten";
+import Icoon from "../shared/Icoon";
 
 /**
  * Het samengestelde gespreksformat.
@@ -14,7 +15,7 @@ export default function Resultaat({ format, situatie, onAanpassen, onOpnieuw, on
   return (
     <div className="gv-resultaat" style={{ "--gv-accent": accent }}>
       <div className="gv-resultaat-kop">
-        {situatie && <span className="gv-label"><span aria-hidden="true">{situatie.icoon}</span>{situatie.label}</span>}
+        {situatie && <span className="gv-label"><Icoon naam={situatie.icoon} />{situatie.label}</span>}
       </div>
       <h2>Jouw voorbereiding</h2>
       <p className="gv-uitleg">{format.intro}</p>
@@ -60,7 +61,7 @@ export default function Resultaat({ format, situatie, onAanpassen, onOpnieuw, on
 
       <div className="gv-acties gv-geenprint">
         <button type="button" className="gv-knop gv-knop--primair" onClick={onAfdrukken}>
-          <span aria-hidden="true">🖨</span>Afdrukken of bewaren als pdf
+          <Icoon naam="printer" />Afdrukken of bewaren als pdf
         </button>
         <button type="button" className="gv-knop gv-knop--secundair" onClick={onAanpassen}>Voorbereiding aanpassen</button>
         <span className="gv-spacer" />

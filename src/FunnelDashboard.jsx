@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { collection, getDocs, orderBy, query, limit, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "./firebase";
+import Icoon from "./components/shared/Icoon";
 
 const cardStyle = {
   background: "#FFFFFF",
@@ -669,7 +670,7 @@ export default function FunnelDashboard() {
                             fontSize: "13px",
                             cursor: "pointer",
                           }}
-                        >🗑️</button>
+                         aria-label="Verwijderen"><Icoon naam="prullenbak" /></button>
                       </div>
                     </td>
                   </tr>
@@ -733,7 +734,7 @@ export default function FunnelDashboard() {
                       cursor: "pointer",
                     }}
                   >
-                    🗑️ Verwijder
+                    <Icoon naam="prullenbak" style={{marginRight:4}} />Verwijder
                   </button>
                   <button
                     type="button"

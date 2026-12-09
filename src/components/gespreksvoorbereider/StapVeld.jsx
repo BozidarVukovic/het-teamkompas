@@ -3,6 +3,7 @@ import {
 } from "../../data/gespreksvoorbereider/stappen";
 import { PRIVACY_MELDING } from "../../data/gespreksvoorbereider/teksten";
 import { MAX_TEKST } from "../../lib/gespreksvoorbereider/validatie";
+import Icoon from "../shared/Icoon";
 
 /**
  * Rendert één stap van de gespreksvoorbereider op basis van de definitie uit
@@ -15,12 +16,12 @@ import { MAX_TEKST } from "../../lib/gespreksvoorbereider/validatie";
  */
 
 function PrivacyMelding() {
-  return <p className="gv-privacy-melding"><span aria-hidden="true">🔒</span>{PRIVACY_MELDING}</p>;
+  return <p className="gv-privacy-melding"><Icoon naam="slot" />{PRIVACY_MELDING}</p>;
 }
 
 function Fout({ melding, id }) {
   if (!melding) return null;
-  return <p className="gv-fout" id={id}><span aria-hidden="true">⚠</span>{melding}</p>;
+  return <p className="gv-fout" id={id}><Icoon naam="waarschuwing" />{melding}</p>;
 }
 
 function Tekstveld({ id, label, waarde, placeholder, fout, onWijzig, rijen = 4, toonTeller = false }) {

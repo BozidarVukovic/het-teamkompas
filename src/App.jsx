@@ -122,6 +122,7 @@ import {
   onAuthStateChanged,
 } from "firebase/auth";
 import { getFunctions, httpsCallable } from "firebase/functions";
+import Icoon, { icoonSvg } from "./components/shared/Icoon";
 import {
   collection,
   doc,
@@ -1974,7 +1975,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
   const gapKleur   = g => { const a=Math.abs(parseFloat(g)); return a>=1.5?ADM.red:a>=0.8?ADM.orange:ADM.green; };
   const gapLabel   = g => {
     const a=Math.abs(parseFloat(g)), r=parseFloat(g)>0?"Management scoort hoger":"Team scoort hoger";
-    return a>=1.5?`⚠️ Grote kloof — ${r}`:a>=0.8?`📍 Merkbaar verschil — ${r}`:`✓ Kleine kloof — ${r}`;
+    return a>=1.5?`Grote kloof — ${r}`:a>=0.8?`Merkbaar verschil — ${r}`:`Kleine kloof — ${r}`;
   };
 
   const tabStijl = (t) => ({
@@ -2176,7 +2177,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
           {info ? (
             <button onClick={async()=>{ try { await navigator.clipboard.writeText(`${window.location.origin}/deelnemen/${info.id}`); } catch {} }}
               style={{background:ADM.teal,color:ADM.navyDeep,border:"none",borderRadius:8,padding:"9px 14px",fontWeight:700,fontSize:12,cursor:"pointer"}}>
-              🔗 Kopieer deelnemerslink
+              <Icoon naam="link" style={{marginRight:6}} />Kopieer deelnemerslink
             </button>
           ) : (
             <button onClick={maakFn} disabled={verdiepingMaken}
@@ -2217,7 +2218,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
             {verdiepingInfo?.gecombineerd ? (
               <button onClick={async()=>{ try { await navigator.clipboard.writeText(`${window.location.origin}/deelnemen/${verdiepingInfo.gecombineerd.id}`); } catch {} }}
                 style={{background:ADM.teal,color:ADM.navyDeep,border:"none",borderRadius:8,padding:"10px 14px",fontWeight:700,fontSize:13,cursor:"pointer"}}>
-                🔗 Kopieer gecombineerde deelnemerslink
+                <Icoon naam="link" style={{marginRight:6}} />Kopieer gecombineerde deelnemerslink
               </button>
             ) : (
               <button onClick={maakGecombineerdeVerdieping} disabled={verdiepingMaken}
@@ -2304,7 +2305,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
               borderRadius:8,padding:"8px 14px",fontSize:12,
               cursor:antwoorden.length === 0 ? "not-allowed" : "pointer",fontWeight:700}}
             title={antwoorden.length === 0 ? "Nog geen respondenten" : "Download volledige data als CSV"}>
-            ⬇ Download CSV
+            <Icoon naam="download" style={{marginRight:6}} />Download CSV
           </button>
         </div>
 
@@ -2379,7 +2380,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
               borderRadius:8,padding:"8px 14px",fontSize:12,
               cursor:antwoorden.length === 0 ? "not-allowed" : "pointer",fontWeight:700}}
             title={antwoorden.length === 0 ? "Nog geen respondenten" : "Download volledige data als CSV"}>
-            ⬇ Download CSV
+            <Icoon naam="download" style={{marginRight:6}} />Download CSV
           </button>
         </div>
 
@@ -2494,7 +2495,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
               borderRadius:8,padding:"8px 14px",fontSize:12,
               cursor:antwoorden.length === 0 ? "not-allowed" : "pointer",fontWeight:700}}
             title={antwoorden.length === 0 ? "Nog geen respondenten" : "Download volledige data als CSV"}>
-            ⬇ Download CSV
+            <Icoon naam="download" style={{marginRight:6}} />Download CSV
           </button>
         </div>
 
@@ -2617,7 +2618,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
               borderRadius:8,padding:"8px 14px",fontSize:12,
               cursor:antwoorden.length === 0 ? "not-allowed" : "pointer",fontWeight:700}}
             title={antwoorden.length === 0 ? "Nog geen respondenten" : "Download volledige data als CSV"}>
-            ⬇ Download CSV
+            <Icoon naam="download" style={{marginRight:6}} />Download CSV
           </button>
         </div>
 
@@ -2738,7 +2739,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
               borderRadius:8,padding:"8px 14px",fontSize:12,
               cursor:antwoorden.length === 0 ? "not-allowed" : "pointer",fontWeight:700}}
             title={antwoorden.length === 0 ? "Nog geen respondenten" : "Download volledige data als CSV"}>
-            ⬇ Download CSV
+            <Icoon naam="download" style={{marginRight:6}} />Download CSV
           </button>
         </div>
 
@@ -2830,7 +2831,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
             borderRadius:8,padding:"8px 14px",fontSize:12,
             cursor:antwoorden.length === 0 ? "not-allowed" : "pointer",fontWeight:700}}
           title={antwoorden.length === 0 ? "Nog geen respondenten" : "Download volledige data als CSV"}>
-          ⬇ Download CSV
+          <Icoon naam="download" style={{marginRight:6}} />Download CSV
         </button>
       </div>
       <div style={{marginBottom:20}}>
@@ -2840,7 +2841,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
         </div>
         {<VerdieningIntro />}
         <div style={{display:"flex",borderBottom:`1px solid ${ADM.border}`,overflowX:"auto"}}>
-          {[["gap","🔍 Gap-analyse"],["team","👥 Team"],["management","👔 Management"],["individueel","📋 Individueel"]].map(([v,l])=>(
+          {[["gap","Gap-analyse"],["team","Team"],["management","Management"],["individueel","Individueel"]].map(([v,l])=>(
             <button key={v} onClick={()=>setTabBlad(v)} style={tabStijl(v)}>{l}</button>
           ))}
         </div>
@@ -2873,7 +2874,7 @@ function ScanResultaten({ lijst, antwoorden, onBack }) {
                     </span>}
                   </div>
                   <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:12}}>
-                    {[["👥 Team","#86efac",gT],["👔 Management","#a78bfa",gM]].map(([label,kleur,score])=>(
+                    {[["Team","#86efac",gT],["Management","#a78bfa",gM]].map(([label,kleur,score])=>(
                       <div key={label} style={{display:"flex",alignItems:"center",gap:10}}>
                         <div style={{fontSize:11,color:kleur,fontWeight:600,width:100,flexShrink:0}}>{label}</div>
                         <div style={{flex:1,height:9,background:"rgba(255,255,255,0.06)",borderRadius:5,overflow:"hidden"}}>
@@ -3036,7 +3037,7 @@ function PageContactaanvragen() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
                 <div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 20, ...interestBadgeStyle(a.interesse) }}>{getInterestConfig(a.interesse).badge} {a.interesse}</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 20, ...interestBadgeStyle(a.interesse) }}><span aria-hidden="true" style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: getInterestConfig(a.interesse).color, marginRight: 6, verticalAlign: "1px" }} />{a.interesse}</span>
                     <span style={{ fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 20, background: statusBg(a.status), color: statusColor(a.status) }}>{a.status}</span>
                   </div>
                   <div style={{ fontWeight: 600, color: ADM.white, fontSize: 15 }}>{a.naam}</div>
@@ -3133,7 +3134,7 @@ function PageContactaanvragen() {
                 style={{ width: "100%", background: "rgba(243,156,18,0.15)", color: ADM.orange,
                   border: `1px solid rgba(243,156,18,0.3)`, borderRadius: 8, padding: "11px",
                   fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
-                📋 Markeer als in behandeling
+                <Icoon naam="lijst" style={{marginRight:6}} />Markeer als in behandeling
               </button>
             )}
 
@@ -4374,7 +4375,7 @@ function PageKlanten() {
                                     onClick={() => openRapportageVoorTraject(trajectRef)}
                                     style={{background:"rgba(15,118,110,0.12)",color:ADM.teal,border:`1px solid rgba(15,118,110,0.26)`,borderRadius:8,padding:"6px 10px",fontSize:12,fontWeight:700,cursor:"pointer"}}
                                   >
-                                    📄 Rapport
+                                    <Icoon naam="document" style={{marginRight:6}} />Rapport
                                   </button>
                                 )}
                               </div>
@@ -4833,14 +4834,14 @@ function PageMetingen() {
           backdropFilter:"blur(6px)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
           <div style={{background:ADM.navy,border:`1px solid ${ADM.border}`,borderRadius:16,
             padding:"32px",maxWidth:420,width:"100%",boxShadow:"0 40px 100px rgba(0,0,0,0.6)"}}>
-            <div style={{fontSize:32,marginBottom:16,textAlign:"center"}}>🗑️</div>
+            <div style={{fontSize:32,marginBottom:16,textAlign:"center",color:ADM.orange}}><Icoon naam="prullenbak" /></div>
             <div style={{fontSize:17,fontWeight:700,color:ADM.white,marginBottom:8,textAlign:"center"}}>
               Meting verwijderen?
             </div>
             <div style={{fontSize:13,color:ADM.muted,lineHeight:1.65,marginBottom:16,textAlign:"center"}}>
               <strong style={{color:ADM.white}}>{teVerwijderen.klant} — {teVerwijderen.type}</strong>
               <br/>
-              <span style={{fontSize:12}}>📅 {teVerwijderen.datum}</span>
+              <span style={{fontSize:12}}><Icoon naam="kalender" style={{marginRight:4}} />{teVerwijderen.datum}</span>
             </div>
             <div style={{fontSize:12,color:ADM.orange,background:"rgba(243,156,18,0.1)",
               padding:"10px 14px",borderRadius:8,marginBottom:20,textAlign:"center"}}>
@@ -4971,7 +4972,7 @@ function PageMetingen() {
               <div style={{flex:1,minWidth:0,cursor:"pointer"}} onClick={()=>setSelected(selected?.id===m.id?null:m)}>
                 <div style={{fontWeight:600,color:ADM.white,fontSize:15}}>{m.klant} — {m.type}</div>
                 <div style={{fontSize:12,color:ADM.muted,marginTop:3}}>
-                  📅 {m.datum} · {m.respondenten} respondenten{m.trajectNaam ? ` · gekoppeld aan ${m.trajectNaam}` : ""}
+                  <Icoon naam="kalender" style={{marginRight:4}} />{m.datum} · {m.respondenten} respondenten{m.trajectNaam ? ` · gekoppeld aan ${m.trajectNaam}` : ""}
                 </div>
               </div>
               <div style={{display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
@@ -4983,7 +4984,7 @@ function PageMetingen() {
                   title="Verwijder meting"
                   style={{background:"rgba(231,76,60,0.10)",color:ADM.red,border:`1px solid rgba(231,76,60,0.24)`,
                     borderRadius:7,padding:"6px 10px",fontSize:12,fontWeight:700,cursor:"pointer",flexShrink:0}}>
-                  🗑️
+                  <Icoon naam="prullenbak" titel="Verwijderen" />
                 </button>
                 <span style={{fontSize:12,color:ADM.teal,cursor:"pointer"}} onClick={()=>setSelected(selected?.id===m.id?null:m)}>
                   {selected?.id===m.id?"▲":"▼"}
@@ -5167,8 +5168,8 @@ function bouwBasisscanRapportHtml(lijst, resp) {
               ${gap > 0 ? "+" : ""}${gap.toFixed(1)} — ${gapLabel}
             </span>` : ""}
           </div>
-          ${scoreRij("👥 Team", s.team, "#5A8C3C")}
-          ${scoreRij("👔 Leidinggevenden", s.mgmt, "#6B4E9E")}
+          ${scoreRij("Team", s.team, "#5A8C3C")}
+          ${scoreRij("Leidinggevenden", s.mgmt, "#6B4E9E")}
         </div>`;
       }).join("")}
     </div>` : ""}
@@ -6482,11 +6483,11 @@ function PageRapportages() {
         <div class="kompas-naam" style="color:${s.kleur};">${s.naam}</div>
         <div class="kompas-oms">${s.omschrijving || ""}</div>
         <div class="kompas-row">
-          <div class="kompas-rolabel" style="color:#5A8C3C;">👥 Medewerkers</div>
+          <div class="kompas-rolabel" style="color:#5A8C3C;">Medewerkers</div>
           ${balk(s.mw, scoreKleur(s.mw), 160)}
         </div>
         <div class="kompas-row">
-          <div class="kompas-rolabel" style="color:#6B4E9E;">👔 Manager</div>
+          <div class="kompas-rolabel" style="color:#6B4E9E;">Manager</div>
           ${balk(s.mg, scoreKleur(s.mg), 160)}
         </div>
       </div>`).join("")}
@@ -6505,8 +6506,8 @@ function PageRapportages() {
       <thead>
         <tr>
           <th>Domein</th>
-          <th class="center">👥 Medewerkers</th>
-          <th class="center">👔 Manager</th>
+          <th class="center">Medewerkers</th>
+          <th class="center">Manager</th>
           <th class="center">Gap</th>
           <th>Signaal</th>
         </tr>
@@ -6544,13 +6545,13 @@ function PageRapportages() {
         <div class="open-domein" style="color:${d.kleur};">${d.naam}</div>
         ${d.mwAntw.length > 0 ? `
         <div class="open-groep">
-          <div class="open-roltitel">👥 Medewerkers</div>
+          <div class="open-roltitel">Medewerkers</div>
           ${d.mwVraag ? `<div class="open-vraag">${d.mwVraag}</div>` : ""}
           ${d.mwAntw.map(a => `<div class="open-item" style="border-color:${d.kleur};">${a}</div>`).join("")}
         </div>` : ""}
         ${d.mgAntw.length > 0 ? `
         <div class="open-groep">
-          <div class="open-roltitel">👔 Manager</div>
+          <div class="open-roltitel">Manager</div>
           ${d.mgVraag ? `<div class="open-vraag">${d.mgVraag}</div>` : ""}
           ${d.mgAntw.map(a => `<div class="open-item" style="border-color:${d.kleur};opacity:0.85;">${a}</div>`).join("")}
         </div>` : ""}
@@ -6606,7 +6607,7 @@ function PageRapportages() {
           </div>
           <div style="font-size:12px;color:#6B7A8D;">${vResp.length} respondent${vResp.length !== 1 ? "en" : ""} · ${v.aangemaakt || ""}</div>
         </div>
-        ${isJDR ? `<div style="font-size:11px;color:#6B7A8D;font-style:italic;margin-bottom:10px;">⚠ Taakeisen & Uitputting: lager = gunstiger. Hulpbronnen & Bevlogenheid: hoger = gunstiger.</div>` : ""}
+        ${isJDR ? `<div style="font-size:11px;color:#6B7A8D;font-style:italic;margin-bottom:10px;">Let op. Taakeisen & Uitputting: lager = gunstiger. Hulpbronnen & Bevlogenheid: hoger = gunstiger.</div>` : ""}
         ${vResp.length === 0
           ? `<p style="font-size:13px;color:#aaa;">Nog geen respondenten. Resultaten beschikbaar zodra de scan ingevuld is.</p>`
           : (() => {
@@ -6628,7 +6629,7 @@ function PageRapportages() {
                   : isOmgekeerd
                     ? (gem <= 2 ? "#2ecc71" : gem <= 3 ? "#f39c12" : "#e74c3c")
                     : (gem >= 4 ? "#2ecc71" : gem >= 3 ? "#f39c12" : "#e74c3c");
-                const label = isOmgekeerd ? (gem <= 2 ? "Laag ✓" : gem <= 3 ? "Matig" : "Hoog ⚠") : "";
+                const label = isOmgekeerd ? (gem <= 2 ? "Laag ✓" : gem <= 3 ? "Matig" : "Hoog") : "";
                 return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
                   <div style="font-size:12px;color:#5b6775;width:220px;flex-shrink:0;">${d.naam}${isOmgekeerd ? " ↓" : ""}</div>
                   <div style="flex:1;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden;">
@@ -6672,7 +6673,7 @@ function PageRapportages() {
         <div style="font-size:12px;color:#6B7A8D;line-height:1.6;margin-bottom:10px;">${d.omschrijving || ""}</div>
         ${(mwS.length || mwO.length) ? `
         <div class="bijlage-groep">
-          <div class="open-roltitel">👥 Vragen aan medewerkers</div>
+          <div class="open-roltitel">Vragen aan medewerkers</div>
           <ol class="bijlage-lijst">
             ${mwS.map(s => `<li>${s.tekst}</li>`).join("")}
             ${mwO.map(s => `<li><em>${s.tekst}</em> <span style="color:#999;">(open vraag)</span></li>`).join("")}
@@ -6680,7 +6681,7 @@ function PageRapportages() {
         </div>` : ""}
         ${(mgS.length || mgO.length) ? `
         <div class="bijlage-groep">
-          <div class="open-roltitel">👔 Vragen aan de leidinggevende</div>
+          <div class="open-roltitel">Vragen aan de leidinggevende</div>
           <ol class="bijlage-lijst">
             ${mgS.map(s => `<li>${s.tekst}</li>`).join("")}
             ${mgO.map(s => `<li><em>${s.tekst}</em> <span style="color:#999;">(open vraag)</span></li>`).join("")}
@@ -6729,7 +6730,7 @@ function PageRapportages() {
     const DOMEINEN = [
       {
         naam: "Veiligheid en leiderschap", kleur: "#5A8C3C", lichtKleur: "#f0f6ec", pijler: 0,
-        icon: "🛡",
+        icon: "schild",
         theorie: "Psychologische veiligheid is de belangrijkste voorspeller van teamprestaties, zoals Amy Edmondson van Harvard aantoonde: teams die fouten durven benoemen leren sneller en presteren structureel beter. Het gaat niet om harmonie, maar om de bereidheid risico te nemen in interpersoonlijke situaties: een mening geven, een idee opperen, een zorg uitspreken. Wanneer deze veiligheid ontbreekt, trekken mensen zich terug in zelfbescherming. Initiatief droogt op. Innovatie stokt. De leidinggevende speelt hierin een cruciale rol: psychologische veiligheid wordt niet geïnstalleerd via een workshop, maar dagelijks opgebouwd of afgebroken door klein gedrag: hoe gereageerd wordt op een vraag, hoe omgegaan wordt met een fout, of ruimte werkelijk genomen mag worden.",
         gapDuiding: "De gap tussen uw waarneming en de beleving van het team wijst op een blinde vlek in het leiderschap. U ervaart de sfeer als opener dan medewerkers die doen. Dit is een veelvoorkomend patroon: leidinggevenden zien de deur als open; medewerkers ervaren drempels die voor de leidinggevende onzichtbaar zijn. Deze drempels zijn zelden bedoeld, maar altijd voelbaar.",
         geenGapDuiding: "De scores laten weinig verschil zien tussen uw perspectief en dat van het team. Dat is een goed teken van wederzijds begrip op dit domein.",
@@ -6747,7 +6748,7 @@ function PageRapportages() {
       },
       {
         naam: "Beleving van verandering", kleur: "#3A7DBF", lichtKleur: "#edf4fb", pijler: 1,
-        icon: "🔄",
+        icon: "verversen",
         theorie: "Mensen zijn van nature geen tegenstanders van verandering; ze zijn tegenstanders van onduidelijkheid, verlies van controle en het gevoel niet gehoord te worden. De neurowetenschapper David Rock beschrijft dit met het SCARF-model: Status, Certainty, Autonomy, Relatedness en Fairness zijn vijf domeinen die het brein actief monitort op dreiging. Verandering raakt al deze domeinen tegelijk. Zonder bewuste begeleiding activeert verandering een dreigingsrespons: het brein gaat in overlevingsmodus. Wat leidinggevenden daarin overschatten is de kracht van uitleggen. Begrijpen is niet hetzelfde als accepteren. Mensen hebben ruimte nodig om hun eigen betekenis te geven aan verandering, inclusief de weerstand en het verlies.",
         gapDuiding: "Dit is de grootste kloof in uw scan. U ervaart de veranderingen als helder en begrijpelijk; het team ervaart onduidelijkheid, onvoldoende tempo, en onvoldoende ruimte voor emoties en zorgen. Dit verschil is kenmerkend voor leidinggevenden die verandering inhoudelijk goed begeleiden maar de menselijke dimensie onderschatten. De boodschap is overgebracht; de betekenis is nog niet geland.",
         geenGapDuiding: "Team en manager beleven verandering op vergelijkbare wijze. Dit duidt op gezonde communicatie rondom verandertrajecten.",
@@ -6765,7 +6766,7 @@ function PageRapportages() {
       },
       {
         naam: "Energie en motivatie", kleur: "#E8821A", lichtKleur: "#fef5ec", pijler: 2,
-        icon: "⚡",
+        icon: "energie",
         theorie: "Het Job Demands-Resources model (Bakker & Demerouti) toont aan dat bevlogenheid ontstaat op het snijvlak van betekenisvol werk en voldoende hulpbronnen om dat werk te doen. Wanneer taakeisen structureel de beschikbare hulpbronnen overtreffen, ontstaat uitputting. Wanneer hulpbronnen taakeisen overtreffen zonder voldoende uitdaging, ontstaat verveling. De zone van bevlogenheid is smal en vereist actief onderhoud. Motivatie is geen vaste eigenschap van een medewerker; het is de uitkomst van de relatie tussen de persoon, het werk, de context en het leiderschap. Leidinggevenden die motivatieproblemen individualiseren ('hij heeft geen drive') missen de systeemvraag: welke context produceren wij die dit gedrag oproept?",
         gapDuiding: "De gap op dit domein is kleiner dan op verandering en verbeteren, maar significant. U ziet meer energie en voldoening dan medewerkers rapporteren. Dit kan wijzen op een selectieve zichtbaarheid: u ziet de positieve momenten, medewerkers dragen ook de onderstroom van dagelijkse frustraties die niet altijd de weg naar boven vinden.",
         geenGapDuiding: "De energiebeleving wordt door beide partijen vergelijkbaar ingeschat. Dit is een gezonde basis voor verdere ontwikkeling.",
@@ -6783,7 +6784,7 @@ function PageRapportages() {
       },
       {
         naam: "Verbeteren en leren", kleur: "#6B4E9E", lichtKleur: "#f3f0f9", pijler: 3,
-        icon: "📈",
+        icon: "trend",
         theorie: "Organisaties die leren zijn niet organisaties die trainingen organiseren; het zijn organisaties waar leren ingebed is in de dagelijkse praktijk. Chris Argyris onderscheidde single-loop leren (problemen oplossen binnen bestaande aannames) van double-loop leren (het bevragen van de aannames zelf). De meeste teams zijn vaardig in het eerste, maar schieten tekort in het tweede. Eigenaarschap over verbetering, het gevoel dat ik invloed heb op hoe mijn werk beter kan, is de kern van een leercultuur. Wanneer medewerkers verbeterideeën inbrengen die niet worden opgepakt, of wanneer verbeteren als extra taak voelt bovenop de reguliere werkdruk, trekt dit eigenaarschap zich terug. Het resultaat is een team dat uitvoert maar niet evolueert.",
         gapDuiding: "Dit domein laat een van de grootste gaps zien. U ervaart een cultuur van verbeteren en leren; het team ervaart dat verbeterideeën niet landen en dat verbeteren als last voelt. Dit is een kritisch signaal: de infrastructuur van leren is mogelijk aanwezig, maar de cultuur nog niet. Ideeën worden wellicht ontvangen maar niet merkbaar opgepakt, wat het inbrengen ervan geleidelijk ontmoedigt.",
         geenGapDuiding: "De leercultuur wordt door beide partijen vergelijkbaar beleefd. Er is een gezonde basis voor verdere verdieping.",
@@ -6801,7 +6802,7 @@ function PageRapportages() {
       },
       {
         naam: "Samenwerking en communicatie", kleur: "#0F766E", lichtKleur: "#f0faf9", pijler: 4,
-        icon: "🤝",
+        icon: "verbinding",
         mwIds: [1001,1002,1003,1004], mgIds: [2001,2002,2003,2004],
         mwOpenIds: [1005], mgOpenIds: [2005],
         theorie: "Effectieve samenwerking vraagt meer dan goede intenties; het vraagt bewuste afstemming op communicatiestijl, verwachtingen en de manier waarop mensen met misverstanden omgaan. Verschillen in werkstijl en communicatie zijn onvermijdelijk in elk divers team. De vraag is niet hóf die verschillen er zijn, maar of het team ze ziet als bron van kracht of als bron van wrijving. Teams die leren elkaars communicatiestijl te lezen en zich bewust aanpassen, zijn veerkrachtiger, innovatiever en prettiger om in te werken.",
@@ -6818,7 +6819,7 @@ function PageRapportages() {
       },
       {
         naam: "Richting en betrokkenheid", kleur: "#8B5CF6", lichtKleur: "#f5f3ff", pijler: 4,
-        icon: "🧭",
+        icon: "kompas",
         mwIds: [1027,1028], mgIds: [2027,2028],
         mwOpenIds: [1029], mgOpenIds: [2029, 2030],
         theorie: "Betrokkenheid bij de richting van een team is geen vanzelfsprekendheid; het ontstaat wanneer mensen het gevoel hebben dat ze er daadwerkelijk toe doen. Dat vraagt van de leidinggevende meer dan transparantie over plannen: het vraagt dat medewerkers zichzelf herkennen in de koers. Richting bepalen is geen eenrichtingsverkeer. De meest duurzame beweging ontstaat wanneer de leidinggevende zicht heeft op de menselijke uitdagingen in het team én wanneer medewerkers vertrouwen hebben dat hun inbreng ook echt iets verandert.",
@@ -7101,8 +7102,8 @@ function PageRapportages() {
         <thead>
           <tr>
             <th>Domein</th>
-            <th class="c">👥 Team</th>
-            <th class="c">👔 Manager</th>
+            <th class="c">Team</th>
+            <th class="c">Manager</th>
             <th class="c">Gap</th>
             <th>Status</th>
           </tr>
@@ -7145,17 +7146,17 @@ function PageRapportages() {
       <div class="domein-section" ${idx > 0 ? 'style="margin-top:32px;"' : ''}>
 
         <div class="domein-header">
-          <div class="domein-icon" style="background:${s.lichtKleur};">${s.icon}</div>
+          <div class="domein-icon" style="background:${s.lichtKleur};">${icoonSvg(s.icon, { grootte: 20, kleur: s.kleur })}</div>
           <div class="domein-titels">
             <div class="domein-naam" style="color:${s.kleur};">${s.naam}</div>
             <div class="domein-scores-inline">
               <div class="score-inline">
-                <span class="score-inline-label">👥 Team</span>
+                <span class="score-inline-label">Team</span>
                 <span class="score-inline-val" style="color:${scoreKleur(s.mw)};">${s.mw?.toFixed(1) || "—"}</span>
               </div>
               <div style="width:1px;height:20px;background:#eee;"></div>
               <div class="score-inline">
-                <span class="score-inline-label">👔 Manager</span>
+                <span class="score-inline-label">Manager</span>
                 <span class="score-inline-val" style="color:${scoreKleur(s.mg)};">${s.mg?.toFixed(1) || "—"}</span>
               </div>
               <div style="width:1px;height:20px;background:#eee;"></div>
@@ -7178,7 +7179,7 @@ function PageRapportages() {
         <div class="open-sectie">
           <div class="open-label">Wat mensen zelf zeggen</div>
           ${open.mwAntw.length > 0 ? `
-          <div style="font-size:11px;color:#6B7A8D;font-weight:600;margin-bottom:8px;">👥 MEDEWERKERS</div>
+          <div style="font-size:11px;color:#6B7A8D;font-weight:600;margin-bottom:8px;">MEDEWERKERS</div>
           ${open.mwVragen && open.mwVragen.length > 1
             ? open.mwVragen.map((vraag, vi) => {
                 const vragAntw = (open.mwOpenIds || []).length > 1
@@ -7190,7 +7191,7 @@ function PageRapportages() {
               open.mwAntw.map(a => `<div class="open-item" style="border-color:${s.kleur};">${a}</div>`).join("")
           }` : ""}
           ${open.mgAntw.length > 0 ? `
-          <div style="font-size:11px;color:#6B7A8D;font-weight:600;margin-bottom:8px;margin-top:12px;">👔 MANAGER</div>
+          <div style="font-size:11px;color:#6B7A8D;font-weight:600;margin-bottom:8px;margin-top:12px;">MANAGER</div>
           ${open.mgVragen && open.mgVragen.length > 1
             ? open.mgVragen.map((vraag, vi) => {
                 const stelling = mgStellingen.filter(s => s.type==="open" && (open.mgOpenIds||[]).includes(s.id))[vi];
@@ -7204,7 +7205,7 @@ function PageRapportages() {
 
         <div class="acties-blok">
           <div class="acties-label">Concrete adviezen</div>
-          <div class="acties-roltitel" style="color:${s.kleur};">👔 Voor de leidinggevende</div>
+          <div class="acties-roltitel" style="color:${s.kleur};">Voor de leidinggevende</div>
           <div class="acties-grid">
             ${s.acties_manager.map(a => `
             <div class="actie-kaart" style="border-color:${s.kleur}22;background:${s.lichtKleur};">
@@ -7212,7 +7213,7 @@ function PageRapportages() {
               <div class="actie-tekst">${a.tekst}</div>
             </div>`).join("")}
           </div>
-          <div class="acties-roltitel">👥 Voor het team</div>
+          <div class="acties-roltitel">Voor het team</div>
           <div class="acties-grid">
             ${s.acties_team.map(a => `
             <div class="actie-kaart">
@@ -7275,7 +7276,7 @@ function PageRapportages() {
       return `
       <div class="domein-section" style="margin-bottom:24px;">
         <div class="domein-header">
-          <div class="domein-icon" style="background:${meta.licht};">🔍</div>
+          <div class="domein-icon" style="background:${meta.licht};">${icoonSvg("zoeken", { grootte: 20 })}</div>
           <div class="domein-titels">
             <div class="domein-naam" style="color:${meta.kleur};">${meta.label} — Verdieping</div>
             <div style="font-size:12px;color:#6B7A8D;margin-top:4px;">${meta.sub}</div>
@@ -8195,19 +8196,19 @@ function PageRapportages() {
                         <span style={{fontSize:10,fontWeight:700,padding:"3px 8px",borderRadius:20,background:"rgba(15,118,110,0.15)",color:ADM.teal}}>TEAMSCAN PAAR</span>
                       </div>
                       <div style={{fontSize:12,color:ADM.muted,marginBottom:14}}>
-                        🏢 {mw.klant} · 📅 {mw.aangemaakt}
+                        <Icoon naam="gebouw" style={{marginRight:4}} />{mw.klant} · <Icoon naam="kalender" style={{marginRight:4}} />{mw.aangemaakt}
                       </div>
 
                       {/* Responsstatus */}
                       <div style={{display:"flex",gap:16,marginBottom:14,flexWrap:"wrap"}}>
                         <span style={{fontSize:12,color:ADM.muted,display:"flex",alignItems:"center",gap:6}}>
                           <span style={{width:7,height:7,borderRadius:"50%",background:mwResp.length>=5?ADM.green:mwResp.length>0?ADM.orange:"#444",display:"inline-block",flexShrink:0}}/>
-                          👥 Medewerkers: <strong style={{color:ADM.white}}>{mwResp.length}</strong>
+                          <Icoon naam="team" style={{marginRight:4}} />Medewerkers: <strong style={{color:ADM.white}}>{mwResp.length}</strong>
                           {mwResp.length < 5 && <span style={{color:ADM.orange}}> (min. 5)</span>}
                         </span>
                         <span style={{fontSize:12,color:ADM.muted,display:"flex",alignItems:"center",gap:6}}>
                           <span style={{width:7,height:7,borderRadius:"50%",background:mgResp.length>=1?ADM.green:"#444",display:"inline-block",flexShrink:0}}/>
-                          👔 Manager: <strong style={{color:ADM.white}}>{mgResp.length}</strong>
+                          <Icoon naam="leidinggevende" style={{marginRight:4}} />Manager: <strong style={{color:ADM.white}}>{mgResp.length}</strong>
                           {mgResp.length === 0 && <span style={{color:ADM.orange}}> (nog niet ingevuld)</span>}
                         </span>
                       </div>
@@ -8236,7 +8237,7 @@ function PageRapportages() {
                                     <button onClick={()=>genereerRapport(v)} disabled={isVBezig}
                                       style={{background:`${meta.kleur}18`,color:meta.kleur,border:`1px solid ${meta.kleur}33`,
                                         borderRadius:6,padding:"5px 10px",fontSize:11,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}}>
-                                      {isVBezig ? "⏳" : "📄 Verdiepingsrapport"}
+                                      {isVBezig ? "Bezig..." : "Verdiepingsrapport"}
                                     </button>
                                   )}
                                 </div>
@@ -8254,13 +8255,13 @@ function PageRapportages() {
                               style={{background:isBezig?"rgba(0,168,150,0.3)":ADM.teal,color:ADM.navyDeep,
                                 border:"none",borderRadius:6,padding:"9px 18px",fontSize:12,
                                 cursor:isBezig?"wait":"pointer",fontWeight:700}}>
-                              {isBezig ? "⏳ Genereren..." : `📊 Totaalrapportage${verdiepingen.length>0?" + verdieping":""}`}
+                              {isBezig ? "Genereren..." : `Totaalrapportage${verdiepingen.length>0?" + verdieping":""}`}
                             </button>
                             <button onClick={()=>genereerAdviesrapport(mw, mg, verdiepingen)} disabled={genererend===`advies_${mw.id}`}
                               style={{background:genererend===`advies_${mw.id}`?"rgba(107,78,158,0.3)":"rgba(107,78,158,0.15)",
                                 color:"#6B4E9E",border:"1px solid rgba(107,78,158,0.35)",borderRadius:6,padding:"9px 18px",
                                 fontSize:12,cursor:genererend===`advies_${mw.id}`?"wait":"pointer",fontWeight:700}}>
-                              {genererend===`advies_${mw.id}` ? "⏳ Genereren..." : `📋 Adviesrapport${verdiepingen.length>0?" + verdieping":""}`}
+                              {genererend===`advies_${mw.id}` ? "Genereren..." : `Adviesrapport${verdiepingen.length>0?" + verdieping":""}`}
                             </button>
                           </>
                         ) : (
@@ -8273,7 +8274,7 @@ function PageRapportages() {
                             style={{background:"rgba(90,140,60,0.12)",color:"#5A8C3C",
                               border:"1px solid rgba(90,140,60,0.3)",borderRadius:6,padding:"9px 14px",
                               fontSize:12,cursor:"pointer",fontWeight:600}}>
-                            📄 Medewerkers
+                            <Icoon naam="document" style={{marginRight:4}} />Medewerkers
                           </button>
                         )}
                         {heeftMgData && (
@@ -8281,14 +8282,14 @@ function PageRapportages() {
                             style={{background:"rgba(107,78,158,0.12)",color:"#6B4E9E",
                               border:"1px solid rgba(107,78,158,0.3)",borderRadius:6,padding:"9px 14px",
                               fontSize:12,cursor:"pointer",fontWeight:600}}>
-                            📄 Manager
+                            <Icoon naam="document" style={{marginRight:4}} />Manager
                           </button>
                         )}
                         <button onClick={()=>verplaatsNaarPrullenbak(mw)}
                           style={{background:"rgba(231,76,60,0.10)",color:ADM.red,
                             border:`1px solid rgba(231,76,60,0.24)`,borderRadius:6,
                             padding:"9px 12px",fontSize:12,cursor:"pointer",fontWeight:700}}>
-                          🗑️
+                          <Icoon naam="prullenbak" titel="Verwijderen" />
                         </button>
                       </div>
                     </div>
@@ -8308,7 +8309,7 @@ function PageRapportages() {
                   <div style={{flex:1,minWidth:0}}>
                     <div style={{fontWeight:600,color:ADM.white,fontSize:15,marginBottom:4}}>{lijst.naam}</div>
                     <div style={{fontSize:12,color:ADM.muted,marginBottom:12}}>
-                      🏢 {lijst.klant} · 📅 {lijst.aangemaakt} · {resp.length} respondenten
+                      <Icoon naam="gebouw" style={{marginRight:4}} />{lijst.klant} · <Icoon naam="kalender" style={{marginRight:4}} />{lijst.aangemaakt} · {resp.length} respondenten
                     </div>
                     <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
                       {heeftData ? (
@@ -8316,7 +8317,7 @@ function PageRapportages() {
                           style={{background:isBezig?"rgba(0,168,150,0.3)":ADM.teal,color:ADM.navyDeep,
                             border:"none",borderRadius:6,padding:"8px 16px",fontSize:12,
                             cursor:isBezig?"wait":"pointer",fontWeight:700}}>
-                          {isBezig ? "⏳ Genereren..." : "📄 Genereer rapport"}
+                          {isBezig ? "Genereren..." : "Genereer rapport"}
                         </button>
                       ) : (
                         <span style={{fontSize:12,color:ADM.muted,fontStyle:"italic"}}>
@@ -8327,7 +8328,7 @@ function PageRapportages() {
                         style={{background:"rgba(231,76,60,0.10)",color:ADM.red,
                           border:`1px solid rgba(231,76,60,0.24)`,borderRadius:6,
                           padding:"8px 14px",fontSize:12,cursor:"pointer",fontWeight:700}}>
-                        {verwijderenId===lijst.id ? "Verplaatsen..." : "🗑️ Verwijderen"}
+                        {verwijderenId===lijst.id ? "Verplaatsen..." : <><Icoon naam="prullenbak" style={{marginRight:4}} />Verwijderen</>}
                       </button>
                     </div>
                   </div>
@@ -8452,7 +8453,7 @@ function PagePrullenbak() {
                     style={{background:"rgba(15,118,110,0.12)",color:ADM.teal,border:`1px solid rgba(15,118,110,0.28)`,
                       borderRadius:8,padding:"10px 14px",fontWeight:700,fontSize:13,cursor:herstellenId===item.id?"wait":"pointer"}}
                   >
-                    {herstellenId === item.id ? "Herstellen..." : "↩️ Herstellen"}
+                    {herstellenId === item.id ? "Herstellen..." : <><Icoon naam="verversen" style={{marginRight:4}} />Herstellen</>}
                   </button>
 
                   <button
@@ -8543,21 +8544,21 @@ function DashboardHome() {
           titel: v.naam || "Nieuwe scan",
           subtitel: v.klant || "Onbekende klant",
           datum: v.aangemaakt || "",
-          icon: "📝",
+          icon: "bewerken",
         })),
         ...contacten.slice(0, 4).map(c => ({
           type: "contact",
           titel: c.organisatie || c.naam || "Nieuwe contactaanvraag",
           subtitel: "Contactaanvraag ontvangen",
           datum: c.datum || c.createdAt || "",
-          icon: "📬",
+          icon: "inbox",
         })),
         ...metingen.slice(0, 4).map(m => ({
           type: "meting",
           titel: `${m.klant || "Onbekende klant"} — ${m.type || "Meting"}`,
           subtitel: m.trajectNaam ? `Nieuwe meting opgeslagen · ${m.trajectNaam}` : "Nieuwe meting opgeslagen",
           datum: m.datum || "",
-          icon: "📋",
+          icon: "lijst",
         })),
         ...trash.slice(0, 4).map(t => ({
           type: "trash",
@@ -8566,7 +8567,7 @@ function DashboardHome() {
           datum: t.verwijderd_op?.seconds
             ? new Date(t.verwijderd_op.seconds * 1000).toLocaleDateString("nl-NL")
             : "",
-          icon: "🗑️",
+          icon: "prullenbak",
         })),
       ].slice(0, 8);
 
@@ -8687,7 +8688,7 @@ function DashboardHome() {
             <div style={{display:"flex",flexDirection:"column",gap:10}}>
               {activiteiten.map((item, i) => (
                 <div key={i} style={{display:"flex",gap:12,alignItems:"flex-start",background:"rgba(255,255,255,0.03)",borderRadius:10,padding:"12px 14px"}}>
-                  <div style={{fontSize:18,lineHeight:1}}>{item.icon}</div>
+                  <div style={{fontSize:18,lineHeight:1}}><Icoon naam={item.icon} /></div>
                   <div style={{flex:1,minWidth:0}}>
                     <div style={{fontSize:14,fontWeight:700,color:ADM.white,marginBottom:2}}>{item.titel}</div>
                     <div style={{fontSize:12,color:ADM.muted,lineHeight:1.5}}>
@@ -8931,7 +8932,7 @@ function PageInstellingen() {
 
         {/* Volledige JSON export */}
         <div style={{background:ADM.navy,border:`1px solid ${ADM.border}`,borderRadius:14,padding:"24px"}}>
-          <div style={{fontSize:22,marginBottom:12}}>📦</div>
+          <div style={{fontSize:22,marginBottom:12,color:ADM.teal}}><Icoon naam="pakket" /></div>
           <div style={{fontSize:15,fontWeight:700,color:ADM.white,marginBottom:8}}>
             Volledige back-up
           </div>
@@ -8942,7 +8943,7 @@ function PageInstellingen() {
           </div>
           <div style={{fontSize:11,color:ADM.muted,marginBottom:16,padding:"8px 12px",
             background:"rgba(255,255,255,0.04)",borderRadius:8}}>
-            📄 Formaat: <strong style={{color:ADM.white}}>JSON</strong> · Leesbaar in elke teksteditor of importeerbaar in een nieuw systeem
+            <Icoon naam="document" style={{marginRight:4}} />Formaat: <strong style={{color:ADM.white}}>JSON</strong> · Leesbaar in elke teksteditor of importeerbaar in een nieuw systeem
           </div>
           <button
             onClick={exporteerAlleData}
@@ -8950,13 +8951,13 @@ function PageInstellingen() {
             style={{width:"100%",background:exportBezig?"rgba(0,168,150,0.3)":ADM.teal,
               color:ADM.navyDeep,border:"none",borderRadius:8,padding:"11px",
               fontWeight:700,fontSize:13,cursor:exportBezig?"wait":"pointer"}}>
-            {exportBezig ? "⏳ Exporteren..." : "⬇ Download JSON back-up"}
+            {exportBezig ? "Exporteren..." : <><Icoon naam="download" style={{marginRight:6}} />Download JSON back-up</>}
           </button>
         </div>
 
         {/* Antwoorden CSV export */}
         <div style={{background:ADM.navy,border:`1px solid ${ADM.border}`,borderRadius:14,padding:"24px"}}>
-          <div style={{fontSize:22,marginBottom:12}}>📊</div>
+          <div style={{fontSize:22,marginBottom:12,color:ADM.teal}}><Icoon naam="grafiek" /></div>
           <div style={{fontSize:15,fontWeight:700,color:ADM.white,marginBottom:8}}>
             Antwoorden als spreadsheet
           </div>
@@ -8967,7 +8968,7 @@ function PageInstellingen() {
           </div>
           <div style={{fontSize:11,color:ADM.muted,marginBottom:16,padding:"8px 12px",
             background:"rgba(255,255,255,0.04)",borderRadius:8}}>
-            📄 Formaat: <strong style={{color:ADM.white}}>CSV</strong> · Direct te openen in Excel, Google Sheets of SPSS
+            <Icoon naam="document" style={{marginRight:4}} />Formaat: <strong style={{color:ADM.white}}>CSV</strong> · Direct te openen in Excel, Google Sheets of SPSS
           </div>
           <button
             onClick={exporteerAntwoordenCsv}
@@ -8975,7 +8976,7 @@ function PageInstellingen() {
             style={{width:"100%",background:exportBezig?"rgba(107,78,158,0.3)":"rgba(107,78,158,0.15)",
               color:"#6B4E9E",border:"1px solid rgba(107,78,158,0.35)",borderRadius:8,padding:"11px",
               fontWeight:700,fontSize:13,cursor:exportBezig?"wait":"pointer"}}>
-            {exportBezig ? "⏳ Exporteren..." : "⬇ Download CSV antwoorden"}
+            {exportBezig ? "Exporteren..." : <><Icoon naam="download" style={{marginRight:6}} />Download CSV antwoorden</>}
           </button>
         </div>
       </div>
@@ -8986,13 +8987,13 @@ function PageInstellingen() {
           letterSpacing:"1px",marginBottom:14}}>Wat zit er in de export?</div>
         <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:12}}>
           {[
-            ["📋 Klanten",         "Naam, sector, contactpersoon, e-mail en status van alle klantrecords."],
-            ["📝 Vragenlijsten",    "Alle trajecten inclusief de volledige vragenset per traject."],
-            ["💬 Antwoorden",      "Alle ingevulde scanantwoorden per respondent, inclusief open vragen en rol (medewerker/manager)."],
-            ["📊 Metingen",        "Alle meetmomenten met scores per domein en respondentenaantal."],
-            ["📬 Contactaanvragen","Alle binnengekomen contactformulieren van de website."],
-            ["🧭 Teamscan aanvragen","Alle selfservice-aanvragen vanuit de digitale teamscan-funnel."],
-            ["🗑️ Prullenbak",      "Eerder verwijderde items, volledigheidshalve meegenomen in de JSON back-up."],
+            ["Klanten",         "Naam, sector, contactpersoon, e-mail en status van alle klantrecords."],
+            ["Vragenlijsten",    "Alle trajecten inclusief de volledige vragenset per traject."],
+            ["Antwoorden",      "Alle ingevulde scanantwoorden per respondent, inclusief open vragen en rol (medewerker/manager)."],
+            ["Metingen",        "Alle meetmomenten met scores per domein en respondentenaantal."],
+            ["Contactaanvragen","Alle binnengekomen contactformulieren van de website."],
+            ["Teamscan aanvragen","Alle selfservice-aanvragen vanuit de digitale teamscan-funnel."],
+            ["Prullenbak",      "Eerder verwijderde items, volledigheidshalve meegenomen in de JSON back-up."],
           ].map(([titel, tekst]) => (
             <div key={titel} style={{background:"rgba(255,255,255,0.03)",borderRadius:8,padding:"12px 14px"}}>
               <div style={{fontSize:13,fontWeight:700,color:ADM.white,marginBottom:4}}>{titel}</div>
@@ -9002,7 +9003,7 @@ function PageInstellingen() {
         </div>
         <div style={{marginTop:16,fontSize:12,color:ADM.muted,lineHeight:1.7,
           borderTop:`1px solid ${ADM.border}`,paddingTop:14}}>
-          ⚠️ De export bevat persoonsgegevens. Sla het bestand op een beveiligde locatie op
+          <Icoon naam="waarschuwing" style={{marginRight:6}} />De export bevat persoonsgegevens. Sla het bestand op een beveiligde locatie op
           en deel het niet onbeveiligd. In lijn met de AVG-verklaring van Het Teamkompas.
         </div>
       </div>
@@ -9258,7 +9259,7 @@ function PageReflectieLeads() {
                         onClick={() => verwijderLead(lead.id)}
                         title="Verwijder lead"
                         style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)", color: "#f87171", borderRadius: 6, padding: "4px 10px", fontSize: 13, cursor: "pointer" }}
-                      >🗑️</button>
+                       aria-label="Verwijderen"><Icoon naam="prullenbak" /></button>
                     </td>
                   </tr>
                 ))}
@@ -9329,7 +9330,7 @@ function PageReflectieLeads() {
                 onClick={() => verwijderLead(selected.id)}
                 style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.4)", color: "#f87171", borderRadius: 8, padding: "8px 18px", fontSize: 13, fontWeight: 700, cursor: "pointer", width: "100%" }}
               >
-                🗑️ Verwijder lead
+                <Icoon naam="prullenbak" style={{marginRight:4}} />Verwijder lead
               </button>
             </div>
           </div>
@@ -9478,19 +9479,19 @@ function AdminDashboard({ onLogout }) {
   }, []);
 
   const navItems = [
-    { label:"Dashboard",          icon:"📊", section:"Overzicht" },
-    { label:"Contactaanvragen",   icon:"📬", badge: nieuwAanvragenCount > 0 ? String(nieuwAanvragenCount) : null, section:null },
-    { label:"Teamscan aanvragen", icon:"🧭", badge: nieuwTeamscanCount > 0 ? String(nieuwTeamscanCount) : null, section:null },
-    { label:"Gratis teamscan",    icon:"✨", section:null },
-    { label:"Reflectiekaart leads", icon:"📥", badge: nieuwReflectieCount > 0 ? String(nieuwReflectieCount) : null, section:null },
-    { label:"Nieuwsbrief",        icon:"📧", section:null },
-    { label:"Klanten",            icon:"🏢", section:null },
-    { label:"Appgebruik",         icon:"🧭", section:"Samenwerkomgeving" },
-    { label:"Scans",              icon:"📝", section:"Trajecten" },
-    { label:"Metingen",           icon:"📋", section:null },
-    { label:"Rapportages",        icon:"📈", section:null },
-    { label:"Prullenbak",         icon:"🗑️", section:null },
-    { label:"Instellingen",       icon:"⚙",  section:"Systeem" },
+    { label:"Dashboard",          icon:"grafiek", section:"Overzicht" },
+    { label:"Contactaanvragen",   icon:"inbox", badge: nieuwAanvragenCount > 0 ? String(nieuwAanvragenCount) : null, section:null },
+    { label:"Teamscan aanvragen", icon:"kompas", badge: nieuwTeamscanCount > 0 ? String(nieuwTeamscanCount) : null, section:null },
+    { label:"Gratis teamscan",    icon:"meter", section:null },
+    { label:"Reflectiekaart leads", icon:"persoon", badge: nieuwReflectieCount > 0 ? String(nieuwReflectieCount) : null, section:null },
+    { label:"Nieuwsbrief",        icon:"mail", section:null },
+    { label:"Klanten",            icon:"gebouw", section:null },
+    { label:"Appgebruik",         icon:"team", section:"Samenwerkomgeving" },
+    { label:"Scans",              icon:"bewerken", section:"Trajecten" },
+    { label:"Metingen",           icon:"lijst", section:null },
+    { label:"Rapportages",        icon:"trend", section:null },
+    { label:"Prullenbak",         icon:"prullenbak", section:null },
+    { label:"Instellingen",       icon:"instellingen",  section:"Systeem" },
   ];
 
   const renderPage = () => {
@@ -9526,7 +9527,7 @@ function AdminDashboard({ onLogout }) {
           <div style={{display:"flex",alignItems:"center",gap:12}}>
             <div style={{width:38,height:38,borderRadius:"50%",background:ADM.teal,
               display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,
-              boxShadow:"0 0 20px rgba(0,168,150,0.4)",flexShrink:0}}>🧭</div>
+              boxShadow:"0 0 20px rgba(0,168,150,0.4)",flexShrink:0,color:"#fff"}}><Icoon naam="kompas" /></div>
             <div>
               <div style={{fontSize:14,color:ADM.white,fontWeight:600}}>Mijn Teamkompas</div>
               <div style={{fontSize:10,color:ADM.muted,textTransform:"uppercase",letterSpacing:"1.5px"}}>Beheeromgeving</div>
@@ -9543,7 +9544,7 @@ function AdminDashboard({ onLogout }) {
                   background:activeNav===label ? ADM.tealGlow : "transparent",
                   borderLeft:`3px solid ${activeNav===label ? ADM.teal : "transparent"}`,
                   fontSize:14.5,transition:"all 0.2s"}}>
-                <span style={{fontSize:16,width:20,textAlign:"center",flexShrink:0}}>{icon}</span>
+                <span style={{fontSize:16,width:20,textAlign:"center",flexShrink:0}}><Icoon naam={icon} /></span>
                 {label}
                 {badge && <span style={{marginLeft:"auto",background:ADM.teal,color:ADM.navyDeep,fontSize:10,fontWeight:700,padding:"2px 7px",borderRadius:20}}>{badge}</span>}
               </div>
@@ -9577,12 +9578,12 @@ function AdminDashboard({ onLogout }) {
         <div style={{position:"fixed",bottom:0,left:0,right:0,zIndex:200,
           background:ADM.navy,borderTop:`1px solid ${ADM.border}`,
           display:"flex",justifyContent:"space-around",padding:"8px 0"}}>
-          {[["📊","Dashboard"],["📬","Contactaanvragen"],["🧭","Teamscan aanvragen"],["📝","Scans"],["📋","Metingen"],["📈","Rapportages"],["🗑️","Prullenbak"]].map(([icon,label])=>(
+          {[["grafiek","Dashboard"],["inbox","Contactaanvragen"],["kompas","Teamscan aanvragen"],["bewerken","Scans"],["lijst","Metingen"],["trend","Rapportages"],["prullenbak","Prullenbak"]].map(([icon,label])=>(
             <div key={label} onClick={()=>setActiveNav(label)}
               style={{display:"flex",flexDirection:"column",alignItems:"center",gap:3,padding:"6px 8px",cursor:"pointer",
                 color:activeNav===label?ADM.teal:ADM.muted,
                 borderTop:`2px solid ${activeNav===label?ADM.teal:"transparent"}`,minWidth:52}}>
-              <span style={{fontSize:18}}>{icon}</span>
+              <span style={{fontSize:18}}><Icoon naam={icon} /></span>
               <span style={{fontSize:9,fontWeight:activeNav===label?700:400,whiteSpace:"nowrap"}}>
                 {label==="Contactaanvragen"?"Aanvragen":label==="Teamscan aanvragen"?"Teamscan":label==="Rapportages"?"Rapporten":label==="Prullenbak"?"Prullenbak":label}
               </span>
@@ -12940,7 +12941,7 @@ export default function App() {
               }}
             >
               <div style={{ textAlign: "center", color: "#8fa3bb" }}>
-                <div style={{ fontSize: 32, marginBottom: 12 }}>🧭</div>
+                <div style={{ fontSize: 32, marginBottom: 12, color: "var(--tk-color-teal)" }}><Icoon naam="kompas" /></div>
                 <div style={{ fontSize: 15 }}>Laden...</div>
               </div>
             </div>
@@ -12972,7 +12973,7 @@ export default function App() {
           return (
             <div style={{ minHeight: "100vh", background: "#0D1B2A", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <div style={{ textAlign: "center", color: "#8fa3bb" }}>
-                <div style={{ fontSize: 32, marginBottom: 12 }}>🧭</div>
+                <div style={{ fontSize: 32, marginBottom: 12, color: "var(--tk-color-teal)" }}><Icoon naam="kompas" /></div>
                 <div style={{ fontSize: 15 }}>Laden...</div>
               </div>
             </div>

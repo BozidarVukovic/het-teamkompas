@@ -11,6 +11,7 @@ import { vindPlekken, maakWijziging, legeInvoer, legeAfspraak, SOORTEN } from ".
 import { maakZoekindex, zoek as zoekInOmgeving } from "../../lib/app/teamomgevingZoek";
 import Teamcheck from "../../components/app/Teamcheck";
 import "../../styles/teamomgeving.css";
+import Icoon from "../../components/shared/Icoon";
 
 // Geen HTML, afbeeldingen of externe links uit geïmporteerde inhoud uitvoeren.
 // Ook binnen een tabelcel gaat de tekst door dezelfde poort; er wordt alleen
@@ -1514,7 +1515,7 @@ function Omgeving({ team, uid, leden, magInrichten }) {
               type="button"
               onClick={() => { setMelding(""); setInstelt(deel.id); }}
             >
-              <span aria-hidden="true">⚙</span> Instellingen
+              <Icoon naam="instellingen" /> Instellingen
             </button>}
             {omgeving.magBeheer && bewerkstand && <button
               className="to-bewerkknop"

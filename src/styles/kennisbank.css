@@ -34,6 +34,7 @@
 .kb-snel button { width: 100%; height: 100%; display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 14px 18px; border: 1px solid var(--tk-color-border); border-radius: var(--tk-radius-md); background: #fff; color: var(--tk-color-ink); font-size: 15px; font-weight: 700; text-align: left; line-height: 1.35; cursor: pointer; box-shadow: none; transition: border-color .16s ease, transform .16s ease; }
 .kb-snel button:hover { border-color: var(--tk-color-teal); transform: translateY(-2px); }
 .kb-snel span[aria-hidden] { font-size: 22px; }
+.kb-snel button svg { width: 20px; height: 20px; color: var(--tk-color-teal); }
 
 /* Zoeken ---------------------------------------------------------------- */
 .kb-zoek { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }

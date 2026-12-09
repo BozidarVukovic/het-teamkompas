@@ -26,6 +26,7 @@ import {
   isVerbeterenLerenVerdieping,
   isGecombineerdeVerdieping,
 } from "../../lib/scanUtils";
+import Icoon from "../../components/shared/Icoon";
 
 export default function ScanInvullen({ scanId }) {
   const [lijst, setLijst] = useState(null);
@@ -254,7 +255,7 @@ return "";
   if (loading) return (
     <div style={{minHeight:"100vh",background:ADM.navyDeep,display:"flex",alignItems:"center",justifyContent:"center"}}>
       <div style={{textAlign:"center",color:ADM.muted}}>
-        <div style={{fontSize:32,marginBottom:12}}>🧭</div>
+        <div style={{fontSize:32,marginBottom:12,color:ADM.teal}}><Icoon naam="kompas" /></div>
         <div style={{fontSize:16,color:ADM.white}}>Scan laden...</div>
       </div>
     </div>
@@ -263,7 +264,7 @@ return "";
   if (notFound || !lijst) return (
     <div style={{minHeight:"100vh",background:ADM.navyDeep,display:"flex",alignItems:"center",justifyContent:"center"}}>
       <div style={{textAlign:"center",color:ADM.muted}}>
-        <div style={{fontSize:32,marginBottom:12}}>🔍</div>
+        <div style={{fontSize:32,marginBottom:12,color:ADM.teal}}><Icoon naam="zoeken" /></div>
         <div style={{fontSize:18,color:ADM.white,marginBottom:8}}>Vragenlijst niet gevonden</div>
         <div style={{fontSize:14}}>Controleer de link en probeer opnieuw.</div>
       </div>
@@ -287,7 +288,7 @@ return "";
   if (ingediend) return (
     <div style={{minHeight:"100vh",background:ADM.navyDeep,display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
       <div style={{textAlign:"center",maxWidth:400}}>
-        <div style={{fontSize:48,marginBottom:20}}>✅</div>
+        <div style={{fontSize:48,marginBottom:20,color:ADM.teal}}><Icoon naam="gelukt" /></div>
         <div style={{fontSize:24,fontWeight:700,color:ADM.white,marginBottom:12}}>Bedankt!</div>
         <div style={{fontSize:15,color:ADM.muted,lineHeight:1.7,marginBottom:28}}>
           Jouw antwoorden zijn ontvangen. Mijn Teamkompas verwerkt de resultaten en bespreekt deze met het team.
@@ -306,7 +307,7 @@ return "";
         <div style={{textAlign:"center",marginBottom:32}}>
           <div style={{width:56,height:56,borderRadius:"50%",background:ADM.teal,
             display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,
-            margin:"0 auto 16px",boxShadow:"0 0 24px rgba(0,168,150,0.4)"}}>🧭</div>
+            margin:"0 auto 16px",boxShadow:"0 0 24px rgba(0,168,150,0.4)",color:"#fff"}}><Icoon naam="kompas" /></div>
           <div style={{fontSize:11,color:ADM.teal,fontWeight:600,textTransform:"uppercase",letterSpacing:"1.5px",marginBottom:8}}>Mijn Teamkompas</div>
           <div style={{fontSize:22,fontWeight:700,color:ADM.white,marginBottom:10}}>{lijst.naam}</div>
           <div style={{fontSize:14,color:ADM.muted,lineHeight:1.7,marginBottom:16}}>
@@ -335,7 +336,7 @@ return "";
           <div style={{background:ADM.navy,border:`1px solid ${ADM.teal}`,borderRadius:12,padding:"20px 22px",marginBottom:20}}>
             <div style={{fontSize:11,color:ADM.muted,textTransform:"uppercase",letterSpacing:"1px",marginBottom:8}}>Deze vragenlijst is bedoeld voor</div>
             <div style={{fontSize:18,fontWeight:700,color:ADM.white}}>
-              {vasteRol === "Teamlid" ? "👥 Medewerkers / teamleden" : "👔 Managers / leidinggevenden"}
+              <Icoon naam={vasteRol === "Teamlid" ? "team" : "leidinggevende"} style={{marginRight:8}} />{vasteRol === "Teamlid" ? "Medewerkers / teamleden" : "Managers / leidinggevenden"}
             </div>
           </div>
         ) : (
@@ -348,7 +349,7 @@ return "";
                     border:`1px solid ${rol===r?ADM.teal:ADM.border}`,
                     background:rol===r?ADM.tealGlow:"transparent",
                     color:rol===r?ADM.teal:ADM.muted}}>
-                  {r === "Teamlid" ? "👥 Teamlid" : "👔 Leidinggevende"}
+                  <Icoon naam={r === "Teamlid" ? "team" : "leidinggevende"} style={{marginRight:6}} />{r}
                 </div>
               ))}
             </div>

@@ -1,5 +1,6 @@
 import { PRIVACY_MELDING, REFLECTIE_AFSLUITING, REFLECTIE_VRAGEN } from "../../data/gespreksvoorbereider/teksten";
 import { MAX_TEKST } from "../../lib/gespreksvoorbereider/validatie";
+import Icoon from "../shared/Icoon";
 
 /** Korte terugblik na het gesprek. Optioneel, en net als de rest alleen lokaal. */
 export default function Reflectie({ reflectie = {}, onWijzig, onTerug, onAfdrukken }) {
@@ -10,7 +11,7 @@ export default function Reflectie({ reflectie = {}, onWijzig, onTerug, onAfdrukk
         Een gesprek zakt snel weg. Deze vragen duren twee minuten en helpen je te zien wat er werkelijk
         is gebeurd, en wat je een volgende keer anders wilt doen.
       </p>
-      <p className="gv-privacy-melding"><span aria-hidden="true">🔒</span>{PRIVACY_MELDING}</p>
+      <p className="gv-privacy-melding"><Icoon naam="slot" />{PRIVACY_MELDING}</p>
 
       {REFLECTIE_VRAGEN.map((vraag) => (
         <div className="gv-veld" key={vraag.id}>

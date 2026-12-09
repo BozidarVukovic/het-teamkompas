@@ -13,7 +13,7 @@ export const SITUATIES = [
   {
     id: "collega-aanspreken",
     label: "Ik wil een collega aanspreken",
-    icoon: "🗣️",
+    icoon: "uitspreken",
     kleur: "#5A8C3C",
     uitleg: "Voor het bespreken van concreet gedrag van een collega en het effect dat dit heeft.",
     wanneer: "Gebruik deze route wanneer je concreet gedrag van een collega wilt bespreken en het effect daarvan zichtbaar wilt maken.",
@@ -30,7 +30,7 @@ export const SITUATIES = [
   {
     id: "onveilig-gedrag",
     label: "Ik wil onveilig gedrag bespreken",
-    icoon: "🛡️",
+    icoon: "schild",
     kleur: "#E8821A",
     uitleg: "Voor gedrag dat buitensluitend, intimiderend, respectloos, kleinerend of discriminerend wordt ervaren.",
     wanneer: "Gebruik deze route wanneer gedrag als buitensluitend, intimiderend, respectloos, kleinerend, discriminerend of anderszins onveilig wordt ervaren.",
@@ -48,7 +48,7 @@ export const SITUATIES = [
   {
     id: "teamafspraak-evalueren",
     label: "Ik wil een teamafspraak evalueren",
-    icoon: "📋",
+    icoon: "lijst",
     kleur: "#6B4E9E",
     uitleg: "Voor een gezamenlijke afspraak die niet werkt, niet wordt nageleefd of opnieuw besproken moet worden.",
     wanneer: "Gebruik deze route wanneer een gezamenlijke afspraak niet werkt, niet wordt nageleefd of opnieuw besproken moet worden.",
@@ -63,7 +63,7 @@ export const SITUATIES = [
   {
     id: "rolonduidelijkheid",
     label: "Ik wil rolonduidelijkheid bespreken",
-    icoon: "🧭",
+    icoon: "kompas",
     kleur: "#3A7DBF",
     uitleg: "Voor taken, bevoegdheden, verwachtingen of verantwoordelijkheden die onvoldoende duidelijk zijn.",
     wanneer: "Gebruik deze route wanneer taken, bevoegdheden, verwachtingen of verantwoordelijkheden onvoldoende duidelijk zijn.",
@@ -79,7 +79,7 @@ export const SITUATIES = [
   {
     id: "feedback-vragen",
     label: "Ik wil feedback vragen",
-    icoon: "🪞",
+    icoon: "spiegel",
     kleur: "#0F766E",
     uitleg: "Voor het onderzoeken hoe jouw eigen gedrag, communicatie of leiderschap door anderen wordt ervaren.",
     wanneer: "Gebruik deze route wanneer je actief wilt onderzoeken hoe jouw gedrag, communicatie of leiderschap door anderen wordt ervaren.",
@@ -96,7 +96,7 @@ export const SITUATIES = [
   {
     id: "verschil-van-inzicht",
     label: "Ik wil een verschil van inzicht bespreekbaar maken",
-    icoon: "⚖️",
+    icoon: "weegschaal",
     kleur: "#5A8C3C",
     uitleg: "Voor situaties waarin jullie verschillend denken over een aanpak, beslissing, prioriteit of interpretatie.",
     wanneer: "Gebruik deze route wanneer twee mensen verschillend denken over een aanpak, beslissing, prioriteit of interpretatie.",

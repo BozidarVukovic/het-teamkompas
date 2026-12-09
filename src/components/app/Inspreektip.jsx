@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { magTonen, onthoudGetypt } from "../../lib/app/inspreken";
+import Icoon from "../shared/Icoon";
 
 export default function Inspreektip({ leeg = true }) {
   // Eén keer bij het openen bepaald. Zou dit meelopen met elke toetsaanslag,
@@ -32,7 +33,7 @@ export default function Inspreektip({ leeg = true }) {
 
   return (
     <p className="tk-fijn tk-inspreektip">
-      <span aria-hidden="true">🎙</span> Liever praten dan typen? Tik in het vak en dan op het
+      <Icoon naam="microfoon" /> Liever praten dan typen? Tik in het vak en dan op het
       microfoontje op je toetsenbord.
     </p>
   );

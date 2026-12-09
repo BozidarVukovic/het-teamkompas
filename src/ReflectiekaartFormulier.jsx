@@ -22,6 +22,7 @@ import {
   EMAILJS_PUBLIC_KEY,
   CONTACT_TO_EMAIL,
 } from "./email";
+import Icoon from "./components/shared/Icoon";
 
 /* ── Huisstijl ──────────────────────────────────────────────────────────────── */
 const C = {
@@ -215,7 +216,7 @@ UTM campaign: ${utm.utm_campaign || "-"}`,
         maxWidth:     isCompact ? "100%" : 680,
         margin:       "0 auto",
       }}>
-        <div style={{ fontSize: 40, marginBottom: 14 }}>✅</div>
+        <div style={{ fontSize: 40, marginBottom: 14, color: "var(--tk-color-teal)" }}><Icoon naam="gelukt" /></div>
         <div style={{ fontSize: isCompact ? 18 : 22, fontWeight: 800, color: C.donker, marginBottom: 10 }}>
           Dankjewel voor je aanvraag
         </div>

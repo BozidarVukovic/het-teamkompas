@@ -9,6 +9,7 @@ import {
 } from "./email";
 import { getCurrentPageInfo } from "./contactMetadata";
 import { trackEvent } from "./lib/analytics";
+import Icoon from "./components/shared/Icoon";
 
 const emptyForm = {
   naam: "",
@@ -111,7 +112,7 @@ export default function ContactModal({ isOpen, onClose, bron = "Website", intere
         </div>
         {status === "sent" ? (
           <div style={{ padding: "48px 32px", textAlign: "center" }}>
-            <div style={{ fontSize: 40, marginBottom: 16 }}>✅</div>
+            <div style={{ fontSize: 40, marginBottom: 16, color: "var(--tk-color-teal)" }}><Icoon naam="gelukt" /></div>
             <div style={{ fontSize: 20, fontWeight: 800, color: "#ffffff", marginBottom: 10 }}>Bericht ontvangen</div>
             <div style={{ fontSize: 14, color: "#8fa3bb", lineHeight: 1.7, marginBottom: 24 }}>Bedankt voor je aanvraag. We nemen zo snel mogelijk contact met je op om de situatie kort te verkennen.</div>
             <span onClick={onClose} style={{ background: "#00A896", color: "#0D1B2A", padding: "10px 24px", borderRadius: 8, fontWeight: 800, fontSize: 14, cursor: "pointer" }}>Sluiten</span>

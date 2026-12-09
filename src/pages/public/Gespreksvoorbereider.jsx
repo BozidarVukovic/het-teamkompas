@@ -16,6 +16,7 @@ import Veiligheidscheck from "../../components/gespreksvoorbereider/Veiligheidsc
 import Resultaat from "../../components/gespreksvoorbereider/Resultaat";
 import Reflectie from "../../components/gespreksvoorbereider/Reflectie";
 import "../../styles/gespreksvoorbereider.css";
+import Icoon from "../../components/shared/Icoon";
 
 const CANONICAL = "https://www.mijnteamkompas.nl/gespreksvoorbereider";
 const LEEG = { situatie: "", veiligheid: {} };
@@ -243,7 +244,7 @@ export default function Gespreksvoorbereider() {
                         style={{ "--gv-accent": optie.kleur }}
                         onClick={() => kiesSituatie(optie.id)}
                       >
-                        <span className="gv-situatie-icoon" aria-hidden="true">{optie.icoon}</span>
+                        <span className="gv-situatie-icoon" aria-hidden="true"><Icoon naam={optie.icoon} /></span>
                         <span>
                           <strong>{optie.label}</strong>
                           <span>{optie.uitleg}</span>

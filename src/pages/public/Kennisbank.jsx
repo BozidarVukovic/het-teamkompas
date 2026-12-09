@@ -12,6 +12,7 @@ import Kenniswijzer, { STAPPEN } from "../../components/kennisbank/Kenniswijzer"
 import ResultaatKaart from "../../components/kennisbank/ResultaatKaart";
 import Filters from "../../components/kennisbank/Filters";
 import "../../styles/kennisbank.css";
+import Icoon from "../../components/shared/Icoon";
 
 const CANONICAL = "https://www.mijnteamkompas.nl/kennisbank";
 const RESULTAAT_ANKER = "#resultaten";
@@ -179,7 +180,7 @@ export default function Kennisbank() {
                 {SNELLE_INGANGEN.map((ingang) => (
                   <li key={ingang.id}>
                     <button type="button" onClick={() => kiesSnelleIngang(ingang)}>
-                      <span aria-hidden="true">{ingang.icoon}</span>{ingang.label}
+                      <Icoon naam={ingang.icoon} />{ingang.label}
                     </button>
                   </li>
                 ))}
