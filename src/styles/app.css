@@ -749,6 +749,11 @@
 .tk-tekstvak {
   min-height: 96px;
   resize: vertical;
+  /* Groeit mee met wat je typt. Zonder dit loopt een handleidingstukje van
+     drie zinnen onder de rand door en lees je je eigen tekst niet terug.
+     Kent de browser het niet, dan blijft het vak zoals het was. */
+  field-sizing: content;
+  max-height: 60vh;
 }
 
 .tk-knop {
@@ -2108,6 +2113,150 @@ a.tk-optie {
 .tk-klaar-knop:disabled {
   color: var(--tk-zacht);
   cursor: default;
+}
+
+/* ═════════════════════════════ een lijst stukjes met voortgang
+   De handleiding stond als elf volle kaarten onder elkaar: elf tekstvakken,
+   elf oranje knoppen en twaalf schermen scrollen, zonder dat ergens stond
+   hoeveel er nog kwam. Nu is elk stukje een regel die opendraait, en staat er
+   één tegelijk open. */
+.tk-voortbalk {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 -18px 18px;
+  padding: 12px 18px 13px;
+  background: var(--tk-navy);
+  border-bottom: 1px solid var(--tk-rand);
+}
+
+.tk-voortbalk-rij {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.tk-voortbalk-kop {
+  font-size: var(--tk-t-klein);
+  font-weight: 700;
+}
+
+.tk-voortbalk-tel {
+  margin-left: auto;
+  font-size: var(--tk-t-mini);
+  color: var(--tk-zacht);
+}
+
+.tk-voortbalk-baan {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.tk-voortbalk-baan > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--tk-teal), #00a896);
+  transition: width var(--tk-rustig, 0.35s) ease;
+}
+
+.tk-sectierij {
+  margin: 0 0 7px;
+  background: var(--tk-vlak);
+  border: 1px solid var(--tk-rand);
+  border-radius: 14px;
+  box-shadow: var(--tk-lift);
+}
+
+.tk-sectierij.open {
+  border-color: var(--tk-teal);
+}
+
+.tk-sectieknop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  color: var(--tk-tekst);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tk-sectieknop:focus-visible {
+  outline: 2px solid var(--tk-teal);
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+
+.tk-sectienr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--tk-navy-3);
+  color: var(--tk-zacht);
+  font-size: var(--tk-t-mini);
+  font-weight: 700;
+}
+
+.tk-sectierij.klaar .tk-sectienr {
+  background: var(--tk-teal-dim);
+  color: var(--tk-teal);
+}
+
+.tk-sectietekst {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tk-sectietekst strong {
+  display: block;
+  font-size: var(--tk-t-klein);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* Je eigen eerste regel, afgekapt. Zo lees je terug wat er staat zonder iets
+   te openen. */
+.tk-sectietekst small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--tk-t-mini);
+  line-height: 1.35;
+  color: var(--tk-zacht);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-sectietekst small.leeg {
+  font-style: italic;
+}
+
+/* Een eigen klasse en niet tk-optie-stand: die pakt onder 720 pixels de volle
+   breedte, en drukte de titels tot één woord per regel. */
+.tk-sectievink {
+  flex: 0 0 auto;
+  color: var(--tk-teal);
+  font-weight: 700;
+}
+
+.tk-sectierij.open .tk-optie-pijl {
+  transform: rotate(90deg);
+}
+
+.tk-sectieuit {
+  padding: 0 14px 16px;
 }
 
 /* Dezelfde regel, maar als losse kaart en niet binnen een blok. */

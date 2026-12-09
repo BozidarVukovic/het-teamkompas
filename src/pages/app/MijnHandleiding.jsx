@@ -12,9 +12,27 @@ import { SECTIES, conceptVoorSectie } from "../../data/app/handleiding";
 import { SECTIES_UIT_PROFIEL } from "../../lib/app/insightsParser";
 import { bepaalWaarden } from "../../lib/app/advies/regels";
 import Inspreektip from "../../components/app/Inspreektip";
+import { gedeeldeNoemer, zichtbaarheidVan } from "../../lib/app/zichtbaarheid";
 
+/**
+ * Eén stukje van de handleiding: dicht een regel, open een tekstvak.
+ *
+ * Elf stukjes stonden alle elf open op één pagina: elf tekstvakken, elf
+ * oranje Bewaren-knoppen en twaalf schermen scrollen. Je begon te typen en
+ * wist pas na het elfde dat het klaar was.
+ *
+ * Dicht staat er wat je zelf hebt geschreven, afgekapt op één regel, met een
+ * vinkje. Zo zie je de hele handleiding in één blik en weet je wat er nog
+ * open staat -- dat doet meer voor de verwachting dan een percentage.
+ *
+ * @param nummer   zijn plek in de elf
+ * @param open     of dit stukje nu openstaat
+ * @param onOpen   openen of sluiten
+ * @param onVerder na bewaren: naar het volgende lege stukje
+ */
 function Sectie({
   sectie,
+  nummer,
   opgeslagen,
   concept,
   uitProfiel,
@@ -22,6 +40,10 @@ function Sectie({
   klaargezet,
   lidmaatschappen,
   bewaar,
+  toonDelen = true,
+  open,
+  onOpen,
+  onVerder,
 }) {
   // Staat er nog niets, dan begint het vak met het concept uit je profiel. Niet
   // als grijze suggestie eronder maar als tekst waar je in kunt typen: wie hier
@@ -47,6 +69,9 @@ function Sectie({
     );
     if (!gelukt) return;
     setBewaardOp(true);
+    // Alleen doorspringen bij de knop zelf, niet als je een deelvinkje omzet:
+    // dan zou het stukje onder je handen dichtklappen.
+    if (!nieuweGedeeldMet && onVerder) onVerder();
   };
 
   const schrijf = (nieuweTekst) => {
@@ -54,10 +79,40 @@ function Sectie({
     setBewaardOp(false);
   };
 
+  const ingevuld = Boolean(bewaardeTekst);
+  // Eén regel van wat je zelf schreef. Is er nog niets, dan de uitleg van het
+  // stukje: dan zegt de regel waar het over gaat in plaats van dat hij leeg is.
+  const samenvatting = ingevuld ? bewaardeTekst.replace(/\s+/g, " ").trim() : "";
+
+  if (!open) {
+    return (
+      <div className={`tk-sectierij${ingevuld ? " klaar" : ""}`}>
+        <button type="button" className="tk-sectieknop" onClick={onOpen} aria-expanded="false">
+          <span className="tk-sectienr" aria-hidden="true">{nummer}</span>
+          <span className="tk-sectietekst">
+            <strong>{sectie.titel}</strong>
+            {samenvatting
+              ? <small>{samenvatting}</small>
+              : <small className="leeg">Nog niet ingevuld</small>}
+          </span>
+          {ingevuld && <span className="tk-sectievink" aria-hidden="true">✓</span>}
+          <span className="tk-optie-pijl" aria-hidden="true">›</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="tk-kaart">
-      <h2>{sectie.titel}</h2>
-      <p>{sectie.uitleg}</p>
+    <div className={`tk-sectierij open${ingevuld ? " klaar" : ""}`}>
+      <button type="button" className="tk-sectieknop" onClick={onOpen} aria-expanded="true">
+        <span className="tk-sectienr" aria-hidden="true">{nummer}</span>
+        <span className="tk-sectietekst">
+          <strong>{sectie.titel}</strong>
+          <small>{sectie.uitleg}</small>
+        </span>
+        <span className="tk-optie-pijl" aria-hidden="true">›</span>
+      </button>
+      <div className="tk-sectieuit">
 
       <Melding melding={melding} onSluiten={wisMelding} />
 
@@ -113,27 +168,33 @@ function Sectie({
 
       <div className="tk-knoppen" style={{ marginTop: 12 }}>
         <button type="button" className="tk-knop tk-knop-klein" onClick={() => opslaan()} disabled={bezig}>
-          {bewaardOp ? "Bewaard" : isConcept ? "Zo bewaren" : "Bewaren"}
+          {bewaardOp ? "Bewaard" : isConcept ? "Zo bewaren en verder" : "Bewaren en verder"}
         </button>
-        {tekst && (
-          <button
-            type="button"
-            className="tk-knop tk-knop-rand tk-knop-klein"
-            onClick={() => schrijf("")}
-          >
-            Leegmaken
-          </button>
-        )}
-        {concept && tekst !== concept && (
-          <button
-            type="button"
-            className="tk-knop tk-knop-rand tk-knop-klein"
-            onClick={() => schrijf(concept)}
-          >
-            Concept terugzetten
-          </button>
-        )}
+        {/* Overslaan mag: dat staat in de introtekst en dan hoort het ook een
+            knop te zijn. Hij sluit dit stukje en opent het volgende lege. */}
+        <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={onVerder}>
+          Overslaan
+        </button>
       </div>
+
+      {/* Leegmaken en het concept terugzetten zijn uitwegen, geen stappen:
+          tekstknoppen onder de rij, niet ernaast. Drie omrande knoppen naast
+          elkaar lieten niet zien welke de gewone weg was. */}
+      {(tekst || (concept && tekst !== concept)) && (
+        <p className="tk-fijn" style={{ margin: "10px 0 0" }}>
+          {tekst && (
+            <button type="button" className="tk-tekstknop" onClick={() => schrijf("")}>
+              Leegmaken
+            </button>
+          )}
+          {tekst && concept && tekst !== concept && " · "}
+          {concept && tekst !== concept && (
+            <button type="button" className="tk-tekstknop" onClick={() => schrijf(concept)}>
+              Concept terugzetten
+            </button>
+          )}
+        </p>
+      )}
 
       {buitenHetProfiel && (
         <p className="tk-fijn" style={{ marginTop: 12, marginBottom: 0 }}>
@@ -174,7 +235,7 @@ function Sectie({
         </div>
       )}
 
-      {tekst && (
+      {tekst && toonDelen && (
         <div style={{ marginTop: 12 }}>
           {lidmaatschappen.map((l) => {
             const s = `${l.orgId}/${l.teamId}`;
@@ -194,6 +255,7 @@ function Sectie({
           })}
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -232,6 +294,43 @@ export default function MijnHandleiding() {
 
   const waarden = useMemo(() => bepaalWaarden(kenmerken), [kenmerken]);
   const heeftProfiel = Boolean(profiel && profiel.insights);
+
+  // Hoeveel stukjes er staan, en welk stukje open is. Er is er één tegelijk
+  // open: elf tekstvakken tegelijk waren twaalf schermen scrollen zonder dat
+  // je wist hoeveel er nog kwam.
+  const gevuld = SECTIES.filter((x) => (handleiding[x.id] || {}).tekst).length;
+  const percentage = Math.round((gevuld / SECTIES.length) * 100);
+  const eersteLege = SECTIES.find((x) => !(handleiding[x.id] || {}).tekst);
+  const [openId, setOpenId] = useState(() => (eersteLege ? eersteLege.id : ""));
+
+  // Na bewaren naar het volgende stukje dat nog leeg is; is alles vol, dan
+  // sluit het laatste gewoon. Zoeken begint ná het huidige stukje, zodat je
+  // niet terugspringt naar iets dat je bewust hebt overgeslagen.
+  const naarVolgende = (vanafId) => {
+    const vanaf = SECTIES.findIndex((x) => x.id === vanafId);
+    const verderop = SECTIES.slice(vanaf + 1).find((x) => !(handleiding[x.id] || {}).tekst);
+    setOpenId(verderop ? verderop.id : "");
+  };
+
+  // Deelt alles met dezelfde teams, dan staat dat één keer boven de lijst.
+  // Zie gedeeldeNoemer in zichtbaarheid.js; hier gaat het om de teamnamen uit
+  // gedeeldMet en niet om de twaalf punten, maar het is dezelfde regel: wat
+  // overal hetzelfde zegt, hoort één keer te staan.
+  const noemer = useMemo(() => {
+    const labels = SECTIES.map((x) => {
+      const h = handleiding[x.id];
+      if (!h || !h.tekst) return null;
+      return zichtbaarheidVan(h, deelbareTeams);
+    });
+    return gedeeldeNoemer(labels);
+  }, [handleiding, deelbareTeams]);
+  const noemerVan = useMemo(() => {
+    const uit = {};
+    SECTIES.forEach((x, i) => {
+      uit[x.id] = noemer.afwijkend[i] !== false;
+    });
+    return uit;
+  }, [noemer]);
 
   return (
     <div className="tk-inhoud">
@@ -272,10 +371,44 @@ export default function MijnHandleiding() {
         </div>
       )}
 
-      {SECTIES.map((s) => (
+      {/* Waar je bent, in beeld terwijl je scrolt. Elf stukjes achter elkaar
+          zonder teller is werk zonder horizon; het lijstje eronder zegt er
+          bovendien bij wélke nog open staan. */}
+      <div className="tk-voortbalk">
+        <div className="tk-voortbalk-rij">
+          <span className="tk-voortbalk-kop">Je handleiding</span>
+          <span className="tk-voortbalk-tel">
+            {gevuld} van de {SECTIES.length} ingevuld
+          </span>
+        </div>
+        <div
+          className="tk-voortbalk-baan"
+          role="progressbar"
+          aria-valuenow={percentage}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Hoeveel stukjes van je handleiding ingevuld zijn"
+        >
+          <span style={{ width: `${percentage}%` }} />
+        </div>
+      </div>
+
+      {noemer.meeste && noemer.meeste.gedeeld && (
+        <p className="tk-deelnoemer">
+          Je deelt{" "}
+          <strong>
+            {noemer.aantalMeeste === gevuld ? "alles wat hier staat" : `${noemer.aantalMeeste} stukjes`}{" "}
+            {noemer.meeste.label.replace(/^Gedeeld met /, "met ")}
+          </strong>
+          . Per stukje kun je dat aanpassen als je het openklapt.
+        </p>
+      )}
+
+      {SECTIES.map((s, i) => (
         <Sectie
           key={s.id}
           sectie={s}
+          nummer={i + 1}
           opgeslagen={handleiding[s.id]}
           concept={conceptVoorSectie(s.id, waarden)}
           uitProfiel={uitProfiel[s.id]}
@@ -287,6 +420,10 @@ export default function MijnHandleiding() {
           }
           lidmaatschappen={deelbareTeams}
           bewaar={bewaarSectie}
+          toonDelen={noemerVan[s.id] !== false}
+          open={openId === s.id}
+          onOpen={() => setOpenId(openId === s.id ? "" : s.id)}
+          onVerder={() => naarVolgende(s.id)}
         />
       ))}
 
