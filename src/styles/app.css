@@ -2686,28 +2686,159 @@ a.tk-optie {
   }
 }
 
+/* Een route is de hele kaart, en niet een kaart met een knop erin.
+   Zo stond het eerst: kop, uitleg, en daaronder een knop die als enige
+   aanklikbaar was. Dat kostte een kwart scherm per route, dus er pasten er
+   twee op een telefoon en de rest viel onder de vouw. Nu is de kaart zelf de
+   knop en past hetzelfde drie keer.
+
+   De kleurstreep links komt uit het kompas. Vier domeinen, vier kleuren: wie
+   hier vaker komt, herkent een route aan zijn kleur voordat hij de kop heeft
+   gelezen. */
 .tk-route {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  gap: 13px;
   margin-bottom: 0;
+  padding: 15px;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  color: var(--tk-tekst);
+  text-decoration: none;
 }
 
+.tk-route::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--tk-route-kleur, var(--tk-teal));
+}
+
+.tk-route-ikoon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  /* Een waas van de eigen kleur, zonder een tweede token per domein. */
+  background: color-mix(in srgb, var(--tk-route-kleur, var(--tk-teal)) 18%, transparent);
+}
+
+.tk-route-ikoon svg {
+  width: 21px;
+  height: 21px;
+  stroke: var(--tk-route-kleur, var(--tk-teal));
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tk-route-tekst {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* strong en small zijn van zichzelf inline: zonder block plakken de kop en de
+   uitleg aan elkaar vast tot een doorlopende regel. */
 .tk-route-kop {
+  display: block;
   margin: 0;
-  font-size: var(--tk-t-kop);
+  font-size: var(--tk-t-lead);
   font-weight: 700;
   line-height: 1.3;
   color: var(--tk-tekst);
 }
 
 .tk-route-uitleg {
-  flex: 1 1 auto;
-  margin: 0 0 4px;
-  font-size: var(--tk-t-basis);
-  line-height: 1.6;
+  display: block;
+  margin: 3px 0 0;
+  font-size: var(--tk-t-klein);
+  line-height: 1.4;
   color: var(--tk-zacht);
+}
+
+@media (hover: hover) {
+  .tk-route:hover {
+    background: var(--tk-navy-3);
+  }
+}
+
+/* ═════════════════════════════ de kop van Start
+   Een zweem van de vier kompaskleuren achter de begroeting. De huisstijl zat
+   tot nu toe alleen in het logo van zesentwintig pixels; dit is de enige plek
+   waar hij één keer groot mag staan, en hij blijft achter de tekst omdat hij
+   niets hoeft te zeggen. */
+.tk-startkop {
+  position: relative;
+  overflow: hidden;
+  margin: 0 -18px 6px;
+  padding: 18px 18px 20px;
+}
+
+.tk-startkop::before {
+  content: "";
+  position: absolute;
+  inset: -60% -30% auto -30%;
+  height: 260px;
+  background:
+    radial-gradient(60% 70% at 18% 40%, rgba(58, 125, 191, 0.3), transparent 70%),
+    radial-gradient(55% 65% at 82% 30%, rgba(53, 196, 181, 0.22), transparent 70%);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.tk-startkop > * {
+  position: relative;
+}
+
+.tk-startdag {
+  margin: 0 0 2px;
+  font-size: var(--tk-t-klein);
+  color: var(--tk-zacht);
+}
+
+/* ═════════════════════════════ drie getallen op een rij
+   Waar het team staat, in één blik. Drie is het maximum: bij vier wordt elke
+   tegel te smal voor een leesbaar bijschrift op een telefoon van 360. */
+.tk-tegels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.tk-tegel {
+  background: var(--tk-vlak);
+  border: 1px solid var(--tk-rand);
+  border-radius: 14px;
+  padding: 11px 12px;
+}
+
+.tk-tegel b {
+  display: block;
+  font-size: var(--tk-t-groot);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.4px;
+}
+
+.tk-tegel span {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--tk-t-mini);
+  line-height: 1.35;
+  color: var(--tk-zacht);
+}
+
+.tk-tegel.wacht b {
+  color: var(--tk-oranje-donker);
 }
 
 /* ═════════════════════════════ het korte keuzescherm

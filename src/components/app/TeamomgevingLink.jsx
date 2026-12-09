@@ -44,18 +44,17 @@ export default function TeamomgevingLink() {
   if (!sleutel || zichtbaarVoor !== sleutel) return null;
   const team = actiefTeam.teamNaam ? ` van ${actiefTeam.teamNaam}` : "";
   return (
-    <Link className="tk-kaart tk-toegang" to="/app/teamomgeving">
-      <span className="tk-toegang-icoon" aria-hidden="true"><Team /></span>
-      <span className="tk-toegang-tekst">
-        <strong className="tk-toegang-titel">Onze teamomgeving</strong>
-        <span className="tk-toegang-uitleg">Onze afspraken, de volgende stap en de stukken{team}.</span>
+    /* Dezelfde vorm als de twee routes op Start, met een eigen kompaskleur.
+       Dit was een bredere kaart met een losse actieregel eronder; naast de
+       nieuwe routes las dat als iets van een andere orde, terwijl het gewoon
+       de derde plek is waar je heen kunt. */
+    <Link className="tk-kaart tk-route" to="/app/teamomgeving" style={{ "--tk-route-kleur": "var(--tk-insights-groen)" }}>
+      <span className="tk-route-ikoon"><Team /></span>
+      <span className="tk-route-tekst">
+        <strong className="tk-route-kop">Onze teamomgeving</strong>
+        <small className="tk-route-uitleg">Onze afspraken, de volgende stap en de stukken{team}.</small>
       </span>
-      {/* Een pijl zegt "er is meer", niet wát er meer is. Met een naam erbij
-          weet je voor je tikt waar je uitkomt. */}
-      <span className="tk-toegang-actie">
-        Bekijk onze afspraken
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 8h10M9 4.2 12.8 8 9 11.8" /></svg>
-      </span>
+      <span className="tk-optie-pijl" aria-hidden="true">›</span>
     </Link>
   );
 }

@@ -28,29 +28,101 @@ import { voornaam } from "../../lib/app/naam";
 import TeamomgevingLink from "../../components/app/TeamomgevingLink";
 import Faceidaanbod from "../../components/app/Faceidaanbod";
 
+const DAGEN = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
+const MAANDEN = [
+  "januari", "februari", "maart", "april", "mei", "juni",
+  "juli", "augustus", "september", "oktober", "november", "december",
+];
+
 /**
- * Eén van de twee dagelijkse vragen.
+ * De dag van vandaag, uitgeschreven.
+ *
+ * Niet om de datum te melden -- die staat in de balk van je telefoon -- maar
+ * omdat een scherm dat met de dag meebeweegt laat zien dat het leeft. Het is
+ * de kleinste vorm daarvan en de enige die vandaag al kan: wat er sinds je
+ * laatste bezoek veranderde, houden we nog niet bij.
+ */
+function vandaagInWoorden(nu = new Date()) {
+  return `${DAGEN[nu.getDay()]} ${nu.getDate()} ${MAANDEN[nu.getMonth()]}`;
+}
+
+/* De iconen staan hier en niet in een eigen bestand: het zijn er drie, ze
+   worden nergens anders gebruikt, en ze horen bij de route waar ze voor
+   staan. */
+function IkoonCollega() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M16 19.5v-1.6a3.6 3.6 0 0 0-3.6-3.6H6.6A3.6 3.6 0 0 0 3 17.9v1.6" />
+      <circle cx="9.5" cy="7.4" r="3.3" />
+      <path d="M21 19.5v-1.6a3.6 3.6 0 0 0-2.7-3.5" />
+      <path d="M15.7 4.3a3.3 3.3 0 0 1 0 6.2" />
+    </svg>
+  );
+}
+
+function IkoonVraag() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9.2" />
+      <path d="M9.1 9a3 3 0 1 1 3.9 2.9c-.8.3-1.3 1-1.3 1.9v.7" />
+      <circle cx="11.7" cy="17.8" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/**
+ * Eén van de dagelijkse vragen.
  *
  * De vraag staat er in de eerste persoon ("ik wil...") omdat je hem zo ook in
- * je hoofd stelt. De knop zegt wat er gebeurt als je hem indrukt, niet wat het
- * onderdeel heet.
+ * je hoofd stelt.
  *
- * `nadruk` bepaalt of de knop een volle knop is of een rand. Is je profiel nog
- * niet af, dan staat hieronder de volgende stap, en dan zijn dit niet twee
- * gelijkwaardige keuzes maar twee dingen die ook later kunnen. Drie even zware
- * knoppen onder elkaar is voor wie twijfelt een keuze te veel; dan wordt er
- * niet gekozen maar weggeklikt.
+ * De hele kaart is de knop. Eerst stond er een knop ín de kaart, en die was
+ * als enige aanklikbaar: kop, uitleg, knop, samen een kwart scherm per route.
+ * Daardoor pasten er twee op een telefoon en viel de rest onder de vouw. Nu
+ * passen dezelfde routes drie keer in die ruimte, met de teamomgeving erbij.
+ *
+ * De kleur komt uit het kompas en verschilt per route, zodat je ze op kleur
+ * herkent voordat je de kop hebt gelezen.
  */
-function Route({ titel, uitleg, knop, naar, uit, nadruk = true }) {
+function Route({ titel, uitleg, naar, uit, kleur, ikoon }) {
   if (uit) return null;
   return (
-    <article className="tk-kaart tk-route">
-      <h3 className="tk-route-kop">{titel}</h3>
-      <p className="tk-route-uitleg">{uitleg}</p>
-      <Link className={`tk-knop tk-knop-klein${nadruk ? "" : " tk-knop-rand"}`} to={naar}>
-        {knop}
-      </Link>
-    </article>
+    <Link className="tk-kaart tk-route" to={naar} style={{ "--tk-route-kleur": kleur }}>
+      <span className="tk-route-ikoon">{ikoon}</span>
+      <span className="tk-route-tekst">
+        <strong className="tk-route-kop">{titel}</strong>
+        <small className="tk-route-uitleg">{uitleg}</small>
+      </span>
+      <span className="tk-optie-pijl" aria-hidden="true">›</span>
+    </Link>
+  );
+}
+
+/**
+ * Waar het team staat, in drie getallen.
+ *
+ * Niet om te sturen op cijfers, maar omdat een scherm dat alleen keuzes toont
+ * elke dag hetzelfde is. Deze drie veranderen mee met wat het team doet, en
+ * dat is precies wat er te halen valt bij een volgend bezoek.
+ */
+function Tegels({ mensen, voortgang, delers, ikBegeleid }) {
+  return (
+    <div className="tk-tegels">
+      <div className="tk-tegel">
+        <b>{mensen}</b>
+        <span>{mensen === 1 ? "in je team" : "in je team"}</span>
+      </div>
+      {!ikBegeleid && (
+        <div className={`tk-tegel${voortgang.compleet ? "" : " wacht"}`}>
+          <b>{voortgang.gedeeld}/{voortgang.van}</b>
+          <span>door jou gedeeld</span>
+        </div>
+      )}
+      <div className="tk-tegel">
+        <b>{delers}</b>
+        <span>{delers === 1 ? "teamgenoot deelt" : "teamgenoten delen"}</span>
+      </div>
+    </div>
   );
 }
 
@@ -86,6 +158,11 @@ export default function Start() {
   // ben je de tiende persoon niet — je staat er buiten.
   const mensen = collegas.length + (ikBegeleid ? 0 : 1);
 
+  // Hoeveel teamgenoten iets met dit team delen. Dit is het getal dat beweegt
+  // als het team zich vult, en daarmee de reden dat er bij een volgend bezoek
+  // meer te halen valt dan bij dit bezoek.
+  const delers = collegas.filter((c) => (c.kenmerken || []).length > 0).length;
+
   // Zonder collega's leiden de twee routes allebei naar een leeg scherm. Dan
   // is er precies één ding te doen, en dat zegt VolgendeStap al.
   const alleen = collegas.length === 0;
@@ -99,7 +176,18 @@ export default function Start() {
 
   return (
     <div className="tk-inhoud">
-      <h1 className="tk-kop">Hallo {voornaam(naam, "daar")}</h1>
+      <div className="tk-startkop">
+        <p className="tk-startdag">{vandaagInWoorden()}</p>
+        <h1 className="tk-kop" style={{ marginTop: 0 }}>Hallo {voornaam(naam, "daar")}</h1>
+        {!alleen && (
+          <Tegels
+            mensen={mensen}
+            voortgang={voortgang}
+            delers={delers}
+            ikBegeleid={ikBegeleid}
+          />
+        )}
+      </div>
 
       <Faceidaanbod nadruk={voortgang.compleet} />
 
@@ -128,19 +216,23 @@ export default function Start() {
           <p className="tk-fijn" style={{ margin: "0 0 14px" }}>Kies wat je nu nodig hebt.</p>
           <div className="tk-routes">
             <Route
-              titel="Ik wil samenwerken met een collega"
+              titel="Samenwerken met een collega"
               uitleg="Bereid een gesprek voor of ontdek wat jullie samenwerking helpt."
-              knop="Kies een collega"
               naar="/app/samenwerken"
-              nadruk={voortgang.compleet}
+              kleur="var(--tk-teal)"
+              ikoon={<IkoonCollega />}
             />
             <Route
-              titel="Ik zoek hulp bij een taak"
+              titel="Hulp bij een taak"
               uitleg="Beschrijf je vraag en verken wie kan meedenken."
-              knop="Beschrijf je taak"
               naar="/app/hulp"
-              nadruk={voortgang.compleet}
+              kleur="var(--tk-insights-blauw)"
+              ikoon={<IkoonVraag />}
             />
+            {/* De derde plek waar je heen kunt, in dezelfde vorm. Hij stond
+                hieronder als losse kaart van een andere soort, terwijl het
+                voor wie hier binnenkomt gewoon een derde keuze is. */}
+            <TeamomgevingLink />
           </div>
         </section>
       )}
@@ -160,7 +252,10 @@ export default function Start() {
         </>
       )}
 
-      <TeamomgevingLink />
+
+      {/* Zonder collega's is het routeblok er niet, en dan zou de omgeving
+          mee verdwijnen terwijl die er wel is. */}
+      {alleen && <TeamomgevingLink />}
 
       {afspraakVandaag && (
         <section className="tk-groep">
