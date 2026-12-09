@@ -75,16 +75,23 @@ export default function Beginscherm() {
     setGedaan(true);
   };
 
+  /* Staat hij er al, dan is er niets in te stellen en niets uit te leggen:
+     één regel met een vinkje, net als bij Face ID eronder. Een hele kaart met
+     een kop erboven gaf aan iets wat af was evenveel ruimte als aan iets wat
+     nog aandacht vroeg. */
+  if (geinstalleerd) {
+    return (
+      <p className="tk-klaarregel">
+        <span className="tk-klaar-vink" aria-hidden="true">✓</span>
+        <span className="tk-klaar-tekst">Mijn Teamkompas staat op je beginscherm</span>
+      </p>
+    );
+  }
+
   return (
-    <section className="tk-groep">
-      <h2 className="tk-groep-kop">Op je beginscherm</h2>
-      <div className="tk-kaart">
-        {geinstalleerd ? (
-          <p style={{ margin: 0 }}>
-            <span aria-hidden="true">✓</span> Je hebt Mijn Teamkompas al op je beginscherm staan.
-          </p>
-        ) : (
-          <>
+    <div className="tk-apparaatdeel">
+      <p className="tk-label">Op je beginscherm</p>
+      <>
             <p style={{ marginTop: 0 }}>
               Zet Mijn Teamkompas als icoontje op je telefoon, dan open je hem met één tik in
               plaats van hem elke keer op te zoeken. Je installeert niets: het blijft dezelfde
@@ -132,9 +139,7 @@ export default function Beginscherm() {
               Dit staat alleen op jouw toestel. Je blijft ingelogd zoals je nu bent, en er komen
               geen meldingen uit.
             </p>
-          </>
-        )}
-      </div>
-    </section>
+      </>
+    </div>
   );
 }

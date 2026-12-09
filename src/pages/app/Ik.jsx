@@ -61,29 +61,26 @@ function Weergave() {
   };
 
   return (
-    <section className="tk-groep">
-      <h2 className="tk-groep-kop">Weergave</h2>
-      <div className="tk-kaart">
-        <div className="tk-standen" role="group" aria-label="Licht of donker">
-          {STANDEN.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="tk-stand"
-              data-gekozen={stand === s.id ? "ja" : undefined}
-              aria-pressed={stand === s.id}
-              onClick={() => kies(s.id)}
-            >
-              <strong>{s.label}</strong>
-              <small>{s.uitleg}</small>
-            </button>
-          ))}
-        </div>
-        <p className="tk-fijn" style={{ margin: "12px 0 0" }}>
-          Deze keuze geldt voor dit apparaat. Op je telefoon stel je hem apart in.
-        </p>
+    <div className="tk-apparaatdeel">
+      <div className="tk-standen" role="group" aria-label="Licht of donker">
+        {STANDEN.map((s) => (
+          <button
+            key={s.id}
+            type="button"
+            className="tk-stand"
+            data-gekozen={stand === s.id ? "ja" : undefined}
+            aria-pressed={stand === s.id}
+            onClick={() => kies(s.id)}
+          >
+            <strong>{s.label}</strong>
+            <small>{s.uitleg}</small>
+          </button>
+        ))}
       </div>
-    </section>
+      <p className="tk-fijn" style={{ margin: "12px 0 0" }}>
+        Deze keuze geldt voor dit apparaat. Op je telefoon stel je hem apart in.
+      </p>
+    </div>
   );
 }
 
@@ -291,7 +288,7 @@ function Terugkijken({ sessie, label, opBewaren }) {
 
 export default function Ik() {
   const {
-    naam, functie, gebruiker, kenmerken, actiefTeam, handleiding, ikBegeleid,
+    naam, functie, kenmerken, actiefTeam, handleiding, ikBegeleid,
     experimenten, blikTerug, sessies, reflecties, bewaarReflectie,
     onderdeelInstellingen,
   } = useApp();
@@ -310,7 +307,7 @@ export default function Ik() {
 
   return (
     <div className="tk-inhoud">
-      <Fotokiezer naam={naam} functie={functie} email={gebruiker && gebruiker.email} />
+      <Fotokiezer naam={naam} functie={functie} />
 
       {/* De uitsplitsing in ingevuld, nagelopen en gedeeld helpt zolang er iets
           te doen is. Staat alles op honderd procent, dan is het een uitleg van
@@ -375,7 +372,7 @@ export default function Ik() {
           <Regel
             naar="/app/gegevens"
             titel="Mijn gegevens"
-            uitleg="Je naam, je functie, je teams, en alles wat er van je is opgeslagen."
+            uitleg="Je naam, je functie, je e-mailadres, je teams, en alles wat er van je is opgeslagen."
           />
         </div>
       </section>
@@ -419,9 +416,19 @@ export default function Ik() {
         </section>
       )}
 
-      <Weergave />
-      <Beginscherm />
-      <Faceid />
+      {/* Weergave, beginscherm en Face ID stonden als drie secties onder
+          elkaar, met drie koppen en drie kaarten -- en twee ervan zeiden
+          alleen dat het al goed stond. Het zijn alle drie instellingen van
+          dit apparaat, dus het is één blok, en wat afgerond is krijgt één
+          regel met een vinkje. */}
+      <section className="tk-groep tk-laatste">
+        <h2 className="tk-groep-kop">Dit apparaat</h2>
+        <div className="tk-kaart tk-apparaat">
+          <Weergave />
+          <Beginscherm />
+          <Faceid />
+        </div>
+      </section>
     </div>
   );
 }

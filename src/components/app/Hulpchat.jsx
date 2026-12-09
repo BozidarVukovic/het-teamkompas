@@ -192,14 +192,16 @@ export default function Hulpchat() {
 
   return (
     <>
+      {/* Eén ding tegelijk boven de pagina.
+          De melding stond eerst bóven de knop, en dan zweefden er twee dingen
+          over de inhoud -- met de navigatiebalk eronder waren dat drie lagen
+          die tekst afdekten. De melding is zelf al een knop die hetzelfde
+          paneel opent, dus hij vervangt de knop zolang hij er staat; het
+          kruisje brengt hem terug. */}
       <div className="tk-hulpknop">
-        <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={() => openen()}>
-          Hulp bij deze stap
-        </button>
-
-        {/* De enige keer dat de app uit zichzelf iets aanbiedt. Hij opent niets;
-            hij vraagt het, en pas als je klikt gebeurt er iets. */}
-        {melding && !open && (
+        {melding && !open ? (
+          /* De enige keer dat de app uit zichzelf iets aanbiedt. Hij opent
+             niets; hij vraagt het, en pas als je klikt gebeurt er iets. */
           <div className="tk-hulpmelding" role="status">
             <button type="button" className="tk-hulpmelding-tekst" onClick={() => openen(melding.vraag)}>
               {melding.tekst}
@@ -213,6 +215,10 @@ export default function Hulpchat() {
               ×
             </button>
           </div>
+        ) : (
+          <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={() => openen()}>
+            Hulp bij deze stap
+          </button>
         )}
       </div>
 

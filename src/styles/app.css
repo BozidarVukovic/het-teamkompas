@@ -1679,11 +1679,18 @@ a.tk-optie {
   .tk-optie-stand {
     order: 3;
     flex: 1 0 100%;
-    /* Inspringen tot waar de titel begint: het nummer is 18 breed en de rij
-       heeft 12 ruimte tussen de kolommen. Zonder dit begint de stand onder
-       het nummer en lijkt hij bij de rij erboven te horen. */
-    margin-left: 30px;
     white-space: normal;
+  }
+
+  /* Inspringen tot waar de titel begint: de bol is 18 breed en de rij heeft 12
+     ruimte tussen de kolommen. Zonder dit begint de stand onder de bol en lijkt
+     hij bij de rij erboven te horen.
+
+     Alleen waar er een bol staat. De regel gold eerst voor elke rij, ook voor
+     "12 van 12 ingevuld" op Ik en "7 mensen" op Start -- daar begint de tekst
+     links en hing de stand dertig pixels verderop in het niets. */
+  .tk-optie:has(.tk-bol) .tk-optie-stand {
+    margin-left: 30px;
   }
 
   /* De pijl stond met tien pixels links van zich naast de stand. Nu staan ze
@@ -2040,6 +2047,76 @@ a.tk-optie {
    Even breed, want geen van de drie is belangrijker dan de andere twee. Onder
    420 pixels onder elkaar -- drie kolommen met een label eronder wordt daar
    een woordenbrij. */
+/* ═════════════════════════════ dit apparaat
+   Weergave, beginscherm en Face ID stonden als drie secties onder elkaar met
+   drie koppen en drie kaarten, en twee daarvan zeiden alleen dat het al goed
+   stond. Het zijn alle drie instellingen van dit apparaat: één kaart, met een
+   lijn tussen de delen. */
+.tk-apparaat {
+  padding: 0;
+}
+
+.tk-apparaatdeel {
+  padding: 18px;
+  border-top: 1px solid var(--tk-lijn);
+}
+
+.tk-apparaatdeel:first-child {
+  border-top: 0;
+}
+
+/* Wat af is: één regel, geen kaart. */
+.tk-klaarregel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 18px;
+  border-top: 1px solid var(--tk-lijn);
+}
+
+.tk-klaarregel:first-child {
+  border-top: 0;
+}
+
+.tk-klaar-vink {
+  flex: 0 0 auto;
+  color: var(--tk-teal);
+  font-weight: 700;
+}
+
+.tk-klaar-tekst {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--tk-t-klein);
+  line-height: 1.4;
+}
+
+.tk-klaar-knop {
+  flex: 0 0 auto;
+  min-height: var(--tk-raak, 44px);
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--tk-teal);
+  font: inherit;
+  font-size: var(--tk-t-klein);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tk-klaar-knop:disabled {
+  color: var(--tk-zacht);
+  cursor: default;
+}
+
+/* De hulpknop zweeft rechts onderin; zonder deze ruimte ligt hij over de
+   laatste kaart van de pagina. */
+.tk-laatste {
+  margin-bottom: 0;
+  padding-bottom: 72px;
+}
+
 .tk-standen {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

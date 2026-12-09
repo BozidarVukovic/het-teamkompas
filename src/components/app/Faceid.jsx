@@ -64,34 +64,29 @@ export default function Faceid() {
     setBezig(false);
   };
 
-  return (
-    <section className="tk-groep">
-      <h2 className="tk-groep-kop">Inloggen met Face ID</h2>
-      <div className="tk-kaart">
+  /* Staat het aan, dan is er niets uit te leggen: één regel met een vinkje en
+     de uitweg ernaast. De uitleg over waar je gezicht blijft, hoort bij de
+     beslissing om het aan te zetten -- daarna niet meer. */
+  if (aan) {
+    return (
+      <>
         {fout && <div className="tk-melding tk-melding-fout">{fout}</div>}
+        <p className="tk-klaarregel">
+          <span className="tk-klaar-vink" aria-hidden="true">✓</span>
+          <span className="tk-klaar-tekst">Je komt binnen met Face ID of je vingerafdruk</span>
+          <button type="button" className="tk-klaar-knop" onClick={uitzetten} disabled={bezig}>
+            {bezig ? "Bezig..." : "Uitzetten"}
+          </button>
+        </p>
+      </>
+    );
+  }
 
-        {aan ? (
-          <>
-            <p style={{ marginTop: 0 }}>
-              <span aria-hidden="true">✓</span> Op dit toestel kom je binnen met Face ID of je
-              vingerafdruk. Geen mail, geen code.
-            </p>
-            <div className="tk-knoppen">
-              <button
-                type="button"
-                className="tk-knop tk-knop-rand tk-knop-klein"
-                onClick={uitzetten}
-                disabled={bezig}
-              >
-                {bezig ? "Bezig..." : "Face ID uitzetten"}
-              </button>
-            </div>
-            <p className="tk-fijn" style={{ marginBottom: 0 }}>
-              Zet je het uit, dan log je weer in met een code uit je mail.
-            </p>
-          </>
-        ) : (
-          <>
+  return (
+    <div className="tk-apparaatdeel">
+      <p className="tk-label">Inloggen met Face ID</p>
+      {fout && <div className="tk-melding tk-melding-fout">{fout}</div>}
+      <>
             <p style={{ marginTop: 0 }}>
               Kom de volgende keer binnen met Face ID of je vingerafdruk in plaats van met een
               code uit je mail. Dat scheelt het meest als je een paar weken niet langs bent
@@ -111,9 +106,7 @@ export default function Faceid() {
               kunnen er niets anders mee. Dit geldt per toestel: op een nieuwe telefoon log je één
               keer met een code in en zet je het daar opnieuw aan.
             </p>
-          </>
-        )}
-      </div>
-    </section>
+      </>
+    </div>
   );
 }

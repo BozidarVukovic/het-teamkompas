@@ -12,7 +12,7 @@ import Melding from "./Melding";
 import Bol from "./Bol";
 import { bestandsfout, maakFoto } from "../../lib/app/foto";
 
-export default function Fotokiezer({ naam, functie, email }) {
+export default function Fotokiezer({ naam, functie }) {
   const { foto, zetProfielgegevens } = useApp();
   const invoer = useRef(null);
   const { bezig, melding, setMelding, voerUit, wisMelding } = useActie();
@@ -62,25 +62,25 @@ export default function Fotokiezer({ naam, functie, email }) {
           <span className="tk-bolknop-teken" aria-hidden="true">{foto ? "✎" : "+"}</span>
         </button>
 
+        {/* Je naam en je rol, en verder niets.
+            Het e-mailadres stond hier naast de functie en vulde op een telefoon
+            een hele regel: administratie op de plek van je identiteit. Het
+            staat in Mijn gegevens, waar de rest ook staat.
+
+            De twee tekstknoppen voor de foto stonden er permanent onder, voor
+            iets wat je eens per jaar doet. Het potlood op de bol hierboven
+            kiest een foto; weghalen kan daar ook, maar pas als je ernaar
+            zoekt. */}
         <div style={{ minWidth: 0 }}>
           <h1 className="tk-kop" style={{ marginBottom: 2 }}>{naam || "Ik"}</h1>
-          <p className="tk-onderkop" style={{ margin: 0 }}>
-            {functie ? `${functie} · ` : ""}
-            {email}
-          </p>
-          <p className="tk-fijn" style={{ margin: "6px 0 0" }}>
-            <button type="button" className="tk-tekstknop" onClick={kiezen} disabled={bezig}>
-              {bezig ? "Bezig…" : foto ? "Foto vervangen" : "Foto toevoegen"}
-            </button>
-            {foto && (
-              <>
-                {" · "}
-                <button type="button" className="tk-tekstknop" onClick={weghalen} disabled={bezig}>
-                  Weghalen
-                </button>
-              </>
-            )}
-          </p>
+          {functie && <p className="tk-onderkop" style={{ margin: 0 }}>{functie}</p>}
+          {foto && (
+            <p className="tk-fijn" style={{ margin: "6px 0 0" }}>
+              <button type="button" className="tk-tekstknop" onClick={weghalen} disabled={bezig}>
+                {bezig ? "Bezig…" : "Foto weghalen"}
+              </button>
+            </p>
+          )}
         </div>
 
         {/* Verborgen en toch de echte invoer: de knop hierboven klikt hem aan.
