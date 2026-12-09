@@ -88,3 +88,11 @@ scripts/.tmp-*
 dist-check-WEG/
 dist-check-WEG2/
 scripts/WEG-*.mjs
+
+# Losse builds en kopieën, december 2026. Er stonden 49 buildmappen
+# (dist-ver1..20, versie1..20, dist-kd, dist-to, ...) en een kopie van src
+# in versiebeheer, samen zo'n 920 MB. De echte build is dist/ en wordt op
+# Vercel gemaakt; een oude versie haal je terug uit git, niet uit een map.
+dist-*/
+versie*/
+src-backup*/
