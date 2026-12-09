@@ -80,9 +80,14 @@ function Sectie({
   };
 
   const ingevuld = Boolean(bewaardeTekst);
+  // Je kunt een stukje dichtklappen zonder te bewaren. Je tekst blijft dan in
+  // het scherm staan, maar de rij toont wat er bewaard is -- en dus niet wat
+  // je net typte. Zonder deze regel lijkt je werk weg terwijl het er nog is,
+  // en bij een verversing is het dat ook.
+  const nietBewaard = tekst.trim() !== bewaardeTekst.trim();
   // Eén regel van wat je zelf schreef. Is er nog niets, dan de uitleg van het
   // stukje: dan zegt de regel waar het over gaat in plaats van dat hij leeg is.
-  const samenvatting = ingevuld ? bewaardeTekst.replace(/\s+/g, " ").trim() : "";
+  const samenvatting = (tekst || bewaardeTekst).replace(/\s+/g, " ").trim();
 
   if (!open) {
     return (
@@ -95,7 +100,9 @@ function Sectie({
               ? <small>{samenvatting}</small>
               : <small className="leeg">Nog niet ingevuld</small>}
           </span>
-          {ingevuld && <span className="tk-sectievink" aria-hidden="true">✓</span>}
+          {nietBewaard
+            ? <span className="tk-sectieopen">Niet bewaard</span>
+            : ingevuld && <span className="tk-sectievink" aria-hidden="true">✓</span>}
           <span className="tk-optie-pijl" aria-hidden="true">›</span>
         </button>
       </div>
@@ -171,10 +178,16 @@ function Sectie({
           {bewaardOp ? "Bewaard" : isConcept ? "Zo bewaren en verder" : "Bewaren en verder"}
         </button>
         {/* Overslaan mag: dat staat in de introtekst en dan hoort het ook een
-            knop te zijn. Hij sluit dit stukje en opent het volgende lege. */}
-        <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={onVerder}>
-          Overslaan
-        </button>
+            knop te zijn. Hij sluit dit stukje en opent het volgende lege.
+
+            Alleen bij een leeg vak. Staat er tekst, dan is overslaan geen
+            overslaan maar weglopen zonder bewaren, en dat hoort geen knop te
+            zijn. Dichtklappen kan dan nog steeds, via de kop. */}
+        {!tekst.trim() && (
+          <button type="button" className="tk-knop tk-knop-rand tk-knop-klein" onClick={onVerder}>
+            Overslaan
+          </button>
+        )}
       </div>
 
       {/* Leegmaken en het concept terugzetten zijn uitwegen, geen stappen:
@@ -400,7 +413,7 @@ export default function MijnHandleiding() {
             {noemer.aantalMeeste === gevuld ? "alles wat hier staat" : `${noemer.aantalMeeste} stukjes`}{" "}
             {noemer.meeste.label.replace(/^Gedeeld met /, "met ")}
           </strong>
-          . Per stukje kun je dat aanpassen als je het openklapt.
+          . Wil je bij één stukje iets anders, tik het dan open.
         </p>
       )}
 

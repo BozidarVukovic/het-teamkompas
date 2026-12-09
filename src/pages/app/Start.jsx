@@ -110,7 +110,7 @@ function Tegels({ mensen, voortgang, delers, ikBegeleid }) {
     <div className="tk-tegels">
       <div className="tk-tegel">
         <b>{mensen}</b>
-        <span>{mensen === 1 ? "in je team" : "in je team"}</span>
+        <span>in je team</span>
       </div>
       {!ikBegeleid && (
         <div className={`tk-tegel${voortgang.compleet ? "" : " wacht"}`}>
@@ -120,7 +120,7 @@ function Tegels({ mensen, voortgang, delers, ikBegeleid }) {
       )}
       <div className="tk-tegel">
         <b>{delers}</b>
-        <span>{delers === 1 ? "teamgenoot deelt" : "teamgenoten delen"}</span>
+        <span>{delers === 1 ? "deelt met jou" : "delen met jou"}</span>
       </div>
     </div>
   );

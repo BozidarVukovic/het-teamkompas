@@ -757,7 +757,7 @@ export default function Samenwerken() {
               className="tk-tekstknop"
               onClick={() => { setGekozenUids([]); setKortePad(false); opnieuw(); }}
             >
-              Wissel
+              Iemand anders
             </button>
           </div>
 

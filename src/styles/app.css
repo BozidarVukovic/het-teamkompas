@@ -2253,6 +2253,16 @@ a.tk-optie {
   font-style: italic;
 }
 
+/* Getypt maar nog niet bewaard. Oranje en niet teal: dit is geen stand maar
+   iets dat nog je aandacht vraagt. */
+.tk-sectieopen {
+  flex: 0 0 auto;
+  font-size: var(--tk-t-mini);
+  font-weight: 700;
+  color: var(--tk-oranje-donker, var(--tk-oranje));
+  white-space: nowrap;
+}
+
 /* Een eigen klasse en niet tk-optie-stand: die pakt onder 720 pixels de volle
    breedte, en drukte de titels tot één woord per regel. */
 .tk-sectievink {

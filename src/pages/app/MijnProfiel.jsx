@@ -670,8 +670,7 @@ export default function MijnProfiel() {
                   ? ` ${noemer.meeste.label.replace(/^Gedeeld met /, "zijn gedeeld met ")}`
                   : " zijn privé"}
               </strong>
-              {noemer.aantalMeeste < KENMERKEN.length && "; waar dat anders is, staat het bij het punt"}
-              .
+              .{noemer.aantalMeeste < KENMERKEN.length && " Bij de rest staat het apart vermeld."}
             </>
           )}
         </p>
