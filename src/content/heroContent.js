@@ -58,10 +58,11 @@ export const heroContent = {
     title:
       "Als dezelfde problemen blijven terugkomen, ondanks goede gesprekken en duidelijke afspraken",
     text:
-      "We onderzoeken niet alleen wat er misgaat, maar vooral welk gedrag, welke patronen en welke onuitgesproken verwachtingen de beweging tegenhouden. Samen kiezen we een eerste stap die snel merkbaar is.",
+      "We kijken naar het gedrag, de patronen en de onuitgesproken verwachtingen die de beweging tegenhouden. Daarna kiezen we samen een eerste stap waarvan je snel merkt of hij werkt.",
   },
 
-  // De werkwijze, als uitnodiging om verder te scrollen.
+  // De werkwijze. Stond als strook onder in de hero; sinds december 2026 niet
+  // meer getoond (de drieslag kwam vier keer terug). Bewaard om terug te zetten.
   approach: [
     ["Luisteren", "We halen boven tafel wat mensen ervaren, maar niet altijd uitspreken."],
     ["Meten", "We maken patronen en verschillen zichtbaar en geven er samen betekenis aan."],

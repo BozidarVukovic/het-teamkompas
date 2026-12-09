@@ -1393,22 +1393,10 @@ function PublicSite({ onLoginClick }) {
             </div>
           </div>
 
-          {/* Luisteren, meten, bewegen. Nu een strook binnen de hero in plaats
-              van een sectie eronder: de opening vult het scherm en je ziet toch
-              dat er meer is, zonder dat er een los blok in beeld schuift. */}
-          <div style={{ position: "relative", zIndex: 2, borderTop: "1px solid rgba(255,255,255,0.16)", background: "rgba(13,27,42,0.52)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", padding: isMobile ? "22px 24px 26px" : "22px 60px 24px" }}>
-            <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)", gap: isMobile ? 14 : 28 }}>
-              {heroContent.approach.map(([titel, tekst], i) => (
-                <div key={titel} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-                  <span aria-hidden="true" style={{ flexShrink: 0, width: 26, height: 26, borderRadius: "50%", background: "rgba(53,196,181,0.18)", color: PUB.tealOpDonker, fontSize: 12, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{i + 1}</span>
-                  <div>
-                    <div style={{ fontSize: 15, fontWeight: 850, color: PUB.wit, marginBottom: 3 }}>{titel}</div>
-                    <div style={{ fontSize: 13.5, lineHeight: 1.6, color: "rgba(255,255,255,0.76)" }}>{tekst}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* December 2026: de strook Luisteren / Meten / Bewegen stond hier.
+              De drieslag kwam op de homepage vier keer terug; hij staat nu
+              alleen nog in het blok met foto's verderop, waar hij het
+              meeste zegt. */}
         </section>
 
         <section id="voor-wie" style={{ padding: isMobile ? "54px 20px" : "82px 60px", background: PUB.licht }}>
@@ -1419,14 +1407,16 @@ function PublicSite({ onLoginClick }) {
                   vraag op een pagina leest als een herhaling; de kop hieronder
                   draagt deze sectie prima alleen. */}
               <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, color: PUB.donker, marginBottom: 16 }}>Als gedrag, verandering of leiderschap vastloopt.</h2>
-              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, marginBottom: 24 }}>Mijn Teamkompas helpt als de inhoud wel besproken wordt, maar het echte gesprek over samenwerking, spanning en verantwoordelijkheid nog onvoldoende op tafel komt.</p>
-              <span style={{ ...ctaStyle, display: "inline-block" }} onClick={openModal}>Plan een vrijblijvende kennismaking</span>
+              {/* December 2026: de kennismakingsknop is hier weg. Hij stond
+                  vijf keer op de pagina; nu bij de werkwijze en onderaan. */}
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, margin: 0 }}>De inhoud wordt wel besproken, maar het gesprek over samenwerking, spanning en verantwoordelijkheid komt niet op tafel. Daar beginnen wij.</p>
             </Fade>
             <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 14, alignItems: "stretch" }}>
               {vragen.map((v, i) => (
                 <Fade key={v} delay={i * .05} style={{ height: "100%" }}>
-                  <div style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderRadius: 16, padding: 22, minHeight: 150, height: "100%", boxSizing: "border-box", boxShadow: "none" }}>
-                    <div style={{ width: 30, height: 30, borderRadius: "50%", background: PUB.tealGlow, color: PUB.teal, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, marginBottom: 14 }}>{i + 1}</div>
+                  <div style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderRadius: 16, padding: 22, minHeight: 120, height: "100%", boxSizing: "border-box", boxShadow: "none" }}>
+                    {/* Geen nummers: dit zijn zes situaties, geen volgorde. */}
+                    <div style={{ width: 28, height: 4, borderRadius: 2, background: PUB.teal, marginBottom: 16 }} aria-hidden="true" />
                     <div style={{ fontSize: 16, lineHeight: 1.55, color: PUB.donker, fontWeight: 700 }}>{v}</div>
                   </div>
                 </Fade>
@@ -1499,13 +1489,12 @@ function PublicSite({ onLoginClick }) {
         <section id="team-dat-blijft-leren" style={{ background: PUB.licht, padding: isMobile ? "52px 20px" : "78px 60px", borderBottom: `1px solid ${PUB.lijn}` }}>
           <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "minmax(0, 1fr) minmax(0, 1fr)", gap: isMobile ? 28 : 56, alignItems: "start" }}>
             <Fade>
-              <div style={{ fontSize: 15, fontWeight: 700, color: PUB.teal, marginBottom: 12 }}>Waar we naartoe werken</div>
-              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, color: PUB.donker, margin: "0 0 16px" }}>Samenwerken aan een team dat blijft leren</h2>
+              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, color: PUB.donker, margin: "0 0 16px" }}>Waar we naartoe werken: een team dat blijft leren</h2>
               <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, margin: "0 0 16px", maxWidth: "62ch" }}>
-                Sterke samenwerking vraagt om de bereidheid om te blijven leren: van elkaar, van feedback en van wat in de praktijk anders loopt dan verwacht. Mijn Teamkompas helpt teams en leidinggevenden de veiligheid, duidelijkheid en gewoontes te ontwikkelen die daarvoor nodig zijn.
+                Een team dat goed samenwerkt, leert van elkaar, van feedback en van wat anders loopt dan gepland. Wij helpen teams en leidinggevenden de veiligheid, duidelijkheid en gewoontes op te bouwen die daarvoor nodig zijn.
               </p>
               <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, margin: "0 0 26px", maxWidth: "62ch" }}>
-                Zo werken we aan een growth mindset die zichtbaar wordt in het dagelijks werk. Dat vraagt iets van teamleden, van de leidinggevende en van de omstandigheden waarin het team werkt.
+                Dat vraagt iets van de teamleden, van de leidinggevende en van de omstandigheden waarin het team werkt. Hieronder drie dingen waaraan je het in het dagelijks werk herkent.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}>
                 <a
@@ -1533,13 +1522,12 @@ function PublicSite({ onLoginClick }) {
             </Fade>
             <div style={{ display: "grid", gap: 14 }}>
               {[
-                ["Feedback wordt gevraagd, niet alleen gegeven", "Collega's en de leidinggevende vragen zelf om feedback, en kunnen zeggen wat ze nog niet weten of kunnen."],
-                ["Na een tegenvaller kijkt het team terug", "Niet om een schuldige te vinden, maar om te zien wat het de volgende keer anders doet."],
+                ["Feedback wordt ook gevraagd", "Collega's en de leidinggevende vragen zelf om feedback, en zeggen het als ze iets nog niet weten of kunnen."],
+                ["Na een tegenvaller kijkt het team terug", "Zonder een schuldige te zoeken: wat doen we de volgende keer anders?"],
                 ["Verbeteringen worden klein uitgeprobeerd", "Eén afspraak, een paar weken oefenen en samen evalueren. Zo blijft een verbetering ook staan als het druk wordt."],
               ].map(([titel, tekst], i) => (
                 <Fade key={titel} delay={i * 0.06}>
-                  <div style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderRadius: 16, padding: isMobile ? "18px 18px" : "20px 22px", display: "grid", gridTemplateColumns: "34px 1fr", gap: 14, alignItems: "start" }}>
-                    <div aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", background: PUB.tealGlow, color: PUB.teal, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>{i + 1}</div>
+                  <div style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderLeft: `4px solid ${PUB.teal}`, borderRadius: 16, padding: isMobile ? "18px 18px" : "20px 22px" }}>
                     <div>
                       <h3 style={{ fontSize: 17, fontWeight: 800, color: PUB.donker, margin: "4px 0 6px", lineHeight: 1.35 }}>{titel}</h3>
                       <p style={{ fontSize: 14.5, lineHeight: 1.7, color: PUB.sub, margin: 0 }}>{tekst}</p>
@@ -1555,7 +1543,7 @@ function PublicSite({ onLoginClick }) {
           <div style={{ maxWidth: 1180, margin: "0 auto" }}>
             <Fade>
               <div style={{ maxWidth: 820, marginBottom: 28 }}>
-                <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, color: PUB.donker, marginBottom: 14 }}>In één oogopslag: teamscan, workshops en coaching.</h2>
+                <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, color: PUB.donker, marginBottom: 14 }}>Teamscan, workshops en coaching</h2>
                 <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, margin: 0 }}>
                   Vier manieren om met een team aan de slag te gaan, en een aanpak voor werk dat door AI verandert. Wat past, hangt af van wat er speelt.
                 </p>
@@ -1608,9 +1596,9 @@ function PublicSite({ onLoginClick }) {
           <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "minmax(0, 0.78fr) minmax(0, 1.22fr)", gap: isMobile ? 24 : 72, alignItems: "start" }}>
             <Fade>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: "0.005em", color: PUB.tealOpDonker, marginBottom: 14 }}>Wie wij zijn</div>
+                <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: "0.005em", color: PUB.tealOpDonker, marginBottom: 14 }}>Waarom we dit doen</div>
                 <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, letterSpacing: "-0.02em", color: PUB.wit, margin: 0 }}>
-                  Fijn om kennis te maken
+                  Waar we in geloven
                 </h2>
               </div>
             </Fade>
@@ -1618,13 +1606,13 @@ function PublicSite({ onLoginClick }) {
             <Fade delay={0.08}>
               <div style={{ maxWidth: "62ch" }}>
                 <p style={{ fontSize: isMobile ? 16 : 17.5, lineHeight: 1.85, color: "rgba(255,255,255,0.76)", margin: "0 0 22px" }}>
-                  Mijn Teamkompas helpt organisaties om samenwerking te verbeteren door zichtbaar te maken wat in teams vaak onbesproken blijft. We luisteren naar wat professionals ervaren, brengen patronen in kaart en vertalen inzichten naar stappen die passen bij hun dagelijkse werk.
+                  In veel teams blijft het belangrijkste onbesproken: wat mensen ervaren, wat ze van elkaar verwachten en waar het schuurt. Wij maken dat zichtbaar, zodat een team er in het gewone werk iets mee kan.
                 </p>
                 <p style={{ fontSize: isMobile ? 16 : 17.5, lineHeight: 1.85, color: "rgba(255,255,255,0.76)", margin: "0 0 22px" }}>
-                  Wij geloven dat mensen beter samenwerken wanneer zij zich gehoord voelen, hun kwaliteiten kunnen inzetten en samen verantwoordelijkheid nemen. Dat geeft professionals meer ruimte om met plezier en vertrouwen te werken. En juist wanneer mensen elkaar versterken, kan een team uitstekende resultaten bereiken.
+                  Mensen werken beter samen als ze zich gehoord voelen, hun kwaliteiten kunnen inzetten en samen verantwoordelijkheid dragen. Teams waarin dat lukt, werken met meer plezier en halen betere resultaten.
                 </p>
                 <p style={{ fontSize: isMobile ? 16 : 17.5, lineHeight: 1.85, color: "rgba(255,255,255,0.76)", margin: "0 0 34px" }}>
-                  Daarom verbinden we aandacht voor de mens met een praktische aanpak: luisteren, meten en bewegen. We helpen teams om het gesprek te voeren dat nodig is en nieuwe afspraken om te zetten in gedrag dat blijft.
+                  Daarom beginnen we bij wat mensen ervaren, en zijn we pas klaar als nieuwe afspraken terug te zien zijn in hoe het team werkt.
                 </p>
                 <a
                   href="/onze-aanpak"
