@@ -2345,6 +2345,32 @@ details.to-nadag > summary:focus-visible {
   .tc-kaart { min-height: 60px; }
 }
 
+/* De uiteinden in woorden, voor het scherm waarop de labels zijn verdwenen.
+   Boven die breedte staat onder elke kaart al wat hij betekent; daar zou deze
+   regel hetzelfde twee keer zeggen. Staat ná de regels hierboven, want bij
+   gelijke specificiteit wint de laatste. */
+.tc-ankers {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .tc-ankers {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0 0;
+    color: var(--tk-zacht);
+    font-size: var(--tk-t-fijn);
+    line-height: 1.3;
+  }
+
+  /* De tweede tegen de rechterrand, zodat elk woord onder het cijfer staat
+     waar het bij hoort. */
+  .tc-ankers span:last-child {
+    text-align: right;
+  }
+}
+
 /* "Kan ik nog niet beoordelen" staat los onder de schaal en niet ernaast:
    het is geen zesde punt op een lijn van oneens naar eens, het valt erbuiten. */
 .tc-nietbeoordelen {

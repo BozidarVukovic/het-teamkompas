@@ -71,6 +71,18 @@ function Vraag({ stelling, waarde, kies }) {
         <span className="tc-label">{stap.label}</span>
       </button>)}
     </div>
+    {/* De uiteinden in woorden. Onder 560 pixels verdwijnen de labels onder de
+        kaarten, want "Helemaal oneens" past niet in een kolom van zestig
+        pixels. Dan staat er alleen 1 tot en met 5, en moet iemand raden welke
+        kant eens is. De uitleg staat wel boven de vragenlijst, maar die is bij
+        vraag vijf allang weggescrold.
+
+        Afgeleid uit de schaal en niet overgetypt, zodat deze regel meeverandert
+        als de schaal ooit verandert. */}
+    <p className="tc-ankers" aria-hidden="true">
+      <span>{SCHAAL[0].label}</span>
+      <span>{SCHAAL[SCHAAL.length - 1].label}</span>
+    </p>
     <button
       className="tc-nietbeoordelen"
       type="button"
