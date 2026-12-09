@@ -71,6 +71,7 @@ const TeamdagGenerator = lazy(() => laadPagina(() => import("./pages/public/Team
 import { AI_INTERESSE, CONTACT_INTEREST_FILTERS, aiAanvraagOverzicht, getCurrentPageInfo, getInterestConfig } from "./contactMetadata";
 import BlogTeaser from "./components/shared/BlogTeaser";
 import KansenCarrousel from "./components/shared/KansenCarrousel";
+import { VeiligheidLagen, VeiligheidMatrix } from "./components/shared/KennisSchemas";
 import RelatedArticles from "./components/shared/RelatedArticles";
 import { LerendTeamBijdrage, LerendTeamSectie, OefenVoorbeelden, BijdragePerOnderdeel, TrajectSamenLeren, VoortgangVolgen } from "./components/teamontwikkeling/LerendTeam";
 import NieuwsbriefFormulier from "./components/shared/NieuwsbriefFormulier";
@@ -10410,6 +10411,12 @@ function PsychologischeVeiligheidPage() {
               ))}
             </div>
           </div>
+          {/* December 2026: het schema van Amy Edmondson maakt zichtbaar
+              waarom veiligheid iets anders is dan aardig zijn. */}
+          <div style={{ maxWidth: 1180, margin: "36px auto 0" }}>
+            <h3 style={{ fontSize: isMobile ? 22 : 26, fontWeight: 800, margin: "0 0 6px", color: PUB.donker }}>Veiligheid en een hoge lat horen bij elkaar</h3>
+            <VeiligheidMatrix />
+          </div>
         </section>
 
         {/* 3. Waaraan merk je dat het ontbreekt */}
@@ -10426,6 +10433,7 @@ function PsychologischeVeiligheidPage() {
               <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
                 Herken je een van deze signalen? Dan is er waarschijnlijk meer aan de hand dan zichtbaar is op de oppervlakte.
               </p>
+              <img className="tk-wpb-foto-breed" style={{ marginTop: 24 }} src="/blog/images/teamstilte.jpg" alt="Een stil teamoverleg met op het bord de vraag: alles goed?" loading="lazy" />
             </div>
             <div style={{ display: "grid", gap: 14 }}>
               {signalen.map((s, i) => (
@@ -10465,6 +10473,7 @@ function PsychologischeVeiligheidPage() {
               <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, margin: 0 }}>
                 Sociale veiligheid gaat over bescherming tegen ongewenst gedrag zoals pesten, intimidatie en uitsluiting: de ondergrens. Psychologische veiligheid gaat een stap verder: durven mensen bij te dragen, vragen te stellen en het oneens te zijn? Een team kan sociaal veilig zijn en toch psychologisch onveilig, als niemand wordt gepest maar ook niemand iets zegt. <a href="/sociale-veiligheid" style={{ color: PUB.teal, fontWeight: 700 }}>Lees meer over sociale veiligheid op het werk</a>.
               </p>
+              <VeiligheidLagen />
             </div>
           </div>
         </section>
@@ -11025,6 +11034,7 @@ function SocialeVeiligheidPage() {
               <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
                 Wie de twee begrippen door elkaar haalt, voert al snel het verkeerde gesprek. Een team dat last heeft van pesten of uitsluiting is niet geholpen met een sessie over je uitspreken. En een team waar niemand zich uitspreekt, heeft niet per se een probleem met ongewenst gedrag. Daarom beginnen we altijd met de vraag: over welke laag gaat het hier?
               </p>
+              <VeiligheidLagen />
             </div>
             <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(2, 1fr)", gap: 18 }}>
               {verschilBlokken.map(({ titel, tekst }) => (
@@ -11059,6 +11069,7 @@ function SocialeVeiligheidPage() {
                 Een veilig team ontstaat in de dagelijkse omgang. Dit zijn zes dingen die een leidinggevende en een team morgen al kunnen doen.
               </p>
             </div>
+            <img className="tk-wpb-foto-breed" src="/blog/images/wat-je-doet-met-een-bezwaar.jpg" alt="Een team aan tafel in gesprek, waarbij een collega een punt inbrengt." loading="lazy" />
             <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)", gap: 16 }}>
               {verbeteren.map(([titel, tekst]) => (
                 <div key={titel} style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderTop: `4px solid ${PUB.teal}`, borderRadius: 18, padding: 22 }}>

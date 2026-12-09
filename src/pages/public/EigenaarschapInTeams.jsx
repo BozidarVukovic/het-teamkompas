@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
 import { ButtonLink, Card, Eyebrow, PageShell, Section } from "../../components/design-system";
 import KompasDot from "../../components/shared/KompasDot";
+import { EigenaarschapPatroon } from "../../components/shared/KennisSchemas";
 import { SEO_PAGINAS } from "../../content/seoPaginas";
 
 const SEO = SEO_PAGINAS.eigenaarschap;
@@ -257,6 +258,7 @@ export default function EigenaarschapInTeams() {
       {/* Geen karaktereigenschap */}
       <Section id="voorbeelden" className="tk-jdr-band">
         <div className="tk-section-heading"><Eyebrow>Voorbeelden</Eyebrow><h2 className="tk-heading-lg">Voorbeelden van eigenaarschap op de werkvloer</h2><p className="tk-lead">Eigenaarschap zit zelden in grote gebaren. Het zit in kleine momenten waarop iemand iets oppakt in plaats van afwacht.</p></div>
+        <img className="tk-wpb-foto-breed" src="/blog/images/eigenaarschap.jpg" alt="Iemand die tijdens een storm zelf het dak herstelt." loading="lazy" />
         <div className="tk-grid tk-grid-3">{voorbeelden.map(([titel, tekst]) => <Card key={titel} accent="var(--tk-color-green)"><h3>{titel}</h3><p>{tekst}</p></Card>)}</div>
       </Section>
 
@@ -339,10 +341,9 @@ export default function EigenaarschapInTeams() {
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>Veel leidinggevenden nemen eigenaarschap weg zonder het te merken, meestal vanuit betrokkenheid, snelheid, deskundigheid of verantwoordelijkheidsgevoel. Ze lossen ieder probleem direct op, geven te snel advies, vragen overal vooraf toestemming voor, draaien besluiten terug, corrigeren zodra iemand afwijkt van de voorkeursoplossing, controleren iedere stap en nemen steeds zelf het laatste woord. Of ze maken mensen verantwoordelijk zonder beslisruimte, geven vooral aandacht als iets misgaat, en belonen initiatief met nog meer werk.</p>
         </div>
-        <ol className="tk-jdr-steps" style={{ marginTop: 24 }}>
-          {patroon.map(([t, d]) => <li key={t}><strong>{t}</strong><span>{d}</span></li>)}
-        </ol>
-        <p className="tk-note">Dit is een zichzelf versterkend patroon: hoe meer de leidinggevende overneemt, hoe minder het team zelf denkt, en hoe sterker de indruk ontstaat dat er weinig eigenaarschap is.</p>
+        {/* December 2026: het patroon als lus in plaats van een rij kaarten,
+            zodat zichtbaar is dat het rondgaat. */}
+        <EigenaarschapPatroon stappen={patroon} />
       </Section>
 
       {/* Kaders */}
