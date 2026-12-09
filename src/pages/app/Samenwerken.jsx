@@ -14,7 +14,7 @@ import { blokIdsVan, vergelijkMetEerder } from "../../lib/app/advies/eerderGezie
 import { VOORBEHOUD } from "../../data/app/waarom";
 import "../../styles/samenwerken.css";
 import { situatie, situatiesPerGroep, titelVan } from "../../data/app/situaties";
-import { collegasVan, onderscheidendeZinnen } from "../../lib/app/collegas";
+import { collegasVan, kortGedeeld, onderscheidendeZinnen } from "../../lib/app/collegas";
 import { MINIMUM_GROEP } from "../../lib/app/advies/groepsregels";
 import { MEERDERE_COLLEGAS } from "../../lib/app/functies";
 import { isAan } from "../../lib/app/onderdelen";
@@ -196,7 +196,6 @@ export default function Samenwerken() {
   // Wat er in het korte scherm is gekozen, vóór je op de knop drukt. Los van
   // situatieId: dat is de vraag waar het advies bij hoort en die hoort pas te
   // veranderen als er een nieuw advies is.
-  const [vraagId, setVraagId] = useState("");
   // De openingszin die je zelf aanpast. null betekent: je hebt hem nog niet
   // overgenomen. Er gaat niets de deur uit; je kopieert hem zelf.
   const [eigenZin, setEigenZin] = useState(null);
@@ -490,7 +489,6 @@ export default function Samenwerken() {
       kiesSituatie(id);
       return;
     }
-    setVraagId(id);
     setWachtOpSituatie(id);
   };
 
@@ -560,17 +558,21 @@ export default function Samenwerken() {
           ? titelVan(advies.situatie, voornaam(gekozen.naam, "je collega"))
           : advies
             ? "Samenwerken"
-            : kiesZelf || meerdere
-              ? "Met wie wil je samenwerken?"
-              : "Waar kan ik je mee helpen?"}
+            : kiesZelf && gekozen && !meerdere
+              ? `Wat speelt er met ${voornaam(gekozen.naam, "je collega")}?`
+              : kiesZelf || meerdere
+                ? "Met wie wil je samenwerken?"
+                : "Waar kan ik je mee helpen?"}
       </h1>
       {/* De uitleg gaat over de keuze die je nog moet maken. Heb je iemand
           gekozen, dan legt hij iets uit wat je al gedaan hebt. */}
       {!advies && (
         <p className="tk-onderkop">
-          {kiesZelf || meerdere
-            ? "Je krijgt een advies op basis van wat jullie allebei hebben gedeeld."
-            : "Beschrijf wat er speelt, dan zoek ik er het onderwerp bij. Het advies komt daarna uit wat jullie allebei hebben gedeeld."}
+          {kiesZelf && gekozen && !meerdere
+            ? "Kies wat het dichtst in de buurt komt. Het advies komt uit wat jullie allebei hebben gedeeld."
+            : kiesZelf || meerdere
+              ? "Je krijgt een advies op basis van wat jullie allebei hebben gedeeld."
+              : "Beschrijf wat er speelt, dan zoek ik er het onderwerp bij. Het advies komt daarna uit wat jullie allebei hebben gedeeld."}
         </p>
       )}
 
@@ -694,81 +696,101 @@ export default function Samenwerken() {
         </div>
       )}
 
-      {/* Twee velden en een knop. De vraag "met wie" en de vraag "waarover"
-          passen samen op één scherm; als losse keuzeschermen kostten ze twee
-          keer scrollen voordat er iets gebeurde. */}
-      {anderen.length > 0 && !advies && !meerdere && kiesZelf && !wachtOpSituatie && (
-        <div className="tk-kaart tk-kiezer">
-          <div className="tk-veld">
-            <label className="tk-label" htmlFor="tk-met-wie">Kies je collega</label>
-            <select
-              id="tk-met-wie"
-              className="tk-keuzeveld"
-              value={gekozenUids[0] || ""}
-              onChange={(e) => {
-                setGekozenUids(e.target.value ? [e.target.value] : []);
-                setKortePad(false);
-                opnieuw();
-              }}
-            >
-              <option value="">Kies een collega…</option>
-              {anderen.map((l) => (
-                <option key={l.sleutel} value={l.sleutel}>{l.naam || "Teamgenoot"}</option>
-              ))}
-            </select>
-            {gekozen && regels[anderen.indexOf(gekozen)] && (
-              <p className="tk-fijn" style={{ margin: "6px 0 0" }}>{regels[anderen.indexOf(gekozen)]}</p>
+      {/* Met wie, en daarna wat.
+          Twee uitklapmenu's en een knop stonden hier op één scherm. Dat waren
+          vier beslissingen voordat er iets gebeurde, met als zwaarste element
+          een knop die uitstond. Nu is het twee keer tikken: een gezicht en
+          daarna een onderwerp. Het advies komt meteen. */}
+      {anderen.length > 0 && !advies && !meerdere && kiesZelf && !wachtOpSituatie && !gekozen && (
+        <>
+          {/* Gezichten en niet een keuzemenu: dit gaat over mensen, en onder
+              elke naam staat wat die persoon deelt. Zo zie je vooraf bij wie
+              een advies iets oplevert en bij wie er nog weinig te halen valt --
+              precies wat de onderkop belooft en wat een menu verbergt. */}
+          <div className="tk-wie">
+            {anderen.map((l) => (
+              <button
+                key={l.sleutel}
+                type="button"
+                className="tk-wie-knop"
+                onClick={() => { setGekozenUids([l.sleutel]); setKortePad(false); opnieuw(); }}
+              >
+                <Bol naam={l.naam} foto={l.foto} klasse="tk-bol-wie" />
+                <span className="tk-wie-naam">{voornaam(l.naam, "Teamgenoot")}</span>
+                <span className="tk-wie-deelt">{kortGedeeld(l)}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="tk-nevenwegen">
+            {MEERDERE_COLLEGAS && (
+              <button
+                type="button"
+                className="tk-tekstknop"
+                onClick={() => { setMeerdere(true); setGekozenUids([]); setKortePad(false); opnieuw(); }}
+              >
+                Een overleg met meerdere collega&apos;s voorbereiden
+              </button>
+            )}
+            {adviseurAan && (
+              <button type="button" className="tk-tekstknop" onClick={() => setToonLijst(false)}>
+                Of beschrijf in je eigen woorden wat er speelt
+              </button>
             )}
           </div>
+        </>
+      )}
 
-          <div className="tk-veld">
-            <label className="tk-label" htmlFor="tk-wat-wil-je">Wat wil je doen?</label>
-            <select
-              id="tk-wat-wil-je"
-              className="tk-keuzeveld"
-              value={vraagId}
-              onChange={(e) => setVraagId(e.target.value)}
-            >
-              <option value="">Kies wat er speelt…</option>
-              {situatiesPerGroep({ voorGroep: false }).map((groep) => (
-                <optgroup key={groep.id} label={groep.label}>
-                  {groep.situaties.map((s) => (
-                    <option key={s.id} value={s.id}>{s.label}</option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="button"
-            className="tk-knop"
-            disabled={!gekozen || !vraagId}
-            onClick={() => kiesSituatie(vraagId)}
-          >
-            Help me op weg
-          </button>
-
-          <button
-            type="button"
-            className="tk-tekstknop"
-            style={{ marginTop: 14 }}
-            onClick={() => { setMeerdere(true); setGekozenUids([]); setKortePad(false); opnieuw(); }}
-          >
-            Een overleg met meerdere collega&apos;s voorbereiden
-          </button>
-
-          {adviseurAan && (
+      {/* De collega staat vast; nu het onderwerp. De uitleg onder elk onderwerp
+          stond al in de data maar was in een uitklapmenu onzichtbaar, terwijl
+          hij meer zegt dan de titel erboven. */}
+      {anderen.length > 0 && !advies && !meerdere && kiesZelf && !wachtOpSituatie && gekozen && (
+        <>
+          <div className="tk-gekozenbalk">
+            <Bol naam={gekozen.naam} foto={gekozen.foto} />
+            <span className="tk-gekozen-tekst">
+              <strong>{gekozen.naam || "Teamgenoot"}</strong>
+              {regels[anderen.indexOf(gekozen)] && <small>{regels[anderen.indexOf(gekozen)]}</small>}
+            </span>
             <button
               type="button"
               className="tk-tekstknop"
-              style={{ marginTop: 10 }}
-              onClick={() => setToonLijst(false)}
+              onClick={() => { setGekozenUids([]); setKortePad(false); opnieuw(); }}
             >
-              Of beschrijf in je eigen woorden wat er speelt
+              Wissel
             </button>
-          )}
-        </div>
+          </div>
+
+          {situatiesPerGroep({ voorGroep: false }).map((groep) => (
+            <div key={groep.id}>
+              <p className="tk-groepkop">{groep.label}</p>
+              <div className="tk-situaties">
+                {groep.situaties.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className="tk-situatie"
+                    onClick={() => kiesSituatie(s.id)}
+                  >
+                    <span className="tk-situatie-tekst">
+                      <strong>{s.label}</strong>
+                      {s.uitleg && <small>{s.uitleg}</small>}
+                    </span>
+                    <span className="tk-optie-pijl" aria-hidden="true">&rsaquo;</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <div className="tk-nevenwegen">
+            {adviseurAan && (
+              <button type="button" className="tk-tekstknop" onClick={() => setToonLijst(false)}>
+                Of beschrijf in je eigen woorden wat er speelt
+              </button>
+            )}
+          </div>
+        </>
       )}
 
       {anderen.length > 0 && !advies && meerdere && (

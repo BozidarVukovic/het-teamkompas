@@ -75,6 +75,23 @@ export function collegaInEenZin(collega) {
 }
 
 /**
+ * Wat iemand deelt, in twee woorden.
+ *
+ * De regel hierboven is geschreven voor een lijst met volle breedte ("Teamleider
+ * \u00b7 9 punten gedeeld"). Onder een gezicht in een raster van vier is daar geen
+ * plek voor, en de functie zegt daar ook niets: je ziet de persoon al. Wat je
+ * daar wel moet weten is of er iets te halen valt.
+ *
+ * @param {object} collega
+ * @returns {string}
+ */
+export function kortGedeeld(collega) {
+  if (!collega) return "";
+  if (collega.punten === 0) return "nog niets";
+  return `${collega.punten} gedeeld`;
+}
+
+/**
  * Dezelfde regels, maar leeg gemaakt zodra ze voor iedereen hetzelfde zijn.
  *
  * Op het scherm waar je kiest over wie het gaat, hoort onder een naam te staan

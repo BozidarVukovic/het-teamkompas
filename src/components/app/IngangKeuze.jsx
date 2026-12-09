@@ -7,6 +7,11 @@
 // Staat op allebei de schermen, zodat je altijd ziet welke ingang je gebruikt
 // en met één tik naar de andere kunt. Geen nieuw menu-item: in de balk staat
 // "Samenwerken", en dit zijn twee manieren om daaraan te beginnen.
+//
+// Twee volle kaarten met uitleg eronder kostten een halve schermhoogte op een
+// telefoon, terwijl dit niet de vraag van het scherm is maar de context ervan:
+// je hebt hier al voor gekozen door op Start op een route te tikken. Daarom
+// een schakelaar met twee woorden per kant.
 
 import { NavLink } from "react-router-dom";
 
@@ -14,12 +19,10 @@ export default function IngangKeuze() {
   return (
     <nav className="tk-ingangen" aria-label="Hoe wil je beginnen?">
       <NavLink to="/app/samenwerken" end className={({ isActive }) => (isActive ? "tk-ingang actief" : "tk-ingang")}>
-        <span className="tk-ingang-kop">Ik wil samenwerken met een collega</span>
-        <span className="tk-ingang-uitleg">Kies iemand, krijg advies over jullie samenwerking.</span>
+        Met een collega
       </NavLink>
       <NavLink to="/app/hulp" className={({ isActive }) => (isActive ? "tk-ingang actief" : "tk-ingang")}>
-        <span className="tk-ingang-kop">Ik zoek hulp bij een taak</span>
-        <span className="tk-ingang-uitleg">Beschrijf waar je vastloopt, zie wie kan helpen.</span>
+        Hulp bij een taak
       </NavLink>
     </nav>
   );

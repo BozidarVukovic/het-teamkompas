@@ -2446,42 +2446,35 @@ a.tk-optie {
    je gebruikt en met één tik naar de andere kunt. */
 .tk-ingangen {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 10px;
-  margin: 0 0 22px;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 0 20px;
+  padding: 4px;
+  background: var(--tk-vlak);
+  border: 1px solid var(--tk-rand);
+  border-radius: 14px;
 }
 
 .tk-ingang {
   display: block;
-  padding: 14px 16px;
-  border: 1px solid var(--tk-lijn);
-  border-radius: 13px;
-  background: var(--tk-navy);
-  color: var(--tk-tekst);
+  padding: 9px 6px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: var(--tk-t-klein);
+  font-weight: 600;
+  color: var(--tk-zacht);
   text-decoration: none;
 }
 
-.tk-ingang:hover,
-.tk-ingang:focus-visible {
-  border-color: var(--tk-teal);
-}
-
 .tk-ingang.actief {
-  background: var(--tk-teal-dim);
-  border-color: var(--tk-teal);
+  background: var(--tk-navy-3);
+  color: var(--tk-tekst);
 }
 
-.tk-ingang-kop {
-  display: block;
-  font-weight: 800;
-  margin-bottom: 3px;
-}
-
-.tk-ingang-uitleg {
-  display: block;
-  font-size: var(--tk-t-fijn);
-  color: var(--tk-zacht);
-  line-height: 1.5;
+@media (hover: hover) {
+  .tk-ingang:hover {
+    color: var(--tk-tekst);
+  }
 }
 
 /* Waar je hulp bij kunt gebruiken. Meerdere tegelijk mag, en overslaan ook --
@@ -2839,6 +2832,157 @@ a.tk-optie {
 
 .tk-tegel.wacht b {
   color: var(--tk-oranje-donker);
+}
+
+/* ═════════════════════════════ met wie, in gezichten
+   Hier stond een uitklapmenu met namen. Op een telefoon is dat een grijs
+   rolwiel waarin je blind scrollt, terwijl dit het scherm is waar het over
+   mensen gaat. Vier per rij is de grens: bij vijf wordt de naam te smal voor
+   "Stéphanie" op een telefoon van 360. */
+.tk-wie {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 0;
+}
+
+.tk-wie-knop {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 7px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--tk-tekst);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tk-bol-wie {
+  width: 54px;
+  height: 54px;
+  font-size: 17px;
+}
+
+.tk-wie-naam {
+  font-size: var(--tk-t-klein);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Of er iets te halen valt. "nog niets" blijft staan ook als het voor
+   iedereen geldt: dat is geen onderscheid maar een waarschuwing. */
+.tk-wie-deelt {
+  font-size: var(--tk-t-mini);
+  line-height: 1.2;
+  color: var(--tk-zacht);
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .tk-wie-knop:hover {
+    background: var(--tk-teal-waas);
+  }
+}
+
+/* De gekozen collega blijft boven de onderwerpen staan, met een uitweg.
+   Dezelfde vorm als .tk-gekozen, maar met een tekstknop in plaats van een
+   volle knop: er staat op dit scherm al een rij keuzes onder, en twee volle
+   knoppen op één scherm is er een te veel. */
+.tk-gekozenbalk {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  margin: 0 0 4px;
+  background: var(--tk-teal-waas);
+  border: 1px solid var(--tk-teal-dim);
+  border-radius: 14px;
+}
+
+.tk-gekozenbalk .tk-gekozen-tekst {
+  flex: 1 1 auto;
+}
+
+.tk-gekozenbalk .tk-tekstknop {
+  flex: 0 0 auto;
+}
+
+/* ═════════════════════════════ de onderwerpen
+   De uitleg onder elk onderwerp staat al jaren in de data en was in het
+   uitklapmenu onzichtbaar, terwijl hij meer zegt dan de titel erboven:
+   "Ik merk weerstand" tegenover "de ander lijkt niet mee te willen, en je
+   weet niet goed waarom". */
+.tk-groepkop {
+  margin: 20px 0 8px;
+  font-size: var(--tk-t-mini);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tk-zacht);
+}
+
+.tk-situaties {
+  display: grid;
+  gap: 7px;
+}
+
+.tk-situatie {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 13px;
+  text-align: left;
+  background: var(--tk-vlak);
+  border: 1px solid var(--tk-rand);
+  border-radius: 14px;
+  box-shadow: var(--tk-lift);
+  color: var(--tk-tekst);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tk-situatie-tekst {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tk-situatie strong {
+  display: block;
+  font-size: var(--tk-t-klein);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tk-situatie small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--tk-t-mini);
+  line-height: 1.35;
+  color: var(--tk-zacht);
+}
+
+.tk-situatie .tk-optie-pijl {
+  color: var(--tk-zacht);
+}
+
+@media (hover: hover) {
+  .tk-situatie:hover {
+    border-color: var(--tk-teal);
+  }
+}
+
+/* De wegen ernaast, onderaan. De onderruimte is er omdat de hulpknop rechts
+   onderin zweeft: zonder deze marge ligt hij over de laatste regel heen. */
+.tk-nevenwegen {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin: 22px 0 0;
+  padding-bottom: 72px;
 }
 
 /* ═════════════════════════════ het korte keuzescherm
