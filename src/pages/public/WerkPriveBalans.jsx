@@ -130,6 +130,47 @@ const jsonLd = {
   ],
 };
 
+// Het schema bij "Waarom het zelden alleen over uren gaat". Links het beeld
+// dat de meeste mensen hebben (een weegschaal van uren), rechts waar de pagina
+// over gaat: wat het werk vraagt en geeft, en herstel daartussen. Gewone
+// HTML in plaats van een plaatje, zodat het meeschaalt op de telefoon en de
+// tekst leesbaar en vindbaar blijft.
+function Schema() {
+  return (
+    <figure className="tk-wpb-schema" aria-label="Schema: een weegschaal van uren tegenover wat werk vraagt, wat het geeft en herstel">
+      <div className="tk-wpb-paneel tk-wpb-paneel--oud">
+        <h3>Hoe we het vaak zien</h3>
+        <p>Een weegschaal: uren werk tegenover uren privé. Klopt het niet, dan moet je beter plannen.</p>
+        <svg viewBox="0 0 260 150" role="img" aria-label="Een weegschaal met werk en privé">
+          <polygon points="130,96 112,138 148,138" fill="var(--tk-color-navy)" />
+          <g transform="rotate(-8 130 92)">
+            <rect x="22" y="88" width="216" height="8" rx="4" fill="var(--tk-color-navy)" />
+            <rect x="26" y="46" width="78" height="42" rx="10" fill="var(--tk-color-orange)" />
+            <text x="65" y="73" textAnchor="middle" fontSize="16" fontWeight="800" fill="white">Werk</text>
+            <rect x="156" y="46" width="78" height="42" rx="10" fill="var(--tk-color-teal)" />
+            <text x="195" y="73" textAnchor="middle" fontSize="16" fontWeight="800" fill="white">Privé</text>
+          </g>
+          <rect x="96" y="138" width="68" height="6" rx="3" fill="var(--tk-color-navy)" />
+        </svg>
+      </div>
+      <div className="tk-wpb-paneel">
+        <h3>Wat er meer toe doet</h3>
+        <p>Hoeveel het werk vraagt, hoeveel het teruggeeft, en of er ruimte is om te herstellen.</p>
+        <div className="tk-wpb-flow">
+          <div className="tk-wpb-rij">
+            <div className="tk-wpb-blok tk-wpb-blok--vraagt"><strong>Wat het werk vraagt</strong><span>werkdruk, onderbrekingen, onduidelijke verwachtingen, altijd bereikbaar zijn</span></div>
+            <div className="tk-wpb-blok tk-wpb-blok--geeft"><strong>Wat het werk geeft</strong><span>invloed, steun van collega's, waardering, werk dat ergens over gaat</span></div>
+          </div>
+          <div className="tk-wpb-pijl" aria-hidden="true">↓</div>
+          <div className="tk-wpb-blok tk-wpb-blok--herstel"><strong>Herstel</strong><span>mentaal loskomen van het werk, rust, en tijd voor wat je energie geeft</span></div>
+          <div className="tk-wpb-pijl" aria-hidden="true">↓</div>
+          <div className="tk-wpb-blok tk-wpb-blok--uitkomst"><strong>Energie om op je werk én daarbuiten aanwezig te zijn</strong><span>ook na een drukke periode</span></div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
 export default function WerkPriveBalans() {
   return (
     <PageShell>
@@ -227,6 +268,7 @@ export default function WerkPriveBalans() {
           <p>Daarnaast speelt mee of je in je hoofd afstand kunt nemen van het werk. Onderzoek naar herstel, onder meer van de Duitse psycholoog Sabine Sonnentag, laat zien dat mensen beter herstellen als ze na het werk ook mentaal loskomen. Wie 's avonds berichten blijft lezen of in gedachten problemen oplost, rust minder uit, ook als hij thuis is.</p>
           <p>En vaak is de echte energielek onduidelijkheid: steeds wisselende prioriteiten, onduidelijke rollen, of verwachtingen die niemand uitspreekt. Dan voelt het werk zwaarder dan de hoeveelheid doet vermoeden. <a href="/blog/werkdruk-of-onduidelijkheid">Lees waarom werkdruk niet altijd het probleem is.</a></p>
         </div>
+        <Schema />
       </Section>
 
       {/* Zelf */}
@@ -239,6 +281,7 @@ export default function WerkPriveBalans() {
       {/* Team */}
       <Section id="team">
         <div className="tk-section-heading"><Eyebrow>Voor team en leidinggevende</Eyebrow><h2 className="tk-heading-lg">Wat een team en leidinggevende kunnen doen</h2><p className="tk-lead">Adviezen over balans richten zich vaak op de medewerker. Een groot deel ligt bij hoe het werk is georganiseerd en wat in het team normaal is.</p></div>
+        <img className="tk-wpb-foto-breed" src="/blog/images/werkdruk-team-overleg.jpg" alt="Een team aan tafel in overleg over werkdruk en afspraken." loading="lazy" />
         <div className="tk-grid tk-grid-3">{team.map(([titel, tekst]) => <Card key={titel} accent="var(--tk-color-blue)"><h3>{titel}</h3><p>{tekst}</p></Card>)}</div>
         <p className="tk-note">Hoe een team met druk en grenzen omgaat, is onderdeel van de teamcultuur: het gedrag dat mensen dagelijks zien en waarvan ze aannemen dat het gewaardeerd wordt. <a href="/kennis/teamcultuur">Lees meer over teamcultuur.</a></p>
       </Section>
@@ -246,18 +289,22 @@ export default function WerkPriveBalans() {
       {/* Bereikbaarheid */}
       <Section id="bereikbaarheid" className="tk-jdr-band">
         <div className="tk-section-heading"><Eyebrow>Werkvorm</Eyebrow><h2 className="tk-heading-lg">Een teamafspraak over bereikbaarheid in vier stappen</h2><p className="tk-lead">Veel teams hebben een stilzwijgende norm dat iedereen altijd bereikbaar is. Een expliciete afspraak haalt die druk weg, zonder dat er iets blijft liggen.</p></div>
-        <ol className="tk-jdr-steps" style={{ marginTop: 8 }}>
-          {stappen.map(([t, d]) => <li key={t}><strong>{t}</strong><span>{d}</span></li>)}
+        <ol className="tk-wpb-lijn">
+          {stappen.map(([t, d], i) => <li key={t}><div className="tk-wpb-nummer" aria-hidden="true">{i + 1}</div><strong>{t}</strong><span>{d}</span></li>)}
         </ol>
+        <p className="tk-wpb-terug">↻ En daarna weer naar stap 1, als het werk verandert</p>
         <p className="tk-note">Meer over bewust kiezen wanneer je niet communiceert, lees je in het artikel <a href="/blog/altijd-bereikbaar-is-nog-geen-verbinding">altijd bereikbaar is nog geen verbinding</a>.</p>
       </Section>
 
       {/* Thuiswerken */}
       <Section id="thuiswerken">
         <div className="tk-section-heading"><Eyebrow>Plaats en tijd</Eyebrow><h2 className="tk-heading-lg">Thuiswerken en hybride werken</h2></div>
-        <div className="tk-rich-text" style={{ maxWidth: 820 }}>
+        <div className="tk-wpb-tekst-foto">
+        <div className="tk-rich-text">
           <p>Thuiswerken geeft ruimte: geen reistijd, makkelijker te combineren met zorg of school. Tegelijk vervagen de grenzen sneller. Er is geen rit naar huis om te schakelen, de laptop staat altijd binnen handbereik en een bericht na het eten is snel beantwoord.</p>
           <p>Een vaste werkplek, een duidelijk eindmoment en afspraken in het team over bereikbaarheid helpen om het werk ook thuis af te sluiten. Voor teams is de vraag minder hoeveel dagen iemand op kantoor is, en meer welk werk waar het beste gaat. <a href="/blog/thuiswerken-of-op-kantoor">Lees meer over thuiswerken of op kantoor.</a></p>
+        </div>
+        <img src="/blog/images/thuisofkantoor.jpg" alt="Een houten weegschaal met een huisje aan de ene kant en een kantoorgebouw aan de andere kant." loading="lazy" />
         </div>
       </Section>
 
