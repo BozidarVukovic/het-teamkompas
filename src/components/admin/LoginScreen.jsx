@@ -113,7 +113,9 @@ export default function LoginScreen({ onLogin, onBack }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-            placeholder="bozidar@mijnteamkompas.nl"
+            type="email"
+            autoComplete="username"
+            placeholder="naam@voorbeeld.nl"
             style={{
               width: "100%",
               background: "rgba(255,255,255,0.05)",
