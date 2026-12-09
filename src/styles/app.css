@@ -2249,8 +2249,11 @@ a.tk-optie {
   white-space: nowrap;
 }
 
-.tk-sectietekst small.leeg {
-  font-style: italic;
+/* Open is de uitleg geen bijschrift maar de vraag waar je antwoord op geeft:
+   die hoort niet halverwege af te breken. */
+.tk-sectierij.open .tk-sectietekst small {
+  overflow: visible;
+  white-space: normal;
 }
 
 /* Getypt maar nog niet bewaard. Oranje en niet teal: dit is geen stand maar

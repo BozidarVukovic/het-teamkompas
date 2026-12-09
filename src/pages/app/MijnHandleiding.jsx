@@ -13,6 +13,7 @@ import { SECTIES_UIT_PROFIEL } from "../../lib/app/insightsParser";
 import { bepaalWaarden } from "../../lib/app/advies/regels";
 import Inspreektip from "../../components/app/Inspreektip";
 import { gedeeldeNoemer, zichtbaarheidVan } from "../../lib/app/zichtbaarheid";
+import { sectiestand } from "../../lib/app/handleidingstand";
 
 /**
  * Eén stukje van de handleiding: dicht een regel, open een tekstvak.
@@ -54,8 +55,14 @@ function Sectie({
   const [bewaardOp, setBewaardOp] = useState(false);
   const [toonProfiel, setToonProfiel] = useState(false);
 
-  // Nog niet bewaard en nog niet aangeraakt: wat je ziet is het concept.
-  const isConcept = Boolean(concept) && !bewaardeTekst && tekst === concept;
+  // Wat de dichtgeklapte regel toont: zie handleidingstand.js. Nog niet
+  // bewaard en nog niet aangeraakt betekent dat je het concept ziet, en dan
+  // valt er niets te bewaren.
+  const { ingevuld, isConcept, nietBewaard, samenvatting } = sectiestand({
+    tekst,
+    bewaardeTekst,
+    concept,
+  });
 
   const gedeeldMet = (opgeslagen && opgeslagen.gedeeldMet) || [];
 
@@ -79,16 +86,6 @@ function Sectie({
     setBewaardOp(false);
   };
 
-  const ingevuld = Boolean(bewaardeTekst);
-  // Je kunt een stukje dichtklappen zonder te bewaren. Je tekst blijft dan in
-  // het scherm staan, maar de rij toont wat er bewaard is -- en dus niet wat
-  // je net typte. Zonder deze regel lijkt je werk weg terwijl het er nog is,
-  // en bij een verversing is het dat ook.
-  const nietBewaard = tekst.trim() !== bewaardeTekst.trim();
-  // Eén regel van wat je zelf schreef. Is er nog niets, dan de uitleg van het
-  // stukje: dan zegt de regel waar het over gaat in plaats van dat hij leeg is.
-  const samenvatting = (tekst || bewaardeTekst).replace(/\s+/g, " ").trim();
-
   if (!open) {
     return (
       <div className={`tk-sectierij${ingevuld ? " klaar" : ""}`}>
@@ -96,9 +93,11 @@ function Sectie({
           <span className="tk-sectienr" aria-hidden="true">{nummer}</span>
           <span className="tk-sectietekst">
             <strong>{sectie.titel}</strong>
-            {samenvatting
-              ? <small>{samenvatting}</small>
-              : <small className="leeg">Nog niet ingevuld</small>}
+            {/* Staat er nog niets, dan waar dit stukje over gaat. Elf regels
+                "Nog niet ingevuld" onder elkaar lezen als elf gaten, terwijl
+                de uitleg zegt waar je aan toe bent; wat af is, is te zien aan
+                het vinkje, en hoeveel er nog open staat aan de teller. */}
+            <small>{samenvatting || sectie.uitleg}</small>
           </span>
           {nietBewaard
             ? <span className="tk-sectieopen">Niet bewaard</span>
