@@ -389,10 +389,14 @@ export default function TeamscanDigitaal() {
     }
   }
 
+  // December 2026: de drie kaartjes naast de kop zeiden iets algemeens
+  // ("Veilig starten", "Snel overzicht"). Nu staan er de feiten waar wie op
+  // "teamscan" zoekt naar kijkt; ze komen uit de veelgestelde vragen hieronder.
   const benefits = [
-    ["Veilig starten", "Heldere uitleg voor manager en teamleden."],
-    ["Snel overzicht", "Je ziet waar samenwerking energie geeft en waar het schuurt."],
-    ["Praktische vervolgstappen", "Geen lange rapporten, maar richting voor verbetering."],
+    ["Wat het meet", "Vier domeinen: veiligheid en leiderschap, beleving van verandering, energie en motivatie, verbeteren en leren."],
+    ["Wie invult", "Alle teamleden en de leidinggevende, ieder apart en zonder naam. Vanaf vijf teamleden."],
+    ["Hoe lang", "Tien tot vijftien minuten per persoon."],
+    ["Wat je krijgt", "Eén teambeeld, met het verschil tussen hoe het team en de leidinggevende de samenwerking ervaren."],
   ];
 
   const process = [
@@ -505,9 +509,12 @@ export default function TeamscanDigitaal() {
           <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1.05fr 0.95fr", gap: 42, alignItems: "center" }}>
             <div>
               <div style={{ fontSize: isMobile ? 14 : 15, fontWeight: 600, letterSpacing: "0.005em", color: C.tealOpDonker, marginBottom: 14 }}>Digitale teamscan</div>
-              <h1 style={{ fontSize: isMobile ? 36 : 56, fontWeight: 800, lineHeight: 1.05, margin: "0 0 18px", letterSpacing: "-0.03em" }}>Online Teamscan voor meer inzicht in jullie samenwerking</h1>
-              <p style={{ fontSize: isMobile ? 16 : 18, lineHeight: 1.75, color: "rgba(255,255,255,0.76)", maxWidth: 680 }}>
-                De online teamscan maakt zichtbaar hoe teamleden de samenwerking ervaren. Geen cijfer voor het team, maar een gezamenlijke spiegel: wat gaat goed, waar ontstaan patronen en welke volgende stap maakt het meeste verschil?
+              {/* December 2026: "teamscan" vooraan in de kop (162 vertoningen,
+                  positie 41) en de definitie in de eerste zin. Houd de kop
+                  gelijk aan die in scripts/generate-seo-pages.js. */}
+              <h1 style={{ fontSize: isMobile ? 36 : 56, fontWeight: 800, lineHeight: 1.05, margin: "0 0 18px", letterSpacing: "-0.03em" }}>Teamscan: online inzicht in hoe jullie team samenwerkt</h1>
+              <p style={{ fontSize: isMobile ? 16 : 18, lineHeight: 1.75, color: "rgba(255,255,255,0.86)", maxWidth: 680 }}>
+                Een teamscan is een korte online vragenlijst die iedereen in het team apart invult over hoe de samenwerking verloopt. De antwoorden komen samen in één teambeeld: wat gaat goed, waar ontstaan patronen en welke volgende stap maakt het meeste verschil.
               </p>
               {/* Er stonden hier drie knoppen naast elkaar: een witte, een oranje en
                   een omlijnde. Drie dingen die alle drie om een beslissing vragen,

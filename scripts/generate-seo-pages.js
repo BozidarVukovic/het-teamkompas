@@ -85,8 +85,9 @@ const pages = [
     image: "https://www.mijnteamkompas.nl/teamkompas-voorbeeldrapport-overzicht.jpg",
     content: `
       <main>
-        <h1>Online Teamscan voor meer inzicht in jullie samenwerking</h1>
-        <p>De online teamscan maakt zichtbaar hoe teamleden de samenwerking ervaren. Geen cijfer voor het team, maar een gezamenlijke spiegel: wat gaat goed, waar ontstaan patronen en welke volgende stap maakt het meeste verschil?</p>
+        <h1>Teamscan: online inzicht in hoe jullie team samenwerkt</h1>
+        <p>Een teamscan is een korte online vragenlijst die iedereen in het team apart invult over hoe de samenwerking verloopt. De antwoorden komen samen in één teambeeld: wat gaat goed, waar ontstaan patronen en welke volgende stap maakt het meeste verschil.</p>
+        <p>De scan meet vier domeinen, wordt ingevuld door alle teamleden en de leidinggevende, kost per persoon tien tot vijftien minuten en levert één teambeeld op, met het verschil tussen de beleving van team en leidinggevende.</p>
         <h2>Wat meet de Teamscan?</h2>
         <ul>
           <li><strong>Veiligheid en leiderschap.</strong> Kunnen mensen zich uitspreken, fouten bespreken en elkaar aanspreken?</li>
