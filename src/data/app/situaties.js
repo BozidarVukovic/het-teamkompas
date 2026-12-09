@@ -204,6 +204,7 @@ export const SITUATIES = [
     groepslabel: "Ik wil de groep meekrijgen",
     groep: "vooruit",
     label: "Ik wil de ander meekrijgen",
+    labelMetNaam: "Ik wil {naam} meekrijgen",
     uitleg: "Je hebt een voorstel en wilt dat de ander erin meegaat.",
     kenmerken: ["besluitvorming", "context", "denken", "tempo"],
     opening: "Mensen gaan zelden mee op argumenten alleen; wel als hun bezwaar eerst serieus is genomen.",
@@ -230,6 +231,7 @@ export const SITUATIES = [
     voorGroep: false,
     groep: "vooruit",
     label: "Ik wil weten hoe ik deze persoon kan benaderen",
+    labelMetNaam: "Ik wil weten hoe ik {naam} kan benaderen",
     uitleg: "Je wilt weten wat wel en niet werkt voordat je iets aankaart.",
     kenmerken: ["contact", "denken", "feedback", "misverstand"],
     opening: "Hoe je iemand benadert, bepaalt vaak meer dan wat je zegt.",
@@ -262,6 +264,25 @@ export const SITUATIES = [
 export function titelVan(s, naam = "je collega") {
   if (!s || !s.titel) return "Samenwerken";
   return s.titel.replace("{naam}", naam);
+}
+
+/**
+ * Het label in een lijst waar de collega al bekend is.
+ *
+ * In de keuzelijst stond "Ik wil weten hoe ik deze persoon kan benaderen",
+ * terwijl er bovenaan hetzelfde scherm gewoon Dennis staat. Twee labels
+ * dragen daarom een variant met een naam erin. Het gewone `label` blijft wat
+ * het was: de vraagherkenning zoekt erop, de export schrijft het weg en de
+ * adviesregels geven het door, en in geen van die drie is er een naam.
+ *
+ * @param {object} s      de situatie
+ * @param {string} naam   de voornaam van de collega, of niets
+ * @returns {string}
+ */
+export function labelVoor(s, naam) {
+  if (!s) return "";
+  if (!naam || !s.labelMetNaam) return s.label;
+  return s.labelMetNaam.replace("{naam}", naam);
 }
 
 export function situatie(id) {

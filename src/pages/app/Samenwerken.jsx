@@ -13,7 +13,7 @@ import { vraagAdvies, vraagDuoadvies, vraagGroepsadvies } from "../../lib/app/ad
 import { blokIdsVan, vergelijkMetEerder } from "../../lib/app/advies/eerderGezien";
 import { VOORBEHOUD } from "../../data/app/waarom";
 import "../../styles/samenwerken.css";
-import { situatie, situatiesPerGroep, titelVan } from "../../data/app/situaties";
+import { labelVoor, situatie, situatiesPerGroep, titelVan } from "../../data/app/situaties";
 import { collegasVan, kortGedeeld, onderscheidendeZinnen } from "../../lib/app/collegas";
 import { MINIMUM_GROEP } from "../../lib/app/advies/groepsregels";
 import { MEERDERE_COLLEGAS } from "../../lib/app/functies";
@@ -773,7 +773,7 @@ export default function Samenwerken() {
                     onClick={() => kiesSituatie(s.id)}
                   >
                     <span className="tk-situatie-tekst">
-                      <strong>{s.label}</strong>
+                      <strong>{labelVoor(s, voornaam(gekozen.naam, ""))}</strong>
                       {s.uitleg && <small>{s.uitleg}</small>}
                     </span>
                     <span className="tk-optie-pijl" aria-hidden="true">&rsaquo;</span>
