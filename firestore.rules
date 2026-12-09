@@ -20,6 +20,14 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Conceptadviezen uit de regelmotor (generateTeamAdvice). Alleen de
+    // functie maakt ze aan; beheerders lezen ze en mogen ze bijwerken of
+    // als verwijderd markeren.
+    match /adviesrapporten/{docId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if false;
+    }
+
     match /metingen/{docId} {
       allow read, write: if isAdmin();
     }
