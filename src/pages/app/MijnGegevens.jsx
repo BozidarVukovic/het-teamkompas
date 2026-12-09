@@ -12,6 +12,7 @@ import { alsLeesbarePagina } from "../../lib/app/gegevensExport";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
 import Waarom from "../../components/app/Waarom";
+import { SECTIES } from "../../data/app/handleiding";
 
 export default function MijnGegevens() {
   const { gebruiker, naam, functie, zetProfielgegevens, lidmaatschappen, kenmerken, handleiding, verwijderAlles } =
@@ -149,11 +150,14 @@ export default function MijnGegevens() {
           dat gaat over hoe jullie samenwerken, niet over wie boven wie staat.
         </p>
 
-        <div className="tk-knoppen" style={{ marginTop: 14 }}>
+        {/* De knop stond er altijd, uitgegrijsd tot je iets veranderde: het
+            zwaarste element op het scherm en het deed niets. Hij komt nu pas
+            als er echt iets te bewaren valt. */}
+        {ietsGewijzigd && <div className="tk-knoppen" style={{ marginTop: 14 }}>
           <button
             type="button"
             className="tk-knop tk-knop-klein"
-            disabled={bezig || !ietsGewijzigd}
+            disabled={bezig}
             onClick={() =>
               voerUit(
                 "je gegevens bewaren",
@@ -168,7 +172,7 @@ export default function MijnGegevens() {
           >
             Bewaren
           </button>
-        </div>
+        </div>}
       </div>
 
       <div className="tk-kaart">
@@ -186,7 +190,7 @@ export default function MijnGegevens() {
           <span className="tk-fijn">Privé, tenzij je ze deelt</span>
         </div>
         <div className="tk-rij">
-          <span>{geschrevenSecties} stukjes handleiding</span>
+          <span>{geschrevenSecties} van de {SECTIES.length} stukjes handleiding</span>
           <span className="tk-fijn">Privé, tenzij je ze deelt</span>
         </div>
         <div className="tk-rij">
@@ -240,12 +244,11 @@ export default function MijnGegevens() {
 
       <div className="tk-kaart">
         <h2>Alles verwijderen</h2>
-        <p>
-          Hiermee verdwijnt je profiel, je handleiding, alles wat je hebt gedeeld en je
-          lidmaatschap van elk team. Dit kan niet ongedaan gemaakt worden.
-        </p>
-        {/* Eerst de vraag of het uberhaupt kan. Pas als het antwoord ja is,
-            heeft het zin om iemand VERWIJDEREN te laten typen. */}
+
+        {/* Eerst of het kan, dan pas wat het betekent.
+            De uitleg over wat er verdwijnt stond boven de reden waarom het nu
+            niet kan. Wie hier komt om te verwijderen las twee alinea's en zocht
+            daarna naar een knop die er niet was. */}
         {teams === null && !ophalenMislukt && <p className="tk-fijn">Je teams nakijken...</p>}
 
         {ophalenMislukt && (
@@ -258,13 +261,17 @@ export default function MijnGegevens() {
 
         {teams !== null && !verwijderen.mag && (
           <p className="tk-fijn">
-            {verwijderen.reden}{" "}
+            <strong>Dit kan nu niet.</strong> {verwijderen.reden}{" "}
             <Link to="/app/team" style={{ color: "var(--tk-teal)" }}>Naar mijn team</Link>.
           </p>
         )}
 
         {teams !== null && verwijderen.mag && (
           <>
+            <p>
+              Hiermee verdwijnt je profiel, je handleiding, alles wat je hebt gedeeld en je
+              lidmaatschap van elk team. Dit kan niet ongedaan gemaakt worden.
+            </p>
             <label className="tk-label" htmlFor="tk-bevestig">Typ VERWIJDEREN om te bevestigen</label>
             <input
               id="tk-bevestig"
