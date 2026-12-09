@@ -416,3 +416,11 @@ exports.bewaarPasskey = passkey.bewaarPasskey;
 exports.beginPasskeyInlog = passkey.beginPasskeyInlog;
 exports.wisselPasskey = passkey.wisselPasskey;
 exports.verwijderPasskeys = passkey.verwijderPasskeys;
+
+// Een mail naar Bozidar zodra er een contactaanvraag, teamscanaanvraag,
+// reflectiekaartaanvraag of ingevulde gratis scan binnenkomt.
+const leadmelding = require("./leadmelding");
+exports.meldContactaanvraag = leadmelding.meldContactaanvraag;
+exports.meldTeamscanAanvraag = leadmelding.meldTeamscanAanvraag;
+exports.meldReflectiekaartLead = leadmelding.meldReflectiekaartLead;
+exports.meldGratisScan = leadmelding.meldGratisScan;
