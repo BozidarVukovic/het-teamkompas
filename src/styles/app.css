@@ -286,6 +286,13 @@
   outline: none;
 }
 
+/* Hoe hoog de balk is: 14 boven, 14 onder en de bol van 36 ertussen. Gemeten
+   op 360, 390 en 768 pixels -- overal 64. Alles wat onder de balk moet blijven
+   plakken rekent hiermee, zodat er één plek is waar dit getal staat. */
+.tk-app {
+  --tk-balkhoogte: 64px;
+}
+
 .tk-balk {
   position: sticky;
   top: 0;
@@ -2122,8 +2129,11 @@ a.tk-optie {
    één tegelijk open. */
 .tk-voortbalk {
   position: sticky;
-  top: 0;
-  z-index: 20;
+  /* Niet op nul: de balk van de app plakt daar al. Twee sticky elementen op
+     dezelfde hoogte met dezelfde z-index laten de laatste in de DOM winnen, en
+     dan schuift deze balk over "Mijn Teamkompas" heen zodra je scrolt. */
+  top: var(--tk-balkhoogte, 64px);
+  z-index: 19;
   margin: 0 -18px 18px;
   padding: 12px 18px 13px;
   background: var(--tk-navy);
@@ -2428,8 +2438,12 @@ a.tk-optie {
 
 /* De laatste regel van een pagina: waar de belofte staat, met lucht eronder
    zodat hij niet tegen de onderbalk aan plakt. */
+/* De hulpknop zweeft rechts onderin, op 96 pixels van de onderrand plus de
+   hoogte van de knop zelf. Met veertig pixels lag hij over de voetnoot heen op
+   elk scherm dat op een voetnoot eindigt. Dezelfde maat als tk-laatste en
+   tk-nevenwegen, die hetzelfde doen voor een scherm zonder voetnoot. */
 .tk-voetnoot {
-  margin-bottom: 40px;
+  margin-bottom: 72px;
 }
 
 /* Het volgnummer voor een kenmerk. Tabulaire cijfers, zodat 1 en 12 even

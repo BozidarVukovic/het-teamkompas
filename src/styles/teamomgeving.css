@@ -2806,10 +2806,18 @@ details.to-nadag > summary:focus-visible {
 
 /* De hulpknop zweeft rechts onderin. Zonder deze ruimte ligt hij over de
    laatste kaart van de pagina heen -- en op deze pagina viel dat midden in
-   een lijst, niet onder de laatste regel. */
-.to-blok:last-of-type {
+   een lijst, niet onder de laatste regel.
+
+   :last-child en niet :last-of-type, want voor een beheerder met het
+   beheerblok open is de laatste to-blok niet het laatste element; dan hoort
+   de ruimte onder dat blok te zitten en niet eronder. */
+.to-blok:last-child {
   margin-bottom: 0;
   padding-bottom: 72px;
+}
+
+#beheer:last-child {
+  margin-bottom: 72px;
 }
 
 .to-blok > h2,

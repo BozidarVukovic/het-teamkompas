@@ -344,21 +344,25 @@ export default function MijnProfiel() {
   // staan en niet twaalf keer eronder. Zie gedeeldeNoemer in zichtbaarheid.js;
   // alleen ingevulde en nagelopen punten tellen mee, want bij de rest zegt de
   // regel nog "Nog nalopen".
+  //
+  // Over alle twaalf punten en niet over de getoonde lijst: kom je hier binnen
+  // via "nog drie te gaan", dan staan er drie punten op het scherm en zou de
+  // regel "alle 3 punten" zeggen terwijl het er twaalf zijn.
   const noemer = useMemo(() => {
-    const labels = openPunten.map((k) => {
+    const labels = KENMERKEN.map((k) => {
       const h = perId[k.id];
       const ingevuld = h && h.waarde && h.bevestigd && h.bevestigd !== "nee";
       return ingevuld ? zichtbaarheidVan(h, lidmaatschappen) : null;
     });
     return gedeeldeNoemer(labels);
-  }, [openPunten, perId, lidmaatschappen]);
+  }, [perId, lidmaatschappen]);
   const noemerVan = useMemo(() => {
     const uit = {};
-    openPunten.forEach((k, i) => {
+    KENMERKEN.forEach((k, i) => {
       uit[k.id] = noemer.afwijkend[i] !== false;
     });
     return uit;
-  }, [openPunten, noemer]);
+  }, [noemer]);
 
   // Er stonden tot zes gevulde knoppen tegelijk op dit scherm: bevestigen,
   // overnemen, delen, uploaden, de volgende stap, en per punt een "Klopt".
@@ -626,8 +630,7 @@ export default function MijnProfiel() {
           <p className="tk-klaarregel tk-klaarkaart">
             <span className="tk-klaar-vink" aria-hidden="true">✓</span>
             <span className="tk-klaar-tekst">
-              Je profiel is compleet: {voortgang.van} van de {voortgang.van} punten ingevuld en
-              nagelopen.
+              Je profiel is compleet: alle {voortgang.van} punten ingevuld en nagelopen.
             </span>
             <button
               type="button"
@@ -648,7 +651,11 @@ export default function MijnProfiel() {
           team begeleidt hoort er in dezelfde adem bij: dat bepaalt mede waar je
           wel en niet mee deelt, en het stond als losse kaart onder de twaalf
           punten -- na de plek waar je het nodig had. */}
-      {(noemer.meeste || (ikBegeleid && actiefTeam)) && (
+      {/* Niet in de filterweergave: daar gaat het scherm over wat je nog moet
+          doen, en het punt dat van de noemer afwijkt kan weggefilterd zijn --
+          dan verwijst "waar dat anders is, staat het bij het punt" naar iets
+          dat er niet staat. */}
+      {!doen && (noemer.meeste || (ikBegeleid && actiefTeam)) && (
         <p className="tk-deelnoemer">
           {ikBegeleid && actiefTeam && (
             <>Je begeleidt {actiefTeam.teamNaam || "dit team"} en deelt daar zelf niets mee. </>
@@ -656,14 +663,14 @@ export default function MijnProfiel() {
           {noemer.meeste && (
             <>
               <strong>
-                {noemer.aantalMeeste === openPunten.length
-                  ? `Alle ${openPunten.length} punten`
-                  : `${noemer.aantalMeeste} van de ${openPunten.length} punten`}
+                {noemer.aantalMeeste === KENMERKEN.length
+                  ? `Alle ${KENMERKEN.length} punten`
+                  : `${noemer.aantalMeeste} van de ${KENMERKEN.length} punten`}
                 {noemer.meeste.gedeeld
                   ? ` ${noemer.meeste.label.replace(/^Gedeeld met /, "zijn gedeeld met ")}`
                   : " zijn privé"}
               </strong>
-              {noemer.aantalMeeste < openPunten.length && "; waar dat anders is, staat het bij het punt"}
+              {noemer.aantalMeeste < KENMERKEN.length && "; waar dat anders is, staat het bij het punt"}
               .
             </>
           )}
