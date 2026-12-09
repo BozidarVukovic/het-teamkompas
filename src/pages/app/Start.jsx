@@ -167,6 +167,11 @@ export default function Start() {
   // is er precies één ding te doen, en dat zegt VolgendeStap al.
   const alleen = collegas.length === 0;
 
+  // Stap één is "begin bij jezelf": er staat nog geen enkel punt. Pas dan gaat
+  // de uitnodiging voor de routes staan; bij stap twee en drie ben je al
+  // begonnen en is het scherm van jou.
+  const eersteStap = !voortgang.compleet && !teamOverzicht.laden && stap.nummer === 1;
+
   // Afspraken verdwijnen niet doordat mensen het oneens zijn, maar doordat
   // niemand ze meer ziet. Er staat er daarom elke dag één op de plek waar
   // iedereen binnenkomt — welke het is hangt aan de datum, zodat ze langs
@@ -210,6 +215,14 @@ export default function Start() {
         </div>
       )}
 
+      {/* Heb je nog niets ingevuld, dan staat de uitnodiging om te beginnen
+          bóven de routes. Anders zie je eerst drie keuzes ("kies wat je nu
+          nodig hebt") en daaronder dat de app nog niets over je weet -- twee
+          dingen die elkaar tegenspreken, en de routes leveren zonder profiel
+          nog weinig op. Ben je al bezig, dan staan de routes voorop en zakt de
+          volgende stap naar zijn gewone plek eronder. */}
+      {eersteStap && <VolgendeStap variant="groot" />}
+
       {!alleen && (
         <section className="tk-groep">
           <h2 className="tk-groep-kop">Waarmee wil je verder?</h2>
@@ -242,7 +255,7 @@ export default function Start() {
           team bovenaan, want dan zijn die routes er nog niet. */}
       {!voortgang.compleet && (
         <>
-          <VolgendeStap variant="groot" />
+          {!eersteStap && <VolgendeStap variant="groot" />}
           {/* De voortgangsbalk gaat over jouw profiel in dit team. Begeleid je
               het, dan hoort je profiel er niet bij en zegt een percentage hier
               niets. */}
