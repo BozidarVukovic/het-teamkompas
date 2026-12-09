@@ -12,6 +12,7 @@ const toc = [
   ["Wat is eigenaarschap?", "wat-is-eigenaarschap"],
   ["Voorbeelden", "voorbeelden"],
   ["Zelf eigenaarschap tonen", "zelf-eigenaarschap-tonen"],
+  ["Eigenaarschap vergroten", "eigenaarschap-vergroten"],
   ["Geen karaktereigenschap", "geen-karaktereigenschap"],
   ["Psychologische veiligheid", "psychologische-veiligheid"],
   ["Autonomie en basisbehoeften", "autonomie"],
@@ -22,7 +23,6 @@ const toc = [
   ["Boven- en onderstroom", "boven-en-onderstroom"],
   ["Eigenaarschap en teamcultuur", "teamcultuur"],
   ["Veelgemaakte fouten", "fouten"],
-  ["Praktische interventies", "interventies"],
   ["Wat kun je morgen doen?", "morgen"],
   ["Eigenaarschap en de teamscan", "teamscan"],
   ["Veelgestelde vragen", "faq"],
@@ -122,6 +122,7 @@ const morgen = [
 ];
 
 const faqs = [
+  ["Wat betekent eigenaarschap nemen?", "Eigenaarschap nemen betekent dat je iets oppakt omdat het resultaat ertoe doet, ook als het niet precies in je takenlijst staat: een probleem melden, een voorstel doen, terugkomen op een afspraak of om hulp vragen. Wie eigenaarschap neemt, wacht niet tot iemand anders het oplost, en geeft ook aan wanneer iets niet haalbaar is."],
   ["Wat zijn voorbeelden van eigenaarschap?", "Een probleem melden voordat het groot wordt, terugkomen op een afspraak die niet werkt, op tijd om hulp vragen, een collega aanspreken, een verbetering voorstellen en een besluit nemen binnen de eigen ruimte. Het gaat steeds om gedrag waarmee iemand zich verantwoordelijk toont voor het gezamenlijke resultaat."],
   ["Hoe toon je zelf eigenaarschap op je werk?", "Vraag na wat het gewenste resultaat is, zeg wat je ziet, kom met een voorstel, spreek af wat je doet en wanneer je terugkoppelt, en vraag op tijd om hulp. Vraag ook welke beslissingen je zelf mag nemen. Eigenaarschap tonen lukt makkelijker als die ruimte duidelijk is."],
   ["Wat is eigenaarschap in een team?", "Eigenaarschap is het gedrag waarmee mensen verantwoordelijkheid voelen en nemen voor het gezamenlijke resultaat: initiatief nemen, afspraken nakomen, problemen niet doorschuiven, verbeteringen voorstellen, hulp vragen en leren van fouten. Het gaat om meer dan de eigen taak, en het is gezond wanneer iemand ook grenzen aangeeft en op tijd om hulp vraagt."],
@@ -146,7 +147,8 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Article",
-      "headline": "Eigenaarschap in teams: waarom mensen niet vanzelf verantwoordelijkheid nemen",
+      "headline": "Eigenaarschap in teams: wat het is en hoe je het vergroot",
+      "dateModified": "2026-12-09",
       "name": "Eigenaarschap in teams",
       "url": `https://www.mijnteamkompas.nl${ROUTE}`,
       "image": IMAGE,
@@ -193,8 +195,14 @@ export default function EigenaarschapInTeams() {
         <div className="tk-jdr-hero-inner">
           <div className="tk-jdr-hero-text">
             <Eyebrow withDot>Kennis · eigenaarschap</Eyebrow>
-            <h1 className="tk-heading-xl">Eigenaarschap in teams: waarom mensen niet vanzelf verantwoordelijkheid nemen</h1>
-            <p className="tk-lead">Een probleem is al dagen bekend. Iedereen zag het, iedereen besprak het, en toch zette niemand de eerste stap. "Mijn team toont te weinig eigenaarschap", is dan een begrijpelijke gedachte. Maar is dat de juiste conclusie?</p>
+            <h1 className="tk-heading-xl">Eigenaarschap in teams: wat het is en hoe je het vergroot</h1>
+            {/* December 2026. De kop beantwoordt nu de vragen waarmee mensen
+                hier binnenkomen ("wat is eigenaarschap", "eigenaarschap
+                vergroten"), en de definitie staat meteen in de eerste zin in
+                plaats van onder de inhoudsopgave. Het openingsverhaal staat
+                nu in het blok hieronder. */}
+            <p className="tk-lead">Eigenaarschap betekent dat je je verantwoordelijk voelt voor het resultaat van het team, en daar ook naar handelt. Op deze pagina lees je hoe je het herkent, waarom het in veel teams uitblijft en wat je als leidinggevende kunt doen om het te vergroten.</p>
+            <p className="tk-note" style={{ margin: "4px 0 0" }}>Bijgewerkt in december 2026</p>
             <div className="tk-actions"><ButtonLink href="/teamscan">Ontdek de teamscan</ButtonLink><ButtonLink href="/verkennen" variant="secondary">Plan een kennismaking</ButtonLink></div>
           </div>
           <img className="tk-jdr-hero-media" src="/teamkompas-samen-richting.jpg" alt="Een team dat samen richting bepaalt en verantwoordelijkheid deelt." />
@@ -204,9 +212,10 @@ export default function EigenaarschapInTeams() {
       {/* Intro */}
       <Section>
         <div className="tk-knowledge-two-column">
-          <div><Eyebrow>Het centrale inzicht</Eyebrow><h2 className="tk-heading-lg">Eigenaarschap ontstaat niet alleen in de medewerker.</h2></div>
+          <div><Eyebrow>Het centrale inzicht</Eyebrow><h2 className="tk-heading-lg">Eigenaarschap ontstaat in een team en in de omstandigheden waarin het werkt.</h2></div>
           <div className="tk-rich-text">
-            <p>Het ontstaat in de wisselwerking tussen de medewerker, het team, het leiderschap en de organisatiecontext. Dezelfde persoon kan in het ene team volop initiatief nemen en in het andere juist afwachten. Dat verschil zegt zelden iets over motivatie, en veel vaker over de omstandigheden.</p>
+            <p>Een probleem is al dagen bekend. Iedereen zag het, iedereen besprak het, en toch zette niemand de eerste stap. "Mijn team toont te weinig eigenaarschap" is dan een begrijpelijke gedachte, maar vaak niet de juiste conclusie.</p>
+            <p>Eigenaarschap ontstaat in de wisselwerking tussen de medewerker, het team, het leiderschap en de organisatiecontext. Dezelfde persoon kan in het ene team volop initiatief nemen en in het andere juist afwachten. Dat verschil zegt zelden iets over motivatie, en veel vaker over de omstandigheden.</p>
             <p>Medewerkers nemen eerder verantwoordelijkheid wanneer het doel duidelijk is, ze invloed en autonomie ervaren, ze zich veilig voelen om fouten en twijfels te bespreken, verantwoordelijkheden helder zijn, leidinggevenden niet iedere oplossing overnemen, initiatief echt wordt gewaardeerd en werkdruk en hulpbronnen in balans zijn.</p>
             <p>Een team kun je dus niet simpelweg aanspreken met "toon meer eigenaarschap". De organisatie en de leidinggevende hebben de taak om te onderzoeken welke omstandigheden afwachtend gedrag veroorzaken.</p>
           </div>
@@ -261,7 +270,21 @@ export default function EigenaarschapInTeams() {
         </div>
       </Section>
 
-      <Section id="geen-karaktereigenschap" className="tk-jdr-band">
+      {/* Eigenaarschap vergroten. Stond als veertiende onderdeel onderaan; staat sinds december 2026 direct na de voorbeelden, omdat de meeste bezoekers met die vraag binnenkomen. */}
+      <Section id="eigenaarschap-vergroten" className="tk-jdr-band">
+        <div className="tk-section-heading"><Eyebrow>Direct toepasbaar</Eyebrow><h2 className="tk-heading-lg">Eigenaarschap vergroten: zeven dingen die je als leidinggevende kunt doen</h2><p className="tk-lead">Eigenaarschap groeit als de omstandigheden het mogelijk maken. Begin met één van deze zeven, en kijk na een paar weken wat het oplevert. Verderop lees je waarom ze werken.</p></div>
+        <div className="tk-grid tk-grid-3">
+          {interventies.map(([titel, punten]) => (
+            <Card accent="var(--tk-color-teal)" key={titel}>
+              <h3>{titel}</h3>
+              <ul className="tk-tag-list">{punten.map((p) => <li key={p}>{p}</li>)}</ul>
+            </Card>
+          ))}
+        </div>
+        <p className="tk-note">Verbind deze reflectie aan retrospectives uit lean en agile: kort, regelmatig en gericht op leren. Zie ook <a href="/kleine-experimenten">kleine experimenten in teams</a>.</p>
+      </Section>
+
+      <Section id="geen-karaktereigenschap">
         <div className="tk-section-heading"><Eyebrow>Gedrag, geen karakter</Eyebrow><h2 className="tk-heading-lg">Waarom eigenaarschap geen karaktereigenschap is</h2></div>
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>Neem een verpleegkundige die op haar oude afdeling voortdurend verbetervoorstellen deed, en op een nieuwe afdeling stil werd. Of een beleidsmedewerker bij de gemeente die zelf besluiten nam, totdat zijn voorstellen een paar keer werden teruggedraaid en fouten zwaar werden becommentarieerd. Vanaf dat moment legde hij alles eerst voor. Zijn karakter was niet veranderd; zijn omgeving wel.</p>
@@ -270,7 +293,7 @@ export default function EigenaarschapInTeams() {
       </Section>
 
       {/* Psychologische veiligheid */}
-      <Section id="psychologische-veiligheid">
+      <Section id="psychologische-veiligheid" className="tk-jdr-band">
         <div className="tk-section-heading"><Eyebrow>Veiligheid</Eyebrow><h2 className="tk-heading-lg">Psychologische veiligheid en eigenaarschap</h2></div>
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>Verantwoordelijkheid nemen vraagt dat mensen zich veilig genoeg voelen om een afwijkende mening te geven, een fout toe te geven, een probleem vroeg te melden, kritische vragen te stellen, hulp te vragen, een experiment voor te stellen en soms de leidinggevende tegen te spreken. Ontbreekt die ruimte, dan is zwijgen en afwachten de veiligste keuze.</p>
@@ -279,7 +302,7 @@ export default function EigenaarschapInTeams() {
       </Section>
 
       {/* Autonomie / SDT */}
-      <Section id="autonomie" className="tk-jdr-band">
+      <Section id="autonomie">
         <div className="tk-section-heading"><Eyebrow>Drie basisbehoeften</Eyebrow><h2 className="tk-heading-lg">Autonomie, competentie en verbondenheid</h2></div>
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>De Self-Determination Theory van Deci en Ryan beschrijft drie psychologische basisbehoeften die motivatie voeden. Wanneer aan deze behoeften wordt voldaan, ontstaat eerder eigen initiatief. Autonomie betekent daarbij niet dat medewerkers onbeperkt hun gang gaan, maar dat ze binnen duidelijke kaders invloed hebben op hoe ze hun werk doen en hun doelen bereiken.</p>
@@ -293,7 +316,7 @@ export default function EigenaarschapInTeams() {
       </Section>
 
       {/* JD-R */}
-      <Section id="jd-r">
+      <Section id="jd-r" className="tk-jdr-band">
         <div className="tk-section-heading"><Eyebrow>Balans van eisen en bronnen</Eyebrow><h2 className="tk-heading-lg">Eigenaarschap vanuit het JD-R-model</h2></div>
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>Het Job Demands-Resources-model helpt begrijpen wanneer verantwoordelijkheid energie geeft en wanneer het uitput. Aan de ene kant staan taakeisen: hoge werkdruk, emotionele belasting, complexe besluitvorming, onduidelijke prioriteiten, personele tekorten en conflicterende verwachtingen. Aan de andere kant staan hulpbronnen: autonomie, feedback, sociale steun, duidelijke doelen, ontwikkelmogelijkheden, voldoende informatie en tijd, en steun van de leidinggevende.</p>
@@ -302,7 +325,7 @@ export default function EigenaarschapInTeams() {
       </Section>
 
       {/* Neuromanagement */}
-      <Section id="neuromanagement" className="tk-jdr-band">
+      <Section id="neuromanagement">
         <div className="tk-section-heading"><Eyebrow>Het brein bij risico</Eyebrow><h2 className="tk-heading-lg">Waarom initiatief risico voelt</h2></div>
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>Ons brein reageert sterk op onzekerheid, statusverlies, verlies van controle en sociale dreiging. Initiatief nemen bevat precies die risico's: een idee kan worden afgewezen, een beslissing kan verkeerd uitpakken, iemand kan kritiek krijgen, een collega kan zich gepasseerd voelen of de leidinggevende grijpt alsnog in.</p>
@@ -311,7 +334,7 @@ export default function EigenaarschapInTeams() {
       </Section>
 
       {/* Leiders nemen eigenaarschap weg */}
-      <Section id="leiders">
+      <Section id="leiders" className="tk-jdr-band">
         <div className="tk-section-heading"><Eyebrow>Onbedoeld effect</Eyebrow><h2 className="tk-heading-lg">Hoe leiders onbedoeld eigenaarschap wegnemen</h2></div>
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>Veel leidinggevenden nemen eigenaarschap weg zonder het te merken, meestal vanuit betrokkenheid, snelheid, deskundigheid of verantwoordelijkheidsgevoel. Ze lossen ieder probleem direct op, geven te snel advies, vragen overal vooraf toestemming voor, draaien besluiten terug, corrigeren zodra iemand afwijkt van de voorkeursoplossing, controleren iedere stap en nemen steeds zelf het laatste woord. Of ze maken mensen verantwoordelijk zonder beslisruimte, geven vooral aandacht als iets misgaat, en belonen initiatief met nog meer werk.</p>
@@ -323,7 +346,7 @@ export default function EigenaarschapInTeams() {
       </Section>
 
       {/* Kaders */}
-      <Section id="kaders" className="tk-jdr-band">
+      <Section id="kaders">
         <div className="tk-section-heading"><Eyebrow>Ruimte én richting</Eyebrow><h2 className="tk-heading-lg">De rol van duidelijke kaders</h2></div>
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>Eigenaarschap ontstaat niet door alles los te laten. Teams hebben duidelijkheid nodig over het gezamenlijke doel, de gewenste resultaten, verantwoordelijkheden, beslissingsruimte, grenzen, beschikbare middelen, momenten van afstemming en escalatieroutes. Heldere kaders verminderen onzekerheid en vergroten juist de autonomie: mensen weten waar ze zelf over gaan.</p>
@@ -336,7 +359,7 @@ export default function EigenaarschapInTeams() {
       </Section>
 
       {/* Boven- en onderstroom */}
-      <Section id="boven-en-onderstroom">
+      <Section id="boven-en-onderstroom" className="tk-jdr-band">
         <div className="tk-section-heading"><Eyebrow>Zichtbaar en onzichtbaar</Eyebrow><h2 className="tk-heading-lg">Wat de bovenstroom vraagt en de onderstroom afremt</h2></div>
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>Eigenaarschap wordt vaak wél in de bovenstroom gevraagd, maar in de onderstroom afgeremd. Formeel mag iedereen meedenken, maar kritische ideeën worden niet gewaardeerd. Op papier ligt verantwoordelijkheid in het team, maar in de praktijk beslist de manager. Een fout mag officieel worden gemaakt, maar blijft informeel lang aan iemand kleven. En teamleden spreken elkaar niet aan uit angst voor spanning.</p>
@@ -345,7 +368,7 @@ export default function EigenaarschapInTeams() {
       </Section>
 
       {/* Teamcultuur */}
-      <Section id="teamcultuur" className="tk-jdr-band">
+      <Section id="teamcultuur">
         <div className="tk-section-heading"><Eyebrow>Wat normaal is geworden</Eyebrow><h2 className="tk-heading-lg">Eigenaarschap en teamcultuur</h2></div>
         <div className="tk-rich-text" style={{ maxWidth: 820 }}>
           <p>De teamcultuur bepaalt welk gedrag normaal en sociaal veilig is. In sommige teams is het gewoon om problemen vroeg te benoemen, elkaar aan afspraken te houden, initiatief te nemen, hulp te vragen en besluiten samen te dragen. In andere teams ontstaat een patroon van afwachten, klagen zonder actie, problemen bij de leidinggevende neerleggen en de eigen taak niet overstijgen.</p>
@@ -354,25 +377,11 @@ export default function EigenaarschapInTeams() {
       </Section>
 
       {/* Veelgemaakte fouten */}
-      <Section id="fouten">
+      <Section id="fouten" className="tk-jdr-band">
         <div className="tk-section-heading"><Eyebrow>Valkuilen</Eyebrow><h2 className="tk-heading-lg">Veelgemaakte fouten bij het vergroten van eigenaarschap</h2></div>
         <ol style={{ maxWidth: 860, margin: 0, paddingLeft: 22, columnCount: 1 }} className="tk-rich-text">
           {fouten.map((f) => <li key={f} style={{ marginBottom: 10, lineHeight: 1.7 }}>{f}</li>)}
         </ol>
-      </Section>
-
-      {/* Praktische interventies */}
-      <Section id="interventies" className="tk-jdr-band">
-        <div className="tk-section-heading"><Eyebrow>Direct toepasbaar</Eyebrow><h2 className="tk-heading-lg">Praktische interventies voor meer eigenaarschap</h2></div>
-        <div className="tk-grid tk-grid-3">
-          {interventies.map(([titel, punten]) => (
-            <Card accent="var(--tk-color-teal)" key={titel}>
-              <h3>{titel}</h3>
-              <ul className="tk-tag-list">{punten.map((p) => <li key={p}>{p}</li>)}</ul>
-            </Card>
-          ))}
-        </div>
-        <p className="tk-note">Verbind deze reflectie aan retrospectives uit lean en agile: kort, regelmatig en gericht op leren. Zie ook <a href="/kleine-experimenten">kleine experimenten in teams</a>.</p>
       </Section>
 
       {/* Wat kun je morgen doen */}
