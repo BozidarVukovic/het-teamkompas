@@ -1,7 +1,7 @@
 // Inloggen met een inloglink per e-mail. Geen wachtwoord, dus ook niets te lekken.
 
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import KompasDot from "../../components/shared/KompasDot";
 import { heeftFaceidOpDitToestel } from "../../lib/app/faceid";
@@ -45,6 +45,28 @@ export default function Inloggen() {
     gebruiker, uitnodigingscode,
   } = useApp();
   const navigeer = useNavigate();
+  const locatie = useLocation();
+
+  /**
+   * Waar iemand heen wilde voordat hij moest inloggen.
+   *
+   * De poort in AppRoutes legt dat al vast in de locatiestatus, maar niemand
+   * deed er iets mee: na het inloggen kwam je altijd op Start uit. Dat valt
+   * niet op zolang mensen zelf naar de app gaan, en het valt wel op zodra je
+   * een link rondstuurt naar één pagina -- dan landt iedereen die nog geen
+   * sessie heeft ergens anders dan waar de mail hem naartoe stuurde, en mag
+   * hij zelf gaan zoeken.
+   *
+   * Alleen een eigen pad binnen de app, en nooit het inlogscherm zelf: dat
+   * laatste zou een lus zijn.
+   */
+  const bestemming = (() => {
+    const vandaan = locatie.state && locatie.state.vandaan;
+    if (typeof vandaan !== "string") return "/app";
+    if (!vandaan.startsWith("/app") || vandaan.startsWith("/app/inloggen")) return "/app";
+    return vandaan;
+  })();
+
 
   const [email, setEmail] = useState("");
   const [bezig, setBezig] = useState(false);
@@ -79,23 +101,23 @@ export default function Inloggen() {
           setAfhandelen(false);
           return;
         }
-        navigeer("/app", { replace: true });
+        navigeer(bestemming, { replace: true });
       })
       .catch((err) => {
         // Een inloglink is eenmalig. Ben je al ingelogd, dan is dit geen fout
         // maar een herhaalde klik of een verversing van de pagina.
         if (gebruiker) {
-          navigeer("/app", { replace: true });
+          navigeer(bestemming, { replace: true });
           return;
         }
         setFout(foutmelding(err).tekst);
         setAfhandelen(false);
       });
-  }, [isInloglink, voltooiInloggen, navigeer, gebruiker]);
+  }, [isInloglink, voltooiInloggen, navigeer, gebruiker, bestemming]);
 
   useEffect(() => {
-    if (gebruiker && !afhandelen) navigeer("/app", { replace: true });
-  }, [gebruiker, afhandelen, navigeer]);
+    if (gebruiker && !afhandelen) navigeer(bestemming, { replace: true });
+  }, [gebruiker, afhandelen, navigeer, bestemming]);
 
   // Een aanmeldscherm mag nooit eindeloos blijven draaien. Duurt het te lang,
   // dan zeggen we dat gewoon en bieden we een nieuwe inloglink aan.
@@ -222,7 +244,7 @@ export default function Inloggen() {
               setFaceidBezig(true);
               try {
                 const uitkomst = await inloggenMetFaceid();
-                if (uitkomst.gelukt) navigeer("/app", { replace: true });
+                if (uitkomst.gelukt) navigeer(bestemming, { replace: true });
               } catch (err) {
                 setFout(
                   (err && err.message) ||
@@ -381,7 +403,7 @@ export default function Inloggen() {
                 setFaceidBezig(true);
                 try {
                   const uitkomst = await inloggenMetFaceid();
-                  if (uitkomst.gelukt) navigeer("/app", { replace: true });
+                  if (uitkomst.gelukt) navigeer(bestemming, { replace: true });
                   else setFout("Er staat geen Face ID-sleutel op dit toestel. Vraag hierboven een inloglink aan.");
                 } catch (err) {
                   setFout((err && err.message) || "Inloggen met Face ID lukte niet.");
