@@ -40,6 +40,7 @@ export const knowledgeNavigation = {
       links: [
         { label: "Teamenergie", href: "/kennis/teamenergie" },
         { label: "Bevlogenheid in het werk", href: "/kennis/bevlogenheid-in-het-werk" },
+        { label: "Werk-privébalans", href: "/kennis/werk-prive-balans" },
         { label: "Eigenaarschap", href: "/kennis/eigenaarschap-in-teams" },
       ],
     },

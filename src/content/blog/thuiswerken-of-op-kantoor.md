@@ -8,7 +8,7 @@ author: Mijn Teamkompas
 category: Samenwerking
 tags: samenwerking, teamontwikkeling, teamcultuur
 imageAlt: Illustratie bij het artikel thuiswerken of op kantoor
-relatedKnowledgePages: /kennis/teamcultuur
+relatedKnowledgePages: /kennis/werk-prive-balans,/kennis/teamcultuur
 relatedServices: /teamontwikkeling,/teamdag
 ---
 

@@ -9,7 +9,7 @@ category: Bevlogenheid en werkplezier
 tags: teamenergie, leiderschap, bevlogenheid
 imageAlt: Illustratie bij het artikel over onzichtbare belasting en mantelzorg
 relatedServices: /teamcoaching,/teamscan
-relatedKnowledgePages: /kennis/bevlogenheid-in-het-werk,/kennis/teamenergie,/psychologische-veiligheid
+relatedKnowledgePages: /kennis/werk-prive-balans,/kennis/bevlogenheid-in-het-werk,/kennis/teamenergie,/psychologische-veiligheid
 ---
 
 Tijdens de lunch belt hij met een thuiszorgorganisatie. Na werktijd doet hij boodschappen, regelt hij administratie en staat hij 's avonds opnieuw klaar voor iemand die zonder hem niet goed verder kan.

@@ -9,7 +9,7 @@ category: Bevlogenheid en werkplezier
 tags: bevlogenheid, teamenergie, eigenaarschap
 imageAlt: Illustratie bij het artikel over werk dat past binnen een heel leven
 relatedServices: /teamcoaching,/teamscan
-relatedKnowledgePages: /kennis/bevlogenheid-in-het-werk,/kennis/teamenergie,/kennis/eigenaarschap-in-teams
+relatedKnowledgePages: /kennis/werk-prive-balans,/kennis/bevlogenheid-in-het-werk,/kennis/teamenergie,/kennis/eigenaarschap-in-teams
 ---
 
 Hoe vaak doe je daarna nog een voorstel?

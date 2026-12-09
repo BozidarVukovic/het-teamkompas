@@ -53,6 +53,7 @@ const InsightsDiscoveryProfiel = lazy(() => laadPagina(() => import("./pages/pub
 const KenniskaartTeamontwikkeling = lazy(() => laadPagina(() => import("./pages/public/KenniskaartTeamontwikkeling")));
 const BevlogenheidInHetWerk = lazy(() => laadPagina(() => import("./pages/public/BevlogenheidInHetWerk")));
 const Teamenergie = lazy(() => laadPagina(() => import("./pages/public/Teamenergie")));
+const WerkPriveBalans = lazy(() => laadPagina(() => import("./pages/public/WerkPriveBalans")));
 const SamenwerkenMetAi = lazy(() => laadPagina(() => import("./pages/public/SamenwerkenMetAi")));
 const HighPerformingTeam = lazy(() => laadPagina(() => import("./pages/public/HighPerformingTeam")));
 const GrowthMindsetInTeams = lazy(() => laadPagina(() => import("./pages/public/GrowthMindsetInTeams")));
@@ -13010,6 +13011,7 @@ export default function App() {
         <Route path="/kleine-experimenten" element={<><KleineExperimentenPage /><InsightsKnowledgeCta /></>} />
         <Route path="/kennis/kenniskaart-teamontwikkeling" element={<KenniskaartTeamontwikkeling />} />
         <Route path="/kennis/teamenergie" element={<><Teamenergie /><RelatedArticles paths={["/kennis/teamenergie"]} /></>} />
+        <Route path="/kennis/werk-prive-balans" element={<><WerkPriveBalans /><RelatedArticles paths={["/kennis/werk-prive-balans"]} /></>} />
         <Route path="/samenwerken-met-ai" element={<><SamenwerkenMetAi /><RelatedArticles title="Verdiep je in dit onderwerp" paths={["/samenwerken-met-ai"]} /></>} />
         <Route path="/high-performing-team" element={<><HighPerformingTeam /><RelatedArticles paths={["/teamontwikkeling", "/psychologische-veiligheid"]} /></>} />
         <Route path="/kennis/growth-mindset-in-teams" element={<><GrowthMindsetInTeams /><RelatedArticles paths={["/kennis/growth-mindset-in-teams", "/kleine-experimenten"]} /></>} />

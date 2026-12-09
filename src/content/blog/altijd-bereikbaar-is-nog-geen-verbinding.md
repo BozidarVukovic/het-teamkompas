@@ -9,7 +9,7 @@ category: Samenwerking
 tags: samenwerking, eigenaarschap, teamenergie
 imageAlt: Illustratie bij het artikel over bereikbaarheid en ruimte om te denken
 relatedServices: /teamcoaching,/teamdag
-relatedKnowledgePages: /kennis/eigenaarschap-in-teams,/kennis/teamenergie,/kennis/teamcultuur
+relatedKnowledgePages: /kennis/werk-prive-balans,/kennis/eigenaarschap-in-teams,/kennis/teamenergie,/kennis/teamcultuur
 ---
 
 Korte lijnen, snelle afstemming, iedereen betrokken.

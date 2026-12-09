@@ -37,6 +37,7 @@ export const KENNISPAGINAS = [
   ["kennis/eigenaarschap-in-teams", "src/pages/public/EigenaarschapInTeams.jsx"],
   ["kennis/teamcultuur", "src/pages/public/Teamcultuur.jsx"],
   ["kennis/teamenergie", "src/pages/public/Teamenergie.jsx"],
+  ["kennis/werk-prive-balans", "src/pages/public/WerkPriveBalans.jsx"],
   ["kennis/bevlogenheid-in-het-werk", "src/pages/public/BevlogenheidInHetWerk.jsx"],
   ["kennis/verandermanagement", "src/pages/public/Verandermanagement.jsx"],
   ["kennis/impact-van-een-teamdag", "src/pages/public/ImpactVanEenTeamdag.jsx"],

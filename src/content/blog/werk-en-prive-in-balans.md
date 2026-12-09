@@ -8,7 +8,7 @@ author: Mijn Teamkompas
 category: Bevlogenheid en werkplezier
 tags: teamenergie, bevlogenheid, leiderschap
 imageAlt: Illustratie bij het artikel over de balans tussen werk en privé
-relatedKnowledgePages: /kennis/bevlogenheid-in-het-werk,/kennis/teamenergie,/kennis/teamcultuur
+relatedKnowledgePages: /kennis/werk-prive-balans,/kennis/bevlogenheid-in-het-werk,/kennis/teamenergie,/kennis/teamcultuur
 relatedServices: /teamscan,/teamcoaching
 ---
 
@@ -93,3 +93,5 @@ Dat zijn belangrijkere vragen dan hoeveel uur er precies naar werk of privé gaa
 Is het antwoord daarop steeds vaker nee, dan helpt nog beter leren plannen weinig. Dan is het tijd om te kijken naar verwachtingen, prioriteiten, grenzen, energiebronnen en de manier waarop het werk is georganiseerd.
 
 Een gezonde verhouding tussen werk en privé ontstaat zelden doordat alles perfect verdeeld is. Ze ontstaat wanneer mensen genoeg ruimte hebben om op hun werk én daarbuiten met aandacht en plezier aanwezig te zijn.
+
+Wat je zelf kunt doen, wat een team en leidinggevende kunnen doen en hoe je in vier stappen een afspraak over bereikbaarheid maakt, staat op de pagina over [werk-privébalans](/kennis/werk-prive-balans).

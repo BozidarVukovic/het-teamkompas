@@ -8,7 +8,7 @@ author: Mijn Teamkompas
 category: Leiderschap
 tags: leiderschap, samenwerking, teamcultuur
 imageAlt: Illustratie bij het artikel over maatwerk in werktijden
-relatedKnowledgePages: /psychologische-veiligheid,/kennis/teamenergie,/kennis/eigenaarschap-in-teams
+relatedKnowledgePages: /kennis/werk-prive-balans,/psychologische-veiligheid,/kennis/teamenergie,/kennis/eigenaarschap-in-teams
 relatedServices: /teamcoaching,/teamscan
 ---
 

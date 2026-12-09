@@ -92,6 +92,15 @@ export const SEO_PAGINAS = {
     url: "https://www.mijnteamkompas.nl/samenwerken-met-ai",
     image: "https://www.mijnteamkompas.nl/blog/images/ai-en-organisatieproces.jpg",
   },
+  // December 2026. Search Console: "balans werk en privé", "werk privé
+  // balans verbeteren", "balans tussen werk en privé", rond positie 85.
+  werkPriveBalans: {
+    title: "Werk-privébalans: wat het is en hoe je het verbetert | Mijn Teamkompas",
+    description:
+      "Een goede balans tussen werk en privé gaat minder over uren dan over herstel en invloed. Wat je zelf kunt doen, en wat een team en leidinggevende kunnen doen.",
+    url: "https://www.mijnteamkompas.nl/kennis/werk-prive-balans",
+    image: "https://www.mijnteamkompas.nl/blog/images/werk-en-prive.jpg",
+  },
   highPerformingTeam: {
     title: "High performing team: kenmerken en aanpak | Mijn Teamkompas",
     description:
