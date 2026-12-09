@@ -10200,6 +10200,15 @@ function PsychologischeVeiligheidPage() {
     "Feedback geven is iets wat mensen liever omzeilen of indirect doen. Direct en eerlijk een spiegel voorhouden voelt te risicovol.",
   ];
 
+  const vergroten = [
+    ["Reageer goed op slecht nieuws", "Hoe je reageert als iemand een fout of probleem meldt, bepaalt of het de volgende keer weer wordt gemeld. Bedank eerst, vraag wat er nodig is, en bewaar de analyse voor later."],
+    ["Vraag er expliciet om", "\"Zijn er nog vragen?\" levert weinig op. Vraag concreet: \"Wat zie ik over het hoofd?\" of \"Wie ziet een risico dat we nog niet hebben besproken?\" En wacht het antwoord af."],
+    ["Laat zien wat jij niet weet", "Een leidinggevende die zegt \"Ik weet het ook niet zeker\" of \"Daar zat ik naast\" maakt het voor anderen normaal om hetzelfde te doen."],
+    ["Benoem het werk als iets om van te leren", "Zeg vooraf dat een nieuwe aanpak een proef is, en dat je juist wilt horen wat niet werkt. Dan is een signaal geen kritiek, maar informatie."],
+    ["Geef de stillere stemmen ruimte", "Laat in een overleg eerst iedereen kort iets opschrijven voordat er wordt gesproken, of vraag degene die nog niets zei. Zo hoor je meer dan de mening van wie het eerst praat."],
+    ["Spreek gedrag aan, niet de persoon", "Veiligheid betekent niet dat alles goed is. Wie iemand aanspreekt op wat er gebeurde en wat het effect was, houdt de norm scherp zonder iemand te beschadigen."],
+  ];
+
   const waaromNietGenoeg = [
     {
       titel: "Een workshop lost het niet op",
@@ -10258,7 +10267,9 @@ function PsychologischeVeiligheidPage() {
   ];
 
   const faqs = [
-    ["Wat is psychologische veiligheid precies?", "Psychologische veiligheid is de overtuiging dat je geen straf of vernedering riskeert als je een vraag stelt, een fout toegeeft, een idee deelt of je zorgen uitspreekt. Het gaat niet om harmonie of aardigheid, maar om de bereidheid om interpersoonlijke risico's te nemen. Amy Edmondson van Harvard beschreef het als de belangrijkste voorspeller van teamprestaties."],
+    ["Wat is psychologische veiligheid precies?", "Psychologische veiligheid is de overtuiging dat je geen straf of vernedering riskeert als je een vraag stelt, een fout toegeeft, een idee deelt of je zorgen uitspreekt. Het gaat om de bereidheid om in het team een risico te nemen met wat je zegt, niet om harmonie of aardigheid. Het begrip komt van Amy Edmondson (Harvard Business School); het onderzoek van Google naar effectieve teams vond het als belangrijkste factor."],
+    ["Hoe vergroot je psychologische veiligheid in een team?", "Begin bij de reactie van de leidinggevende: bedank wie een fout of probleem meldt, vraag concreet naar tegengeluid, laat zien wat je zelf niet weet, benoem nieuw werk als een proef, geef de stillere stemmen ruimte en spreek gedrag aan in plaats van de persoon. Kleine, herhaalde momenten maken meer verschil dan een eenmalige workshop."],
+    ["Wat is het verschil tussen psychologische en sociale veiligheid?", "Sociale veiligheid is bescherming tegen ongewenst gedrag zoals pesten, intimidatie en uitsluiting. Psychologische veiligheid gaat verder: durven mensen vragen te stellen, fouten te benoemen en het oneens te zijn? Een team kan sociaal veilig zijn en toch psychologisch onveilig."],
     ["Is psychologische veiligheid hetzelfde als vriendelijkheid of gezelligheid?", "Nee. Een team kan prettig omgaan met elkaar en toch onveilig zijn als niemand durft te zeggen wat ze echt denken. Psychologische veiligheid gaat over de bereidheid om eerlijk te zijn, ook als dat lastig is. Het is eerder een kwaliteit van gesprek dan van sfeer."],
     ["Hoe lang duurt het om psychologische veiligheid in teams te verbeteren?", "Er is geen vaste tijdlijn. Kleine gedragsveranderingen zijn soms al snel merkbaar. Een duurzame cultuurverandering vraagt consistentie over langere tijd. Wij werken niet met eenmalige interventies, maar met een aanpak die borging meeneemt."],
     ["Kunnen we beginnen zonder teamscan?", "Ja, dat is mogelijk. We kunnen ook starten met een verkennend gesprek of intake om te bepalen wat past. De teamscan biedt wel een duidelijker vertrekpunt omdat het de perceptiekloof tussen leidinggevende en team zichtbaar maakt."],
@@ -10275,6 +10286,41 @@ function PsychologischeVeiligheidPage() {
     { naam: "Verbeteren en leren", kleur: "#7C3AED", uitleg: "Leren vereist het durven bespreken van fouten. In veilige teams wordt geëxperimenteerd, worden lessen gedeeld en worden verbeteringen vastgehouden." },
   ];
 
+  // December 2026: het schema volgt alle vragen op de pagina.
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Psychologische veiligheid in teams: wat het is en hoe je het verbetert",
+        "url": "https://www.mijnteamkompas.nl/psychologische-veiligheid",
+        "image": "https://www.mijnteamkompas.nl/blog/images/psychologische-veiligheid.jpg",
+        "dateModified": "2026-12-09",
+        "author": { "@type": "Organization", "name": "Mijn Teamkompas" },
+        "publisher": { "@type": "Organization", "name": "Mijn Teamkompas", "url": "https://www.mijnteamkompas.nl" },
+      },
+      {
+        "@type": "Service",
+        "name": "Psychologische veiligheid in teams verbeteren",
+        "description": "Mijn Teamkompas meet met een teamscan hoe veilig teamleden zich voelen en vertaalt dat in begeleide gesprekken naar concrete gedragsafspraken, die het team daarna in het eigen werk oefent.",
+        "provider": { "@type": "ProfessionalService", "name": "Mijn Teamkompas", "url": "https://www.mijnteamkompas.nl", "email": "info@mijnteamkompas.nl", "address": { "@type": "PostalAddress", "addressLocality": "Rotterdam", "addressCountry": "NL" }, "areaServed": "NL" },
+        "serviceType": "Teamcoaching, teamscan, psychologische veiligheid",
+        "url": "https://www.mijnteamkompas.nl/psychologische-veiligheid",
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": faqs.map(([vraag, antwoord]) => ({ "@type": "Question", "name": vraag, "acceptedAnswer": { "@type": "Answer", "text": antwoord } })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.mijnteamkompas.nl/" },
+          { "@type": "ListItem", "position": 2, "name": "Psychologische veiligheid in teams", "item": "https://www.mijnteamkompas.nl/psychologische-veiligheid" },
+        ],
+      },
+    ],
+  };
+
   return (
     <>
       <Helmet>
@@ -10288,82 +10334,7 @@ function PsychologischeVeiligheidPage() {
         <meta property="og:description" content="Mijn Teamkompas helpt teams een veilig teamklimaat te ontwikkelen: van meten naar open communicatie, van inzicht naar aanspreekcultuur. Met teamscan en teamcoaching." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.mijnteamkompas.nl/psychologische-veiligheid" />
-        <script type="application/ld+json">{`
-          {
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "Service",
-                "name": "Psychologische veiligheid in teams verbeteren",
-                "description": "Mijn Teamkompas meet met een teamscan hoe veilig teamleden zich voelen en vertaalt dat in begeleide gesprekken naar concrete gedragsafspraken, die het team daarna in het eigen werk oefent.",
-                "provider": {
-                  "@type": "ProfessionalService",
-                  "name": "Mijn Teamkompas",
-                  "url": "https://www.mijnteamkompas.nl",
-                  "email": "info@mijnteamkompas.nl",
-                  "address": { "@type": "PostalAddress", "addressLocality": "Rotterdam", "addressCountry": "NL" },
-                  "areaServed": "NL"
-                },
-                "serviceType": "Teamcoaching, teamscan, psychologische veiligheid",
-                "url": "https://www.mijnteamkompas.nl/psychologische-veiligheid"
-              },
-              {
-                "@type": "FAQPage",
-                "mainEntity": [
-                  {
-                    "@type": "Question",
-                    "name": "Wat is psychologische veiligheid precies?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Psychologische veiligheid is de overtuiging dat je geen straf of vernedering riskeert als je een vraag stelt, een fout toegeeft, een idee deelt of je zorgen uitspreekt. Amy Edmondson van Harvard beschreef het als de belangrijkste voorspeller van teamprestaties."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Hoe lang duurt het om psychologische veiligheid in teams te verbeteren?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Er is geen vaste tijdlijn. Kleine gedragsveranderingen zijn soms al snel merkbaar. Een duurzame cultuurverandering vraagt consistentie over langere tijd. Mijn Teamkompas werkt niet met eenmalige interventies, maar met een aanpak die borging meeneemt."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Wat is het verschil met teambuilding?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Teambuilding richt zich op verbinding en plezier. Psychologische veiligheid vraagt om concreet gedrag en structurele verandering in aanspreekcultuur, feedback en open communicatie."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Kunnen we beginnen zonder teamscan?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Ja. We kunnen ook starten met een verkennend gesprek of intake. De teamscan biedt wel een duidelijker vertrekpunt omdat het de perceptiekloof tussen leidinggevende en team zichtbaar maakt."
-                    }
-                  }
-                ]
-              },
-              {
-                "@type": "BreadcrumbList",
-                "itemListElement": [
-                  {
-                    "@type": "ListItem",
-                    "position": 1,
-                    "name": "Home",
-                    "item": "https://www.mijnteamkompas.nl/"
-                  },
-                  {
-                    "@type": "ListItem",
-                    "position": 2,
-                    "name": "Psychologische veiligheid in teams verbeteren",
-                    "item": "https://www.mijnteamkompas.nl/psychologische-veiligheid"
-                  }
-                ]
-              }
-            ]
-          }
-        `}</script>
+        <script type="application/ld+json">{JSON.stringify(schema)}</script>
       </Helmet>
 
       <div style={{ fontFamily: "'Roboto', sans-serif", color: PUB.donker, background: PUB.wit }}>
@@ -10374,18 +10345,24 @@ function PsychologischeVeiligheidPage() {
             <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: "0.005em", color: PUB.tealOpDonker, marginBottom: 14 }}>
               Kennis · veiligheid en leiderschap
             </div>
-            {/* November 2026: de zoekterm staat nu in de kop. Search Console gaf
-                670 vertoningen voor deze pagina op positie 79; "psychologische
-                veiligheid" stond alleen in de bovenregel. */}
+            {/* December 2026. Search Console: 692 vertoningen op positie 74,
+                vooral voor "psychologische veiligheid", "... in teams" en
+                "... team". De pagina opende met ons aanbod; nu eerst het
+                antwoord op de vraag wat het is, dan wat je zelf kunt doen, en
+                daarna pas wat wij doen. */}
             <h1 style={{ fontSize: isMobile ? 34 : 52, fontWeight: 800, lineHeight: 1.05, color: PUB.wit, margin: "0 0 20px", letterSpacing: "-0.03em" }}>
-              Psychologische veiligheid in teams: van stilte naar een aanspreekcultuur
+              Psychologische veiligheid in teams: wat het is en hoe je het verbetert
             </h1>
+            <p style={{ fontSize: isMobile ? 16 : 18, lineHeight: 1.75, color: "rgba(255,255,255,0.86)", maxWidth: 680, marginBottom: 14 }}>
+              Psychologische veiligheid is het gedeelde vertrouwen in een team dat je een vraag kunt stellen, een fout kunt toegeven of het oneens kunt zijn, zonder dat dat je wordt aangerekend.
+            </p>
             <p style={{ fontSize: isMobile ? 16 : 18, lineHeight: 1.75, color: "rgba(255,255,255,0.76)", maxWidth: 680, marginBottom: 14 }}>
-              Veel teams begrijpen het belang van psychologische veiligheid. Toch blijven dezelfde patronen bestaan: mensen houden zich in, fouten worden vermeden en het echte gesprek wordt nooit gevoerd.
+              Veel teams begrijpen het belang ervan. Toch blijven dezelfde patronen bestaan: mensen houden zich in, fouten worden laat besproken en het echte gesprek wordt nooit gevoerd.
             </p>
             <p style={{ fontSize: isMobile ? 16 : 18, lineHeight: 1.75, color: "rgba(255,255,255,0.76)", maxWidth: 680, marginBottom: 26 }}>
               Mijn Teamkompas helpt teams psychologische veiligheid concreet te verbeteren. Met een teamscan die meet wat er speelt, begeleide gesprekken die open communicatie op gang brengen en gedragsafspraken die blijven hangen.
             </p>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.56)", margin: "0 0 22px" }}>Bijgewerkt in december 2026</p>
             <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 12, flexWrap: "wrap", alignItems: isMobile ? "stretch" : "center" }}>
               <button type="button" onClick={openModal} style={ctaStyle}>Plan een vrijblijvende kennismaking</button>
               <a href="/teamscan" style={ghostStyle}>Bekijk de teamscan voor teams</a>
@@ -10397,6 +10374,123 @@ function PsychologischeVeiligheidPage() {
           </div>
         </section>
 
+        {/* 2. Wat is psychologische veiligheid */}
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
+          <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 56, alignItems: "center" }}>
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Wat is het?</div>
+              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 16px" }}>
+                Wat is psychologische veiligheid?
+              </h2>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, marginBottom: 18 }}>
+                Psychologische veiligheid is de overtuiging dat je geen straf of vernedering riskeert als je een vraag stelt, een fout toegeeft, een idee oppert of je zorgen deelt. Het is iets anders dan aardig zijn of een prettige sfeer: het gaat om de bereidheid om in het team een risico te nemen met wat je zegt.
+              </p>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, marginBottom: 18 }}>
+                Het begrip komt van Amy Edmondson (Harvard Business School), die liet zien dat teams waarin dit vertrouwen er is, meer leren van fouten. Het onderzoek van Google naar effectieve teams (Project Aristotle) vond psychologische veiligheid als de belangrijkste factor van de vijf die het onderzocht. Over het verschil met sociale veiligheid lees je verderop meer.
+              </p>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
+                Psychologische veiligheid is geen gevoel. Het is zichtbaar gedrag: wordt er gevraagd als iemand iets niet begrijpt? Worden fouten besproken of verstopt? Durft iemand het oneens te zijn met de leidinggevende? En durft het team elkaar echt aanspreken in plaats van om de hete brij heen te lopen? Dat laatste noemen we aanspreekcultuur, en die groeit alleen in een omgeving waar vertrouwen en open communicatie de norm zijn.
+              </p>
+            </div>
+            <div style={{ background: PUB.licht, borderRadius: 22, padding: isMobile ? 24 : 36, border: `1px solid ${PUB.lijn}` }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: PUB.donker, marginBottom: 20 }}>Psychologische veiligheid is aanwezig als mensen:</div>
+              {[
+                "Fouten durven benoemen zonder angst voor consequenties",
+                "Vragen durven stellen ook als ze zichzelf daarmee kwetsbaar maken",
+                "Ideeën opperen ook als ze de minderheid zijn",
+                "Het oneens durven zijn met de leidinggevende",
+                "Om hulp vragen zonder dat dit als zwakte wordt gezien",
+                "Feedback geven en ontvangen zonder defensiviteit",
+              ].map((item) => (
+                <div key={item} style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 14 }}>
+                  <div style={{ width: 20, height: 20, borderRadius: "50%", background: PUB.teal, color: PUB.wit, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 900, flexShrink: 0, marginTop: 1 }}>✓</div>
+                  <div style={{ fontSize: 14, lineHeight: 1.65, color: PUB.donker }}>{item}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Waaraan merk je dat het ontbreekt */}
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
+          <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : ".9fr 1.1fr", gap: 48, alignItems: "start" }}>
+            <div>
+              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Wanneer het ontbreekt</div>
+              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 16px" }}>
+                Psychologische onveiligheid is zelden luid. Het is stil.
+              </h2>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, marginBottom: 16 }}>
+                Niet de ruzie of het conflict maakt een team onveilig. Het is de afwezigheid van eerlijkheid: de zin die niet wordt afgemaakt, de vraag die niemand durft te stellen. Dat is de onderstroom die samenwerking langzaam uitholt.
+              </p>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
+                Herken je een van deze signalen? Dan is er waarschijnlijk meer aan de hand dan zichtbaar is op de oppervlakte.
+              </p>
+            </div>
+            <div style={{ display: "grid", gap: 14 }}>
+              {signalen.map((s, i) => (
+                <div key={i} style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderLeft: `4px solid ${PUB.teal}`, borderRadius: 16, padding: 20, boxShadow: "none" }}>
+                  <div style={{ fontSize: 15, lineHeight: 1.7, color: PUB.donker }}>{s}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 3b. Zelf vergroten. December 2026: het antwoord op "hoe vergroot
+            je psychologische veiligheid" stond alleen als ons aanbod. Dit
+            blok geeft eerst wat een leidinggevende zelf kan doen, met daarna
+            het verschil met sociale veiligheid, waar ook op wordt gezocht. */}
+        <section id="psychologische-veiligheid-vergroten" style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
+          <div style={{ maxWidth: 1180, margin: "0 auto" }}>
+            <div style={{ maxWidth: 820, marginBottom: 32 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Zelf aan de slag</div>
+              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 16px" }}>
+                Psychologische veiligheid vergroten: wat je als leidinggevende kunt doen
+              </h2>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
+                Een team kijkt vooral naar hoe de leidinggevende reageert op een vraag, een fout of een tegengeluid. Daar begint het. Dit zijn zes dingen die je morgen kunt doen.
+              </p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)", gap: 16 }}>
+              {vergroten.map(([titel, tekst]) => (
+                <div key={titel} style={{ background: PUB.licht, border: `1px solid ${PUB.lijn}`, borderTop: `4px solid ${PUB.teal}`, borderRadius: 18, padding: 22 }}>
+                  <h3 style={{ fontSize: 17, margin: "0 0 8px", color: PUB.donker, fontWeight: 700 }}>{titel}</h3>
+                  <p style={{ fontSize: 14.5, lineHeight: 1.7, color: PUB.sub, margin: 0 }}>{tekst}</p>
+                </div>
+              ))}
+            </div>
+            <div style={{ marginTop: 30, maxWidth: 820 }}>
+              <h3 style={{ fontSize: 22, fontWeight: 800, margin: "0 0 10px", color: PUB.donker }}>Het verschil met sociale veiligheid</h3>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, margin: 0 }}>
+                Sociale veiligheid gaat over bescherming tegen ongewenst gedrag zoals pesten, intimidatie en uitsluiting: de ondergrens. Psychologische veiligheid gaat een stap verder: durven mensen bij te dragen, vragen te stellen en het oneens te zijn? Een team kan sociaal veilig zijn en toch psychologisch onveilig, als niemand wordt gepest maar ook niemand iets zegt. <a href="/sociale-veiligheid" style={{ color: PUB.teal, fontWeight: 700 }}>Lees meer over sociale veiligheid op het werk</a>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Waarom goede bedoelingen niet genoeg zijn */}
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
+          <div style={{ maxWidth: 1180, margin: "0 auto" }}>
+            <div style={{ maxWidth: 820, marginBottom: 36 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Waarom goede bedoelingen niet genoeg zijn</div>
+              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 16px" }}>
+                De meeste leidinggevenden willen openheid. Toch blijft het stil.
+              </h2>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
+                Psychologische veiligheid staat hoog op de agenda van veel teams. Toch verandert er weinig. Dat komt niet door gebrek aan intentie, maar doordat de aanpak vaak niet aansluit bij hoe patronen echt veranderen.
+              </p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(2, 1fr)", gap: 18 }}>
+              {waaromNietGenoeg.map(({ titel, tekst }) => (
+                <div key={titel} style={{ background: PUB.licht, border: `1px solid ${PUB.lijn}`, borderRadius: 18, padding: 26 }}>
+                  <h3 style={{ fontSize: 17, margin: "0 0 10px", color: PUB.donker, fontWeight: 700 }}>{titel}</h3>
+                  <p style={{ fontSize: 15, lineHeight: 1.75, color: PUB.sub, margin: 0 }}>{tekst}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Aanbod, november 2026. Op de vraag "welk bureau helpt teams met
             psychologische veiligheid" noemde een AI-assistent bureaus waarvan
             het aanbod in één zin te zeggen is. Deze pagina legde vooral uit wat
@@ -10404,7 +10498,7 @@ function PsychologischeVeiligheidPage() {
             hoe het verloopt en wat het oplevert. De vetgedrukte zin is bewust
             zo geschreven dat hij los te citeren is. Geen prijs, geen vast
             aantal sessies: dat is maatwerk. */}
-        <section id="aanbod" style={{ padding: isMobile ? "52px 22px" : "82px 60px", background: PUB.licht, scrollMarginTop: 80 }}>
+        <section id="aanbod" style={{ padding: isMobile ? "52px 22px" : "82px 60px", background: PUB.wit, scrollMarginTop: 80 }}>
           <div style={{ maxWidth: 1180, margin: "0 auto" }}>
             <Fade>
               <div style={{ maxWidth: 860 }}>
@@ -10448,92 +10542,6 @@ function PsychologischeVeiligheidPage() {
                 </p>
               </div>
             </Fade>
-          </div>
-        </section>
-
-        {/* 2. Wat is psychologische veiligheid */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
-          <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: 56, alignItems: "center" }}>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Wat is het?</div>
-              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 16px" }}>
-                Psychologische veiligheid is niet hetzelfde als aardig zijn.
-              </h2>
-              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, marginBottom: 18 }}>
-                Psychologische veiligheid is de overtuiging dat je geen straf of vernedering riskeert als je een vraag stelt, een fout toegeeft, een idee opppert of je zorgen deelt. Het gaat niet over harmonie of prettige sfeer, maar over de bereidheid om interpersoonlijke risico's te nemen.
-              </p>
-              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, marginBottom: 18 }}>
-                Amy Edmondson van Harvard toonde aan dat dit de belangrijkste voorspeller is van teamprestaties. Teams die psychologisch veilig zijn, leren sneller, presteren beter en passen zich soepeler aan verandering aan.
-              </p>
-              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
-                Psychologische veiligheid is geen gevoel. Het is zichtbaar gedrag: wordt er gevraagd als iemand iets niet begrijpt? Worden fouten besproken of verstopt? Durft iemand het oneens te zijn met de leidinggevende? En durft het team elkaar echt aanspreken in plaats van om de hete brij heen te lopen? Dat laatste noemen we aanspreekcultuur, en die groeit alleen in een omgeving waar vertrouwen en open communicatie de norm zijn.
-              </p>
-            </div>
-            <div style={{ background: PUB.licht, borderRadius: 22, padding: isMobile ? 24 : 36, border: `1px solid ${PUB.lijn}` }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: PUB.donker, marginBottom: 20 }}>Psychologische veiligheid is aanwezig als mensen:</div>
-              {[
-                "Fouten durven benoemen zonder angst voor consequenties",
-                "Vragen durven stellen ook als ze zichzelf daarmee kwetsbaar maken",
-                "Ideeën opperen ook als ze de minderheid zijn",
-                "Het oneens durven zijn met de leidinggevende",
-                "Om hulp vragen zonder dat dit als zwakte wordt gezien",
-                "Feedback geven en ontvangen zonder defensiviteit",
-              ].map((item) => (
-                <div key={item} style={{ display: "flex", gap: 12, alignItems: "flex-start", marginBottom: 14 }}>
-                  <div style={{ width: 20, height: 20, borderRadius: "50%", background: PUB.teal, color: PUB.wit, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 900, flexShrink: 0, marginTop: 1 }}>✓</div>
-                  <div style={{ fontSize: 14, lineHeight: 1.65, color: PUB.donker }}>{item}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. Waaraan merk je dat het ontbreekt */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
-          <div style={{ maxWidth: 1180, margin: "0 auto", display: "grid", gridTemplateColumns: isMobile ? "1fr" : ".9fr 1.1fr", gap: 48, alignItems: "start" }}>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Wanneer het ontbreekt</div>
-              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 16px" }}>
-                Psychologische onveiligheid is zelden luid. Het is stil.
-              </h2>
-              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub, marginBottom: 16 }}>
-                Niet de ruzie of het conflict maakt een team onveilig. Het is de afwezigheid van eerlijkheid: de zin die niet wordt afgemaakt, de vraag die niemand durft te stellen. Dat is de onderstroom die samenwerking langzaam uitholt.
-              </p>
-              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
-                Herken je een van deze signalen? Dan is er waarschijnlijk meer aan de hand dan zichtbaar is op de oppervlakte.
-              </p>
-            </div>
-            <div style={{ display: "grid", gap: 14 }}>
-              {signalen.map((s, i) => (
-                <div key={i} style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderRadius: 16, padding: 20, boxShadow: "none" }}>
-                  <div style={{ fontSize: 13, fontWeight: 900, color: PUB.teal, marginBottom: 6 }}>Signaal {i + 1}</div>
-                  <div style={{ fontSize: 15, lineHeight: 1.7, color: PUB.donker }}>{s}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 4. Waarom goede bedoelingen niet genoeg zijn */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
-          <div style={{ maxWidth: 1180, margin: "0 auto" }}>
-            <div style={{ maxWidth: 820, marginBottom: 36 }}>
-              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Waarom goede bedoelingen niet genoeg zijn</div>
-              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 16px" }}>
-                De meeste leidinggevenden willen openheid. Toch blijft het stil.
-              </h2>
-              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
-                Psychologische veiligheid staat hoog op de agenda van veel teams. Toch verandert er weinig. Dat komt niet door gebrek aan intentie, maar doordat de aanpak vaak niet aansluit bij hoe patronen echt veranderen.
-              </p>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(2, 1fr)", gap: 18 }}>
-              {waaromNietGenoeg.map(({ titel, tekst }) => (
-                <div key={titel} style={{ background: PUB.licht, border: `1px solid ${PUB.lijn}`, borderRadius: 18, padding: 26 }}>
-                  <h3 style={{ fontSize: 17, margin: "0 0 10px", color: PUB.donker, fontWeight: 700 }}>{titel}</h3>
-                  <p style={{ fontSize: 15, lineHeight: 1.75, color: PUB.sub, margin: 0 }}>{tekst}</p>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 
@@ -10622,7 +10630,7 @@ function PsychologischeVeiligheidPage() {
         </section>
 
         {/* 7. Van inzicht naar gedrag */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
           <div style={{ maxWidth: 1180, margin: "0 auto" }}>
             <div style={{ maxWidth: 820, marginBottom: 36 }}>
               <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Van inzicht naar gedrag</div>
@@ -10646,7 +10654,7 @@ function PsychologischeVeiligheidPage() {
         </section>
 
         {/* 8. Vier domeinen */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
           <div style={{ maxWidth: 1180, margin: "0 auto" }}>
             <div style={{ maxWidth: 820, marginBottom: 36 }}>
               <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Vier domeinen</div>
@@ -10669,7 +10677,7 @@ function PsychologischeVeiligheidPage() {
         </section>
 
         {/* 9. Voor welke teams */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
           <div style={{ maxWidth: 1180, margin: "0 auto" }}>
             <div style={{ maxWidth: 820, marginBottom: 36 }}>
               <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Voor welke teams</div>
@@ -10692,7 +10700,7 @@ function PsychologischeVeiligheidPage() {
         </section>
 
         {/* 10. FAQ */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
           <div style={{ maxWidth: 860, margin: "0 auto" }}>
             <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Veelgestelde vragen</div>
             <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 32px" }}>
@@ -10721,7 +10729,7 @@ function PsychologischeVeiligheidPage() {
         </section>
 
         {/* ── Reflectiekaart leadblok ──────────────────────────────────── */}
-        <section style={{ padding: isMobile ? "52px 22px" : "80px 60px", background: PUB.licht }}>
+        <section style={{ padding: isMobile ? "52px 22px" : "80px 60px", background: PUB.wit }}>
           <div style={{ maxWidth: 1040, margin: "0 auto" }}>
             <Fade>
               <ReflectiekaartFormulier bronPagina="Psychologische veiligheid" variant="block" />
