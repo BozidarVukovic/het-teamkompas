@@ -7909,7 +7909,7 @@ function PageRapportages() {
               <h3 style={{ margin: 0, color: "#0F172A", fontSize: 18 }}>Kernobservatie</h3>
               {heeftAiAdvies(geselecteerdAdviesrapport) && (
                 <span style={{ borderRadius: 999, padding: "5px 9px", background: "rgba(20,184,166,0.12)", color: "#0F766E", fontSize: 11, fontWeight: 900 }}>
-                  AI-maatwerkadvies
+                  {geselecteerdAdviesrapport.aiAdvice?.bron === "regelmotor" ? "Maatwerkadvies uit de regelmotor" : "Maatwerkadvies (oud, met AI)"}
                 </span>
               )}
             </div>
@@ -7918,7 +7918,7 @@ function PageRapportages() {
             </p>
             {geselecteerdAdviesrapport.aiAdvice?.fallback && (
               <p style={{ margin: "10px 0 0", color: "#C2410C", fontSize: 12, lineHeight: 1.6, fontWeight: 800 }}>
-                Let op: dit rapport gebruikt nog fallback-advies omdat de AI-aanroep niet beschikbaar was tijdens het genereren.
+                Let op: dit is een ouder rapport met standaardteksten, omdat het taalmodel destijds niet beschikbaar was. Genereer het advies opnieuw voor een volledig maatwerkadvies uit de regelmotor.
               </p>
             )}
           </div>
