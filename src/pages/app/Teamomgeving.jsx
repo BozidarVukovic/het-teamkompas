@@ -578,23 +578,32 @@ function eersteRegelVan(tekst) {
   return "";
 }
 
-/** Eén afspraak. Zonder toelichting is er niets uit te klappen, dus ook geen knop. */
-function Afspraakkaart({ kaart }) {
+/**
+ * Eén afspraak: de titel, en wie hem trekt.
+ *
+ * De zin en de toelichting stonden eerst allebei open op het scherm. Zes
+ * afspraken werden daarmee twee schermen scrollen, en de volgende stap van het
+ * team stond daar weer onder. Nu staat op de rij wat je nodig hebt om te weten
+ * of deze afspraak jou raakt; de rest zit achter dezelfde pijl die er al was.
+ *
+ * @param toonGaten  in de bewerkstand: ook tonen wat er nog niet is ingevuld.
+ *   "Trekker · niet vastgelegd" is voor een beheerder een gat om te vullen,
+ *   maar voor het team is het geen informatie -- en het stond er vier van de
+ *   zes keer.
+ */
+function Afspraakkaart({ kaart, toonGaten = false }) {
   const kop = <>
     <span className="to-afspraak-nr" aria-hidden="true">{kaart.nummer}</span>
     <span className="to-afspraak-tekst">
       <strong className="to-afspraak-titel">{kaart.titel}</strong>
-      {kaart.samenvatting && <span className="to-afspraak-zin">{kaart.samenvatting}</span>}
-      {/* Staat er geen trekker in de tekst, dan zegt het scherm dat er niets
-          is vastgelegd. Het verzint er geen naam bij, en het doet ook niet
-          alsof het team al heeft afgesproken dat er nog iemand moet komen. */}
-      <span className="to-afspraak-trekker">
+      {(kaart.trekker || toonGaten) && <span className="to-afspraak-trekker">
         Trekker · {kaart.trekker || "niet vastgelegd"}
-      </span>
+      </span>}
     </span>
   </>;
 
-  if (!kaart.toelichting) {
+  const meer = kaart.samenvatting || kaart.toelichting;
+  if (!meer) {
     return <article className="to-afspraak" id={kaart.id}>
       <div className="to-afspraak-rij">{kop}</div>
     </article>;
@@ -605,7 +614,10 @@ function Afspraakkaart({ kaart }) {
       {kop}
       <span className="to-pijl" aria-hidden="true" />
     </summary>
-    <div className="to-afspraak-meer"><Tekst>{kaart.toelichting}</Tekst></div>
+    <div className="to-afspraak-meer">
+      {kaart.samenvatting && <p className="to-afspraak-zin">{kaart.samenvatting}</p>}
+      {kaart.toelichting && <Tekst>{kaart.toelichting}</Tekst>}
+    </div>
   </details>;
 }
 
@@ -754,9 +766,25 @@ function Secties({ deel }) {
  * De eerste regel staat er als samenvatting zodat je dicht al ziet waar het
  * onderdeel over gaat. Open staat diezelfde regel bovenaan de tekst zelf, dus
  * dan laten we hem hier weg -- anders leest de lezer hem twee keer. */
-function Achtergrond({ deel, open, wissel, magBewerken, bewerk, children }) {
+/* De vier kompaskleuren, in de volgorde waarin de onderdelen staan.
+   De kleur is een geheugensteun om een onderdeel terug te vinden, geen
+   domein uit het kompas: welk onderdeel over welk domein gaat, staat in de
+   tekst en niet in een streepje van drie pixels. */
+const DEELKLEUREN = [
+  "var(--tk-insights-blauw)",
+  "var(--tk-insights-groen)",
+  "var(--tk-insights-geel)",
+  "var(--tk-teal)",
+];
+
+function Achtergrond({ deel, index = 0, open, wissel, magBewerken, bewerk, children }) {
   const samenvatting = eersteRegelVan(deel.tekst);
-  return <div className="to-achtergrond" id={deel.id} data-open={open ? "ja" : undefined}>
+  return <div
+    className="to-achtergrond"
+    id={deel.id}
+    data-open={open ? "ja" : undefined}
+    style={{ "--to-deelkleur": DEELKLEUREN[index % DEELKLEUREN.length] }}
+  >
     <h3 className="to-achtergrond-kop">
       <button type="button" className="to-achtergrond-knop" aria-expanded={open} onClick={wissel}>
         <span className="to-achtergrond-tekst">
@@ -1460,21 +1488,24 @@ function Omgeving({ team, uid, leden, magInrichten }) {
       De bewerkknoppen staan aan. Zet de bewerkstand uit om de pagina te zien zoals je team hem ziet.
     </p>}
 
+    {/* Wat er hierna gebeurt, staat boven waar we het over eens zijn. Dit is
+        het enige op deze pagina waar iemand iets mee moet; het stond achter zes
+        afspraakkaarten, twee schermen naar beneden. */}
+    <VolgendeStap stap={stap} team={team} />
+
     <section className="to-blok" id="afspraken" aria-labelledby="to-afspraken-kop">
       <div className="to-blokkop">
         <h2 id="to-afspraken-kop">Onze afspraken</h2>
         {bijgewerkt && <span className="to-versheid">Bijgewerkt {schrijfDatum(bijgewerkt)}</span>}
       </div>
       {kaarten.length > 0
-        ? kaarten.map((k) => <Afspraakkaart key={k.id} kaart={k} />)
+        ? kaarten.map((k) => <Afspraakkaart key={k.id} kaart={k} toonGaten={omgeving.magBeheer && bewerkstand} />)
         : <Leeg
           titel="Nog geen afspraken aangewezen"
           uitleg={`De afspraken van dit team staan in de tekst hieronder. Zet een regel [afspraken] boven de genummerde lijst, dan komen ze hier als kaarten te staan. ${aanvullen}`}
         />}
       <Link className="tk-tekstknop to-blokverder" to="/app/team">Gedeelde teamafspraken bekijken en bijwerken</Link>
     </section>
-
-    <VolgendeStap stap={stap} team={team} />
 
     <section className="to-blok" id="terugblik" aria-labelledby="to-terugblik-kop">
       <h2 id="to-terugblik-kop">Terugblik en achtergrond</h2>
@@ -1496,6 +1527,7 @@ function Omgeving({ team, uid, leden, magInrichten }) {
           : <Achtergrond
             key={deel.id}
             deel={deel}
+            index={achtergrond.indexOf(deel)}
             open={geopend === deel.id}
             wissel={() => { setMelding(""); setGeopend((o) => (o === deel.id ? "" : deel.id)); }}
             magBewerken={omgeving.magBeheer && bewerkstand}
