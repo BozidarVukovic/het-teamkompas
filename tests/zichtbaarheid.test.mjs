@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { zichtbaarheidVan } from "../src/lib/app/zichtbaarheid.js";
+import { gedeeldeNoemer, zichtbaarheidVan } from "../src/lib/app/zichtbaarheid.js";
 
 const THUIS = { orgId: "org1", teamId: "teamA", teamNaam: "Directie" };
 const WERK = { orgId: "org1", teamId: "teamB", teamNaam: "Projectteam" };
@@ -48,4 +48,50 @@ test("zonder teams is alles privé", () => {
 test("een team zonder naam krijgt een leesbaar label", () => {
   const z = zichtbaarheidVan({ gedeeldMet: ["org1/teamA"] }, [{ orgId: "org1", teamId: "teamA" }]);
   assert.equal(z.label, "Gedeeld met je team");
+});
+
+/* ── de gedeelde noemer ────────────────────────────────────────────────────
+   "Gedeeld met <team>" stond twaalf keer onder twaalf punten. Wat overal
+   hetzelfde zegt hoort één keer te staan; wat afwijkt blijft staan waar het
+   gebeurt. */
+
+const GEDEELD = { gedeeld: true, aantal: 1, label: "Gedeeld met Directie" };
+const ANDERS = { gedeeld: true, aantal: 1, label: "Gedeeld met Projectteam" };
+const PRIVE = { gedeeld: false, aantal: 0, label: "Privé" };
+
+test("alles hetzelfde: één noemer, geen enkele regel blijft staan", () => {
+  const uit = gedeeldeNoemer([GEDEELD, GEDEELD, GEDEELD]);
+  assert.equal(uit.meeste.label, "Gedeeld met Directie");
+  assert.equal(uit.aantalMeeste, 3);
+  assert.deepEqual(uit.afwijkend, [false, false, false]);
+});
+
+test("één uitzondering blijft wél staan", () => {
+  const uit = gedeeldeNoemer([GEDEELD, PRIVE, GEDEELD, GEDEELD]);
+  assert.equal(uit.aantalMeeste, 3);
+  assert.deepEqual(uit.afwijkend, [false, true, false, false]);
+});
+
+test("twee even grote groepen: de noemer is er een van, de rest wijkt af", () => {
+  const uit = gedeeldeNoemer([GEDEELD, GEDEELD, ANDERS, ANDERS]);
+  assert.equal(uit.aantalMeeste, 2);
+  assert.equal(uit.afwijkend.filter(Boolean).length, 2);
+});
+
+test("allemaal verschillend: geen noemer, elke regel blijft staan", () => {
+  const uit = gedeeldeNoemer([GEDEELD, ANDERS, PRIVE]);
+  assert.equal(uit.meeste, null);
+  assert.deepEqual(uit.afwijkend, [true, true, true]);
+});
+
+test("niets ingevuld levert geen noemer op", () => {
+  const uit = gedeeldeNoemer([null, null]);
+  assert.equal(uit.meeste, null);
+  assert.deepEqual(uit.afwijkend, [true, true]);
+});
+
+test("een lege lijst stort niet in", () => {
+  const uit = gedeeldeNoemer([]);
+  assert.equal(uit.meeste, null);
+  assert.deepEqual(uit.afwijkend, []);
 });

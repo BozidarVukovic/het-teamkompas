@@ -2110,6 +2110,33 @@ a.tk-optie {
   cursor: default;
 }
 
+/* Dezelfde regel, maar als losse kaart en niet binnen een blok. */
+.tk-klaarkaart {
+  margin: 0 0 10px;
+  background: var(--tk-vlak);
+  border: 1px solid var(--tk-rand);
+  border-radius: 14px;
+  box-shadow: var(--tk-lift);
+}
+
+/* Wie wat ziet, in één regel boven de twaalf punten.
+   Stond als "Gedeeld met <team>" onder elk punt afzonderlijk: twaalf keer
+   dezelfde zin, in de kleur die juist de uitzondering moet dragen. */
+.tk-deelnoemer {
+  margin: 0 0 22px;
+  padding: 12px 16px;
+  background: var(--tk-teal-waas);
+  border: 1px solid var(--tk-teal-dim);
+  border-radius: 14px;
+  font-size: var(--tk-t-klein);
+  line-height: 1.5;
+  color: var(--tk-tekst);
+}
+
+.tk-deelnoemer strong {
+  color: var(--tk-teal);
+}
+
 /* De hulpknop zweeft rechts onderin; zonder deze ruimte ligt hij over de
    laatste kaart van de pagina. */
 .tk-laatste {

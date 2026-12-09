@@ -24,3 +24,50 @@ export function zichtbaarheidVan(huidig, lidmaatschappen = []) {
   }
   return { gedeeld: true, aantal: teams.length, label: `Gedeeld met ${teams.length} teams` };
 }
+
+/**
+ * Welke zichtbaarheid de meeste punten delen, en welke daarvan afwijken.
+ *
+ * Onder elk van de twaalf punten stond dezelfde regel: "Gedeeld met <team>",
+ * twaalf keer, in de kleur die ook de uitzondering zou moeten dragen. Daarmee
+ * was het meest opvallende op het scherm precies wat voor elk punt gelijk was,
+ * terwijl het punt dat je apart hebt gezet -- privé, of met een ander team --
+ * er juist in verdween.
+ *
+ * Dezelfde gedachte als onderscheidendeZinnen in collegas.js: wat overal
+ * hetzelfde zegt, hoort één keer te staan.
+ *
+ * @param punten  per punt de uitkomst van zichtbaarheidVan
+ * @returns {{meeste: object|null, aantalMeeste: number, afwijkend: boolean[]}}
+ *   meeste is null zolang er niets is ingevuld. afwijkend is even lang als de
+ *   invoer en zegt per punt of de regel daar wél moet blijven staan.
+ */
+export function gedeeldeNoemer(punten = []) {
+  const geteld = new Map();
+  for (const p of punten) {
+    if (!p || !p.label) continue;
+    geteld.set(p.label, (geteld.get(p.label) || 0) + 1);
+  }
+
+  let meesteLabel = null;
+  let aantalMeeste = 0;
+  for (const [label, aantal] of geteld) {
+    if (aantal > aantalMeeste) {
+      meesteLabel = label;
+      aantalMeeste = aantal;
+    }
+  }
+
+  // Eén punt met deze zichtbaarheid is geen noemer maar een uitzondering: dan
+  // blijft de regel gewoon bij elk punt staan.
+  if (aantalMeeste < 2) {
+    return { meeste: null, aantalMeeste: 0, afwijkend: punten.map(() => true) };
+  }
+
+  const meeste = punten.find((p) => p && p.label === meesteLabel) || null;
+  return {
+    meeste,
+    aantalMeeste,
+    afwijkend: punten.map((p) => !p || !p.label || p.label !== meesteLabel),
+  };
+}

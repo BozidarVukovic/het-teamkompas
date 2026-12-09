@@ -21,7 +21,7 @@ import InsightsUpload from "../../components/app/InsightsUpload";
 import Voortgang from "../../components/app/Voortgang";
 import { meldPoging, meldPuntGeopend, toonMelding } from "../../lib/app/hulpchatTrigger";
 import { TE_DOEN, bepaalVoortgang, vraagtAandacht } from "../../lib/app/voortgang";
-import { zichtbaarheidVan } from "../../lib/app/zichtbaarheid";
+import { gedeeldeNoemer, zichtbaarheidVan } from "../../lib/app/zichtbaarheid";
 import { telKenmerken, sleutelVan } from "../../lib/app/telling";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
@@ -89,6 +89,7 @@ function KenmerkRij({
   onKies,
   onGeenVan,
   onDelen,
+  toonZichtbaarheid = true,
 }) {
   // Eén zin uitleg bij het delen, op te vragen met het i'tje. Hoveren werkt op
   // een laptop; op een telefoon is er niets om overheen te gaan, dus een tik
@@ -104,7 +105,18 @@ function KenmerkRij({
 
   // Dicht is er ruimte voor één woord rechts. Wat je moet weten in volgorde:
   // is het ingevuld, klopt het volgens jou, en wie ziet het.
-  const stand = !ingevuld ? "" : !huidig.bevestigd ? "Nog nalopen" : zichtbaarheid.label;
+  //
+  // Zegt dit punt hetzelfde als bijna alle andere, dan staat het al in één
+  // regel boven de lijst en hoort het hier niet nog een keer: twaalf keer
+  // "Gedeeld met <team>" maakt van wat overal gelijk is het opvallendste op
+  // het scherm, en laat juist het ene afwijkende punt verdwijnen.
+  const stand = !ingevuld
+    ? ""
+    : !huidig.bevestigd
+      ? "Nog nalopen"
+      : toonZichtbaarheid
+        ? zichtbaarheid.label
+        : "";
   const standKlaar = Boolean(ingevuld && huidig.bevestigd && zichtbaarheid.gedeeld);
 
   return (
@@ -275,6 +287,7 @@ export default function MijnProfiel() {
   // Kom je hier via een knop als "nalopen wat nog open staat", dan tonen we
   // alleen de punten die dat aangaat. Zonder dat beland je boven aan een lijst
   // van twaalf en mag je zelf zoeken wat er nog moet.
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [zoekParams, setZoekParams] = useSearchParams();
   const gevraagd = zoekParams.get("doen");
   const doen = TE_DOEN.includes(gevraagd) ? gevraagd : null;
@@ -326,6 +339,26 @@ export default function MijnProfiel() {
     vraagtAandacht({ kenmerk: perId[kenmerkId], doen, sleutel });
 
   const openPunten = doen ? KENMERKEN.filter((k) => vraagtNogAandacht(k.id)) : KENMERKEN;
+
+  // Wat bij bijna elk punt hetzelfde zegt, hoort één keer boven de lijst te
+  // staan en niet twaalf keer eronder. Zie gedeeldeNoemer in zichtbaarheid.js;
+  // alleen ingevulde en nagelopen punten tellen mee, want bij de rest zegt de
+  // regel nog "Nog nalopen".
+  const noemer = useMemo(() => {
+    const labels = openPunten.map((k) => {
+      const h = perId[k.id];
+      const ingevuld = h && h.waarde && h.bevestigd && h.bevestigd !== "nee";
+      return ingevuld ? zichtbaarheidVan(h, lidmaatschappen) : null;
+    });
+    return gedeeldeNoemer(labels);
+  }, [openPunten, perId, lidmaatschappen]);
+  const noemerVan = useMemo(() => {
+    const uit = {};
+    openPunten.forEach((k, i) => {
+      uit[k.id] = noemer.afwijkend[i] !== false;
+    });
+    return uit;
+  }, [openPunten, noemer]);
 
   // Er stonden tot zes gevulde knoppen tegelijk op dit scherm: bevestigen,
   // overnemen, delen, uploaden, de volgende stap, en per punt een "Klopt".
@@ -585,8 +618,56 @@ export default function MijnProfiel() {
             Alle twaalf punten tonen
           </button>
         </div>
+      ) : voortgang.compleet ? (
+        /* Is alles af, dan zijn drie volle balken met uitleg eronder een
+           handleiding bij werk dat gedaan is. Eén regel, zoals op Ik, en de
+           kaart zelf blijft achter "Details" voor wie hem wil zien. */
+        <>
+          <p className="tk-klaarregel tk-klaarkaart">
+            <span className="tk-klaar-vink" aria-hidden="true">✓</span>
+            <span className="tk-klaar-tekst">
+              Je profiel is compleet: {voortgang.van} van de {voortgang.van} punten ingevuld en
+              nagelopen.
+            </span>
+            <button
+              type="button"
+              className="tk-klaar-knop"
+              aria-expanded={detailsOpen}
+              onClick={() => setDetailsOpen((v) => !v)}
+            >
+              {detailsOpen ? "Sluiten" : "Details"}
+            </button>
+          </p>
+          {detailsOpen && <Voortgang variant="klein" />}
+        </>
       ) : (
         <Voortgang variant="klein" />
+      )}
+
+      {/* Wat bij bijna elk punt hetzelfde zegt, staat hier één keer. Of je dit
+          team begeleidt hoort er in dezelfde adem bij: dat bepaalt mede waar je
+          wel en niet mee deelt, en het stond als losse kaart onder de twaalf
+          punten -- na de plek waar je het nodig had. */}
+      {(noemer.meeste || (ikBegeleid && actiefTeam)) && (
+        <p className="tk-deelnoemer">
+          {ikBegeleid && actiefTeam && (
+            <>Je begeleidt {actiefTeam.teamNaam || "dit team"} en deelt daar zelf niets mee. </>
+          )}
+          {noemer.meeste && (
+            <>
+              <strong>
+                {noemer.aantalMeeste === openPunten.length
+                  ? `Alle ${openPunten.length} punten`
+                  : `${noemer.aantalMeeste} van de ${openPunten.length} punten`}
+                {noemer.meeste.gedeeld
+                  ? ` ${noemer.meeste.label.replace(/^Gedeeld met /, "zijn gedeeld met ")}`
+                  : " zijn privé"}
+              </strong>
+              {noemer.aantalMeeste < openPunten.length && "; waar dat anders is, staat het bij het punt"}
+              .
+            </>
+          )}
+        </p>
       )}
 
       {watNu === "nalopen" && (
@@ -708,6 +789,7 @@ export default function MijnProfiel() {
                   onKies={kiesWaarde}
                   onGeenVan={geenVanDeze}
                   onDelen={wisselDelen}
+                  toonZichtbaarheid={noemerVan[k.id] !== false}
                 />
               ))}
             </div>
@@ -716,16 +798,6 @@ export default function MijnProfiel() {
       })}
 
       </div>
-
-      {ikBegeleid && actiefTeam && (
-        <div className="tk-kaart">
-          <h2>Je begeleidt {actiefTeam.teamNaam || "dit team"}</h2>
-          <p style={{ marginBottom: 0 }}>
-            Je doet zelf niet mee in dit team, dus je deelt er niets mee. Je profiel blijft
-            gewoon van jou, en in teams waar je wél aan meedoet, kun je het delen zoals altijd.
-          </p>
-        </div>
-      )}
 
       {kanDelen && (
         <div className="tk-kaart">
