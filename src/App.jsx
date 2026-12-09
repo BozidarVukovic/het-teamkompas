@@ -10821,6 +10821,15 @@ function SocialeVeiligheidPage() {
     },
   ];
 
+  const verbeteren = [
+    ["Grijp in op het moment zelf", "Een kleinerende opmerking die niemand benoemt, wordt normaal. Zeg rustig dat het niet de bedoeling is, ook als het als grap bedoeld was. Wie dat als leidinggevende voordoet, maakt het voor anderen makkelijker."],
+    ["Maak omgangsafspraken concreet", "\"Respectvol met elkaar omgaan\" zegt weinig. Spreek met het team af wat dat in gedrag betekent: hoe je elkaar aanspreekt, wat niet kan in grappen, en wat je doet als iemand een grens over gaat."],
+    ["Let op wie erbuiten valt", "Uitsluiting zit vaak in kleine dingen: wie de informatie krijgt, wie wordt gevraagd voor overleg, wie mee gaat lunchen. Kijk een paar weken bewust naar wie structureel ontbreekt."],
+    ["Spreek de stille collega apart", "Wie zich onveilig voelt, zegt dat zelden in de groep. Een kort gesprek onder vier ogen, met de vraag hoe het werken in het team gaat, levert vaak meer op dan een rondje in het overleg."],
+    ["Laat zien wat er met een melding gebeurt", "Mensen melden alleen als ze zien dat het iets uitmaakt. Koppel terug dat een signaal is opgepakt, ook als je niet alles kunt vertellen. En zorg dat iedereen weet wie de vertrouwenspersoon is."],
+    ["Bespreek patronen, niet personen", "In de groep gaat het gesprek over wat er gebeurt en wat het met mensen doet, niet over wie de schuldige is. Wat over één persoon gaat, bespreek je met die persoon."],
+  ];
+
   const aanpak = [
     ["1", "Meten via de teamscan", "We brengen in kaart hoe veilig het team zich werkelijk voelt, ook op de aspecten waar mensen niet hardop over praten. Bij het invullen wordt geen naam vastgelegd en de terugkoppeling gebeurt op teamniveau. Het verschil tussen de beleving van teamleden en die van de leidinggevende is vaak de belangrijkste informatie."],
     ["2", "Patronen duiden", "We laten zien welke situaties en gedragingen onveiligheid in stand houden. Niet om schuldigen aan te wijzen, maar om zichtbaar te maken wat er werkelijk gebeurt in de dagelijkse omgang."],
@@ -10836,6 +10845,8 @@ function SocialeVeiligheidPage() {
   ];
 
   const faqs = [
+    ["Wat zijn voorbeelden van sociale onveiligheid op het werk?", "Grapjes die steeds ten koste gaan van dezelfde persoon, collega's die structureel worden buitengesloten van informatie of overleg, kleinerende of seksueel getinte opmerkingen, schreeuwen of dreigen, en roddelen over iemand. Ook als niemand er iets van zegt of het wordt weggelachen, is het sociale onveiligheid."],
+    ["Hoe kun je sociale veiligheid in een team verbeteren?", "Grijp in op het moment zelf als een grens wordt overschreden, maak samen concreet welk gedrag wel en niet kan, let op wie structureel buiten de groep valt, spreek stille collega's apart, laat zien wat er met meldingen gebeurt en bespreek in de groep patronen in plaats van personen. Bij een concreet incident is eerst de vertrouwenspersoon of de formele meldroute aan zet."],
     ["Wat is sociale veiligheid precies?", "Sociale veiligheid betekent dat medewerkers op hun werk beschermd zijn tegen ongewenst gedrag: pesten, (seksuele) intimidatie, agressie, discriminatie en uitsluiting. Het gaat om de basisvraag of mensen zich veilig voelen bij hoe collega's en leidinggevenden met hen omgaan. In de Arbowet valt dit onder psychosociale arbeidsbelasting, waar werkgevers beleid op moeten voeren."],
     ["Wat is het verschil tussen sociale veiligheid en psychologische veiligheid?", "Sociale veiligheid is de ondergrens: vrij zijn van ongewenst gedrag. Psychologische veiligheid is de bovengrens: durven bijdragen, fouten benoemen en het oneens zijn. Een team kan sociaal veilig zijn en toch psychologisch onveilig, bijvoorbeeld als niemand wordt gepest maar ook niemand zich uitspreekt. Andersom kan het niet: zonder sociale veiligheid is psychologische veiligheid onbereikbaar."],
     ["Is sociale veiligheid niet vooral een zaak van HR en de vertrouwenspersoon?", "Een vertrouwenspersoon en een meldprocedure zijn onmisbaar voor individuele situaties. Maar sociale veiligheid wordt dagelijks gemaakt in het team zelf: in hoe mensen elkaar aanspreken, wie wordt betrokken en wat wordt toegelaten. Dat teamniveau is waar wij mee werken, aanvullend op wat HR organiseert."],
@@ -10845,6 +10856,42 @@ function SocialeVeiligheidPage() {
     ["Kan de teamscan sociale veiligheid meten?", "De teamscan meet concreet hoe veilig teamleden zich voelen in het team en bij de leidinggevende, zonder dat er een naam aan de antwoorden hangt. De scan vervangt geen formeel onderzoek naar grensoverschrijdend gedrag, maar maakt wel zichtbaar of er signalen zijn en waar het gesprek moet beginnen."],
     ["Werkt dit ook als er al een incident is geweest?", "Ja, maar de volgorde luistert dan nauw. Eerst moet de formele kant goed zijn afgehandeld. Daarna helpt een begeleid traject het team om het vertrouwen te herstellen en nieuwe omgangsvormen op te bouwen. Juist na een incident is zorgvuldige begeleiding belangrijk."],
   ];
+
+  // December 2026: het schema volgt nu alle vragen op de pagina, in plaats
+  // van een losse, deels afwijkende kopie van vier ervan.
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Sociale veiligheid op het werk: betekenis, voorbeelden en aanpak",
+        "url": "https://www.mijnteamkompas.nl/sociale-veiligheid",
+        "image": "https://www.mijnteamkompas.nl/blog/images/sociale-veiligheid-afdeling.jpg",
+        "dateModified": "2026-12-09",
+        "author": { "@type": "Organization", "name": "Mijn Teamkompas" },
+        "publisher": { "@type": "Organization", "name": "Mijn Teamkompas", "url": "https://www.mijnteamkompas.nl" },
+      },
+      {
+        "@type": "Service",
+        "name": "Sociale veiligheid in teams verbeteren",
+        "description": "Mijn Teamkompas meet sociale veiligheid via een teamscan, maakt ongewenst gedrag en uitsluiting bespreekbaar en verankert veilige omgangsvormen in het team.",
+        "provider": { "@type": "LocalBusiness", "name": "Mijn Teamkompas", "url": "https://www.mijnteamkompas.nl", "email": "info@mijnteamkompas.nl", "areaServed": "NL" },
+        "serviceType": "Teamcoaching, teamscan, sociale veiligheid",
+        "url": "https://www.mijnteamkompas.nl/sociale-veiligheid",
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": faqs.map(([vraag, antwoord]) => ({ "@type": "Question", "name": vraag, "acceptedAnswer": { "@type": "Answer", "text": antwoord } })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.mijnteamkompas.nl/" },
+          { "@type": "ListItem", "position": 2, "name": "Sociale veiligheid", "item": "https://www.mijnteamkompas.nl/sociale-veiligheid" },
+        ],
+      },
+    ],
+  };
 
   return (
     <>
@@ -10856,81 +10903,7 @@ function SocialeVeiligheidPage() {
         <meta property="og:description" content={SEO_PAGINAS.socialeVeiligheid.description} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://www.mijnteamkompas.nl/sociale-veiligheid" />
-        <script type="application/ld+json">{`
-          {
-            "@context": "https://schema.org",
-            "@graph": [
-              {
-                "@type": "Service",
-                "name": "Sociale veiligheid in teams verbeteren",
-                "description": "Mijn Teamkompas meet sociale veiligheid via een teamscan, maakt ongewenst gedrag en uitsluiting bespreekbaar en verankert veilige omgangsvormen in het team.",
-                "provider": {
-                  "@type": "LocalBusiness",
-                  "name": "Mijn Teamkompas",
-                  "url": "https://www.mijnteamkompas.nl",
-                  "email": "info@mijnteamkompas.nl",
-                  "areaServed": "NL"
-                },
-                "serviceType": "Teamcoaching, teamscan, sociale veiligheid",
-                "url": "https://www.mijnteamkompas.nl/sociale-veiligheid"
-              },
-              {
-                "@type": "FAQPage",
-                "mainEntity": [
-                  {
-                    "@type": "Question",
-                    "name": "Wat is sociale veiligheid precies?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Sociale veiligheid betekent dat medewerkers op hun werk beschermd zijn tegen ongewenst gedrag: pesten, intimidatie, agressie, discriminatie en uitsluiting. In de Arbowet valt dit onder psychosociale arbeidsbelasting, waar werkgevers beleid op moeten voeren."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Wat is het verschil tussen sociale veiligheid en psychologische veiligheid?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Sociale veiligheid is de ondergrens: vrij zijn van ongewenst gedrag. Psychologische veiligheid is de bovengrens: durven bijdragen, fouten benoemen en het oneens zijn. Zonder sociale veiligheid is psychologische veiligheid onbereikbaar."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Kan de teamscan sociale veiligheid meten?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "De teamscan meet concreet hoe veilig teamleden zich voelen in het team en bij de leidinggevende, zonder dat er een naam aan de antwoorden hangt. De scan vervangt geen formeel onderzoek naar grensoverschrijdend gedrag, maar maakt zichtbaar of er signalen zijn en waar het gesprek moet beginnen."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Werkt dit ook als er al een incident is geweest?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Ja, maar de volgorde luistert dan nauw. Eerst moet de formele kant goed zijn afgehandeld. Daarna helpt een begeleid traject het team om vertrouwen te herstellen en nieuwe omgangsvormen op te bouwen."
-                    }
-                  }
-                ]
-              },
-              {
-                "@type": "BreadcrumbList",
-                "itemListElement": [
-                  {
-                    "@type": "ListItem",
-                    "position": 1,
-                    "name": "Home",
-                    "item": "https://www.mijnteamkompas.nl/"
-                  },
-                  {
-                    "@type": "ListItem",
-                    "position": 2,
-                    "name": "Sociale veiligheid in teams verbeteren",
-                    "item": "https://www.mijnteamkompas.nl/sociale-veiligheid"
-                  }
-                ]
-              }
-            ]
-          }
-        `}</script>
+        <script type="application/ld+json">{JSON.stringify(schema)}</script>
       </Helmet>
 
       <div style={{ fontFamily: "'Roboto', sans-serif", color: PUB.donker, background: PUB.wit }}>
@@ -10941,16 +10914,23 @@ function SocialeVeiligheidPage() {
             <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: "0.005em", color: PUB.tealOpDonker, marginBottom: 14 }}>
               Kennis · veiligheid en leiderschap
             </div>
-            {/* November 2026: zoekterm in de kop, zie psychologische veiligheid. */}
+            {/* December 2026. Search Console: "sociale veiligheid" (654
+                vertoningen), "wat is sociale veiligheid", "definitie",
+                "betekenis" en "op het werk". De kop volgt nu de paginatitel,
+                en de definitie staat in de eerste zin. */}
             <h1 style={{ fontSize: isMobile ? 34 : 52, fontWeight: 800, lineHeight: 1.05, color: PUB.wit, margin: "0 0 20px", letterSpacing: "-0.03em" }}>
-              Sociale veiligheid in teams: de basis waarop iedereen moet kunnen rekenen
+              Sociale veiligheid op het werk: betekenis, voorbeelden en aanpak
             </h1>
+            <p style={{ fontSize: isMobile ? 16 : 18, lineHeight: 1.75, color: "rgba(255,255,255,0.86)", maxWidth: 680, marginBottom: 14 }}>
+              Sociale veiligheid betekent dat je op je werk beschermd bent tegen ongewenst gedrag van collega's en leidinggevenden: pesten, intimidatie, agressie, discriminatie en uitsluiting. Het is de ondergrens waarop iedereen in een team moet kunnen rekenen.
+            </p>
             <p style={{ fontSize: isMobile ? 16 : 18, lineHeight: 1.75, color: "rgba(255,255,255,0.76)", maxWidth: 680, marginBottom: 14 }}>
-              Pesten, uitsluiting, kleinerende grapjes of intimidatie: sociale onveiligheid is zelden zichtbaar in de vergadering, maar altijd voelbaar in het team. Mensen wapenen zich, vermijden elkaar en houden hun hoofd omlaag.
+              Sociale onveiligheid is zelden zichtbaar in de vergadering, maar wel voelbaar in het team. Mensen wapenen zich, vermijden elkaar en houden hun hoofd omlaag.
             </p>
             <p style={{ fontSize: isMobile ? 16 : 18, lineHeight: 1.75, color: "rgba(255,255,255,0.76)", maxWidth: 680, marginBottom: 26 }}>
               Mijn Teamkompas helpt teams sociale veiligheid te versterken. Met een online teamscan die zichtbaar maakt wat er speelt, een begeleid gesprek dat zelf veilig verloopt en concrete afspraken over hoe het team met elkaar omgaat.
             </p>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.56)", margin: "0 0 22px" }}>Bijgewerkt in december 2026</p>
             <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 12, flexWrap: "wrap", alignItems: isMobile ? "stretch" : "center" }}>
               <button type="button" onClick={openModal} style={ctaStyle}>Plan een vrijblijvende kennismaking</button>
               <a href="/teamscan" style={ghostStyle}>Bekijk de teamscan voor teams</a>
@@ -11017,8 +10997,7 @@ function SocialeVeiligheidPage() {
             </div>
             <div style={{ display: "grid", gap: 14 }}>
               {signalen.map((s, i) => (
-                <div key={i} style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderRadius: 16, padding: 20, boxShadow: "none" }}>
-                  <div style={{ fontSize: 13, fontWeight: 900, color: PUB.teal, marginBottom: 6 }}>Signaal {i + 1}</div>
+                <div key={i} style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderLeft: `4px solid ${PUB.teal}`, borderRadius: 16, padding: 20, boxShadow: "none" }}>
                   <div style={{ fontSize: 15, lineHeight: 1.7, color: PUB.donker }}>{s}</div>
                 </div>
               ))}
@@ -11056,8 +11035,37 @@ function SocialeVeiligheidPage() {
           </div>
         </section>
 
+        {/* 4b. Sociale veiligheid verbeteren. December 2026: voor wie zoekt
+            op "sociale veiligheid verbeteren" stond hier alleen onze eigen
+            aanpak. Dit blok geeft eerst wat een team en leidinggevende zelf
+            kunnen doen, zonder ons. */}
+        <section id="sociale-veiligheid-verbeteren" style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
+          <div style={{ maxWidth: 1180, margin: "0 auto" }}>
+            <div style={{ maxWidth: 820, marginBottom: 32 }}>
+              <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Zelf aan de slag</div>
+              <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 16px" }}>
+                Sociale veiligheid verbeteren: wat je zelf kunt doen
+              </h2>
+              <p style={{ fontSize: 16, lineHeight: 1.8, color: PUB.sub }}>
+                Een veilig team ontstaat in de dagelijkse omgang. Dit zijn zes dingen die een leidinggevende en een team morgen al kunnen doen.
+              </p>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)", gap: 16 }}>
+              {verbeteren.map(([titel, tekst]) => (
+                <div key={titel} style={{ background: PUB.wit, border: `1px solid ${PUB.lijn}`, borderTop: `4px solid ${PUB.teal}`, borderRadius: 18, padding: 22 }}>
+                  <h3 style={{ fontSize: 17, margin: "0 0 8px", color: PUB.donker, fontWeight: 700 }}>{titel}</h3>
+                  <p style={{ fontSize: 14.5, lineHeight: 1.7, color: PUB.sub, margin: 0 }}>{tekst}</p>
+                </div>
+              ))}
+            </div>
+            <p style={{ fontSize: 15, lineHeight: 1.75, color: PUB.sub, margin: "24px 0 0", maxWidth: 820 }}>
+              Gaat het om een concreet incident of om grensoverschrijdend gedrag van één persoon? Dan hoort dat eerst bij de vertrouwenspersoon of de formele meldroute van de organisatie. Wat hierboven staat gaat over de omgang in het team als geheel.
+            </p>
+          </div>
+        </section>
+
         {/* 5. Aanpak */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
           <div style={{ maxWidth: 1180, margin: "0 auto" }}>
             <div style={{ maxWidth: 820, marginBottom: 36 }}>
               <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Hoe wij het aanpakken</div>
@@ -11081,7 +11089,7 @@ function SocialeVeiligheidPage() {
         </section>
 
         {/* 6. Vier domeinen */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
           <div style={{ maxWidth: 1180, margin: "0 auto" }}>
             <div style={{ maxWidth: 820, marginBottom: 36 }}>
               <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Vier domeinen</div>
@@ -11104,7 +11112,7 @@ function SocialeVeiligheidPage() {
         </section>
 
         {/* 7. FAQ */}
-        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.licht }}>
+        <section style={{ padding: isMobile ? "52px 22px" : "86px 60px", background: PUB.wit }}>
           <div style={{ maxWidth: 860, margin: "0 auto" }}>
             <div style={{ fontSize: 15, fontWeight: 700, letterSpacing: "0.02em", color: PUB.teal, marginBottom: 12 }}>Veelgestelde vragen</div>
             <h2 style={{ fontSize: isMobile ? 30 : 42, fontWeight: 800, lineHeight: 1.12, margin: "0 0 32px" }}>
@@ -11133,7 +11141,7 @@ function SocialeVeiligheidPage() {
         </section>
 
         {/* Reflectiekaart leadblok */}
-        <section style={{ padding: isMobile ? "52px 22px" : "80px 60px", background: PUB.wit }}>
+        <section style={{ padding: isMobile ? "52px 22px" : "80px 60px", background: PUB.licht }}>
           <div style={{ maxWidth: 1040, margin: "0 auto" }}>
             <Fade>
               <ReflectiekaartFormulier bronPagina="Sociale veiligheid" variant="block" />
