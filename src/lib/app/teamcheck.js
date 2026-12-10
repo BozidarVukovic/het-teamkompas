@@ -46,6 +46,8 @@ export const RONDES = [
   { id: "d90", dagen: 90, naam: "Vasthouden", vraag: "Wat blijft werken?" },
 ];
 
+export const RONDE_IDS = RONDES.map((r) => r.id);
+
 const OPEN_MAX = 2000;
 
 /* De vragenset komt van buiten, met deze vijf als terugval.

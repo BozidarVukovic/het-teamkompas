@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { magBewegen, wachttijd } from "../../lib/beweging";
 import {
-  SCHAAL, RONDES, DREMPEL, vragensetOf,
+  SCHAAL, RONDES, RONDE_IDS, DREMPEL, vragensetOf,
   gemiddelde, verdeling, magTonen, respons, sterkste, meestVerdeeld,
   isCompleet, maakEigenDownload, leesRonde,
 } from "../../lib/app/teamcheck";
@@ -25,7 +25,6 @@ import {
 import { schrijfDatum } from "../../lib/app/teamomgeving";
 import Inspreektip from "./Inspreektip";
 
-const RONDE_IDS = RONDES.map((r) => r.id);
 
 /** De drie meetmomenten, als stappen waar je tussen kunt wisselen. */
 function Rondekiezer({ rondes, gekozen, kies }) {

@@ -16,9 +16,11 @@
 // onder de twee routes. Welke dat is bepaalt volgendeStap.js, dezelfde logica
 // die onderaan de andere pagina's meeloopt.
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import VolgendeStap from "../../components/app/VolgendeStap";
+import Pulsmelding from "../../components/app/Pulsmelding";
 import Voortgang from "../../components/app/Voortgang";
 import { bepaalVolgendeStap } from "../../lib/app/volgendeStap";
 import { bepaalVoortgang } from "../../lib/app/voortgang";
@@ -171,6 +173,7 @@ export default function Start() {
   // de uitnodiging voor de routes staan; bij stap twee en drie ben je al
   // begonnen en is het scherm van jou.
   const eersteStap = !voortgang.compleet && !teamOverzicht.laden && stap.nummer === 1;
+  const [pulsOpen, setPulsOpen] = useState(false);
 
   // Afspraken verdwijnen niet doordat mensen het oneens zijn, maar doordat
   // niemand ze meer ziet. Er staat er daarom elke dag één op de plek waar
@@ -221,7 +224,13 @@ export default function Start() {
           dingen die elkaar tegenspreken, en de routes leveren zonder profiel
           nog weinig op. Ben je al bezig, dan staan de routes voorop en zakt de
           volgende stap naar zijn gewone plek eronder. */}
-      {eersteStap && <VolgendeStap variant="groot" />}
+      {/* Een open pulsmeting heeft een moment: hij gaat dicht. Je profiel kun
+          je altijd nog afmaken, dus zolang er een ronde openstaat die jij nog
+          niet hebt ingevuld, is dat de bovenste vraag -- en staat er maar één
+          volle knop boven de routes. */}
+      <Pulsmelding onStaat={setPulsOpen} />
+
+      {eersteStap && !pulsOpen && <VolgendeStap variant="groot" />}
 
       {!alleen && (
         <section className="tk-groep">
@@ -255,7 +264,7 @@ export default function Start() {
           team bovenaan, want dan zijn die routes er nog niet. */}
       {!voortgang.compleet && (
         <>
-          {!eersteStap && <VolgendeStap variant="groot" />}
+          {(!eersteStap || pulsOpen) && <VolgendeStap variant="groot" />}
           {/* De voortgangsbalk gaat over jouw profiel in dit team. Begeleid je
               het, dan hoort je profiel er niet bij en zegt een percentage hier
               niets. */}
