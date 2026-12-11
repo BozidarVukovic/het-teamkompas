@@ -56,7 +56,7 @@ export default function Pulsmelding({ onStaat }) {
         Na {open.dagen} dagen: {open.naam.toLowerCase()}. {open.vraag} Acht korte vragen en één
         open vraag, anoniem. Je collega&apos;s zien je antwoorden niet.
       </p>
-      <Link className="tk-knop tk-knop-klein" to="/app/teamomgeving/teamcheck">
+      <Link className="tk-knop tk-knop-klein" to="/app/pulsmeting">
         Naar de pulsmeting
       </Link>
     </div>

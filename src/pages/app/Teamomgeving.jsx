@@ -1540,6 +1540,7 @@ function Omgeving({ team, uid, leden, magInrichten }) {
               magBeheer={omgeving.magBeheer}
               aantalLeden={leden.length}
               vragenset={{ stellingen: leesVragen(deel.tekst), openVraag: leesOpenVraag(deel.tekst) }}
+              invullenVia="/app/pulsmeting"
             /> : null}
           >
             {deel.id === "experimenten" && <Link className="tk-knop tk-knop-rand tk-knop-klein" to="/app/ik">Mijn experimenten in de app</Link>}

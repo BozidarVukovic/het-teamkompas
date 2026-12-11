@@ -12,6 +12,7 @@
 // wat het niet mag hebben.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { magBewegen, wachttijd } from "../../lib/beweging";
 import {
   SCHAAL, RONDES, RONDE_IDS, DREMPEL, vragensetOf,
@@ -192,7 +193,7 @@ function Formulier({ afspraken, bestaand, naam, bezig, bewaren, set, melding = "
 }
 
 /** Wat je ziet als je klaar bent. */
-function Klaar({ antwoord, ronde, magWijzigen, opnieuw, intrekken, download, bezig }) {
+function Klaar({ antwoord, ronde, magWijzigen, opnieuw, intrekken, download, bezig, naAfloop = null }) {
   return <div className="tc-blad tc-klaar">
     <span className="tc-vink" aria-hidden="true">✓</span>
     <p className="to-eyebrow">Even stilstaan helpt vooruit</p>
@@ -205,6 +206,12 @@ function Klaar({ antwoord, ronde, magWijzigen, opnieuw, intrekken, download, bez
         : " Er staat geen naam bij."}
     </p>
     <div className="tk-knoppen">
+      {/* Klaar is klaar: wie hier op een eigen scherm staat, wil terug naar
+          waar hij vandaan kwam en niet naar een lege pagina kijken. In de
+          teamomgeving staat de rest van de pagina er nog en hoeft dat niet. */}
+      {naAfloop && <button className="tk-knop" type="button" onClick={naAfloop}>
+        Terug naar start
+      </button>}
       <button className="tk-knop tk-knop-rand tk-knop-klein" type="button" onClick={download}>
         Mijn antwoorden downloaden
       </button>
@@ -393,12 +400,28 @@ function Overzicht({ antwoorden, aantalLeden, vorige, vorigeRonde, set }) {
   </section>;
 }
 
-export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden, vragenset }) {
+/**
+ * @param {string} [vasteRonde] Eén ronde en geen kiezer. Het scherm Pulsmeting
+ *   geeft de ronde die openstaat mee: wie komt invullen hoeft niet eerst uit
+ *   drie meetmomenten te kiezen. In de teamomgeving blijft de kiezer staan,
+ *   want daar kijk je ook terug.
+ * @param {Function} [naAfloop] Waar je heen gaat als je klaar bent. Zonder dit
+ *   blijf je staan waar je stond -- dat klopt in de teamomgeving, waar de rest
+ *   van de pagina er nog is om te lezen.
+ * @param {string} [invullenVia] Een adres in plaats van het formulier. In de
+ *   teamomgeving staat de teamcheck tussen de uitleg, het beheer en het
+ *   teambeeld; invullen gebeurt op zijn eigen scherm. Twee formulieren voor
+ *   dezelfde vragen is één te veel.
+ */
+export default function Teamcheck({
+  team, uid, naam, magBeheer, aantalLeden, vragenset,
+  vasteRonde = "", naAfloop = null, invullenVia = "",
+}) {
   // Komt uit de brontekst van dit onderdeel; zonder [vragen] zijn het de vijf
   // uit teamcheck.js. useMemo omdat de set in een useMemo-lijst hieronder staat.
   const set = useMemo(() => vragensetOf(vragenset), [vragenset]);
   const [rondes, setRondes] = useState(null);
-  const [ronde, setRonde] = useState(RONDE_IDS[0]);
+  const [ronde, setRonde] = useState(vasteRonde || RONDE_IDS[0]);
   const [eigen, setEigen] = useState(null);
   const [alles, setAlles] = useState([]);
   const [vorige, setVorige] = useState([]);
@@ -482,9 +505,13 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden, vra
   const klaar = eigen && !wijzigen;
 
   return <section className="tc">
-    <Rondekiezer rondes={rondes} gekozen={ronde} kies={(id) => { setRonde(id); setWijzigen(false); setMelding(""); }} />
+    {!vasteRonde && <Rondekiezer
+      rondes={rondes}
+      gekozen={ronde}
+      kies={(id) => { setRonde(id); setWijzigen(false); setMelding(""); }}
+    />}
 
-    {magBeheer && <div className="tc-beheer">
+    {magBeheer && !vasteRonde && <div className="tc-beheer">
       <span className="tk-fijn">
         {stand === "open" ? "Deze ronde staat open." : stand === "gesloten" ? "Deze ronde is gesloten." : "Deze ronde is nog niet geopend."}
       </span>
@@ -502,6 +529,7 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden, vra
 
     {stand !== "nietgeopend" && (klaar
       ? <Klaar
+        naAfloop={naAfloop}
         antwoord={eigen}
         ronde={rondeInfo}
         magWijzigen={open}
@@ -531,11 +559,15 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden, vra
               is een gemiddelde terug te rekenen naar wie wat invulde.
             </p>
           </Waarom>
-          <Formulier afspraken={[]} bestaand={eigen} naam={naam} bezig={bezig} bewaren={bewaren} set={set} melding={melding} />
+          {invullenVia
+            ? <div className="tk-knoppen">
+              <Link className="tk-knop" to={invullenVia}>Naar de pulsmeting</Link>
+            </div>
+            : <Formulier afspraken={[]} bestaand={eigen} naam={naam} bezig={bezig} bewaren={bewaren} set={set} melding={melding} />}
         </>
         : <p className="tc-wacht">Deze ronde is gesloten en je hebt hem niet ingevuld.</p>)}
 
-    {magBeheer && stand !== "nietgeopend" && <Overzicht
+    {magBeheer && !vasteRonde && stand !== "nietgeopend" && <Overzicht
       antwoorden={alles}
       aantalLeden={aantalLeden}
       vorige={vorige}

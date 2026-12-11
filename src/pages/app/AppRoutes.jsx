@@ -20,6 +20,7 @@ import MijnDoelen from "./MijnDoelen";
 import Beheer from "./Beheer";
 import Adviescijfers from "./Adviescijfers";
 import { isAan } from "../../lib/app/onderdelen";
+import Pulsmeting from "./Pulsmeting";
 import Teamomgeving from "./Teamomgeving";
 import Teambeeld from "./Teambeeld";
 import MijnGegevens from "./MijnGegevens";
@@ -145,6 +146,11 @@ function Poort() {
             databaseregels laten een ander de cijfers sowieso niet lezen. */}
         <Route path="adviescijfers" element={<Adviescijfers />} />
         <Route path="team" element={<MijnTeam />} />
+        {/* De pulsmeting heeft een eigen adres, los van de omgeving waar hij
+            als onderdeel in staat: wie komt invullen hoort niet eerst langs
+            een kop, een rondekiezer en de rest van de pagina. Zie
+            Pulsmeting.jsx. */}
+        <Route path="pulsmeting" element={<Pulsmeting />} />
         <Route path="teamomgeving" element={<Teamomgeving />} />
         <Route path="teamomgeving/:onderdeelId" element={<Teamomgeving />} />
         <Route path="teambeeld" element={<Teambeeld />} />
