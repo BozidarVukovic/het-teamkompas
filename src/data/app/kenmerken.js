@@ -100,11 +100,11 @@ export const KENMERKEN = [
     id: "contact",
     categorie: "communicatie",
     label: "Taakgericht of persoonlijk",
-    vraag: "Begin je een overleg liever meteen bij de inhoud, of eerst even bij hoe het gaat?",
+    vraag: "Begin je een overleg liever meteen bij de inhoud, of eerst even bijpraten?",
     opties: [
       { id: "taak", label: "Meteen bij de inhoud", deelbaarAls: "Ik begin een overleg het liefst meteen bij de inhoud." },
       { id: "beide", label: "Kort persoonlijk, dan de inhoud", deelbaarAls: "Ik begin graag even persoonlijk en ga daarna naar de inhoud." },
-      { id: "relatie", label: "Eerst even bij hoe het gaat", deelbaarAls: "Even bijpraten hoort voor mij bij goed samenwerken." },
+      { id: "relatie", label: "Eerst rustig bijpraten", deelbaarAls: "Even bijpraten hoort voor mij bij goed samenwerken." },
     ],
   },
   {
