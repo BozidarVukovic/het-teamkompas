@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   STELLINGEN, SCHAAL, RONDES, DREMPEL, OPEN_VRAAG,
-  leesRonde, leesStelling, isCompleet, valideerAntwoord,
+  leesRonde, leesStelling, isCompleet, valideerAntwoord, antwoordVoorOpslag,
   gemiddelde, verdeling, spreiding, magTonen, respons,
   sterkste, meestVerdeeld, maakEigenDownload, vragensetOf,
 } from '../src/lib/app/teamcheck.js';
@@ -242,4 +242,17 @@ test('de eigen download toont de vragen die iemand echt kreeg', () => {
   assert.match(tekst, /De prioriteiten uit onze OGSM helpen ons kiezen\./);
   assert.match(tekst, /Kan ik nog niet beoordelen/);
   assert.doesNotMatch(tekst, /teamafspraken van mij vragen/, 'geen stelling uit de standaardset');
+});
+
+test('een antwoord zonder vinkje gaat zonder naam de opslag in', () => {
+  // De bug die de eerste pulsmeting kostte: het scherm stuurde de naam altijd
+  // mee, valideerAntwoord weigerde het hele antwoord, en de melding daarover
+  // stond boven negen vragen -- dus buiten beeld van de opslaanknop.
+  const uit = antwoordVoorOpslag({ scores: alle(4), open: 'iets', naamErbij: false, naam: 'Dennis' });
+  assert.equal(uit.naam, '');
+  assert.doesNotThrow(() => valideerAntwoord(uit));
+
+  const met = antwoordVoorOpslag({ scores: alle(4), open: 'iets', naamErbij: true, naam: 'Dennis' });
+  assert.equal(met.naam, 'Dennis');
+  assert.doesNotThrow(() => valideerAntwoord(met));
 });

@@ -16,7 +16,7 @@ import { magBewegen, wachttijd } from "../../lib/beweging";
 import {
   SCHAAL, RONDES, RONDE_IDS, DREMPEL, vragensetOf,
   gemiddelde, verdeling, magTonen, respons, sterkste, meestVerdeeld,
-  isCompleet, maakEigenDownload, leesRonde,
+  isCompleet, maakEigenDownload, leesRonde, antwoordVoorOpslag,
 } from "../../lib/app/teamcheck";
 import {
   haalRondes, haalEigenAntwoord, bewaarAntwoord, trekAntwoordIn,
@@ -98,7 +98,7 @@ function Vraag({ stelling, waarde, kies }) {
 }
 
 /** De wizard: vijf stellingen, dan de open vraag met de naamkeuze. */
-function Formulier({ afspraken, bestaand, naam, bezig, bewaren, set }) {
+function Formulier({ afspraken, bestaand, naam, bezig, bewaren, set, melding = "" }) {
   const [stap, setStap] = useState(0);
   // Zelfde afspraak als in de gratis teamscan: kiezen is doorgaan, behalve als
   // je terugbladert naar iets dat je al beantwoord had. Dan ben je aan het
@@ -176,10 +176,14 @@ function Formulier({ afspraken, bestaand, naam, bezig, bewaren, set }) {
         ? nakijken && <button className="tk-knop tc-volgende" type="button" disabled={!heeftKeuze} onClick={() => setStap((s) => s + 1)}>
           Volgende →
         </button>
-        : <button className="tk-knop" type="button" disabled={bezig} onClick={() => bewaren({ scores, open, naamErbij, naam })}>
+        : <button className="tk-knop" type="button" disabled={bezig} onClick={() => bewaren(antwoordVoorOpslag({ scores, open, naamErbij, naam }))}>
           {bezig ? "Opslaan…" : "Mijn antwoorden opslaan"}
         </button>}
     </div>
+    {/* Bij de knop en niet bovenaan het scherm. De knop staat onder negen
+        vragen; een melding boven de eerste vraag staat dan buiten beeld, en
+        dan lijkt opslaan niets te doen. */}
+    {melding && stap === laatste && <p className="tk-melding tc-melding" role="status">{melding}</p>}
     {!heeftKeuze && stap < laatste && <p className="tk-fijn tc-hint">
       Kies een antwoord, of geef aan dat je het nog niet kunt beoordelen. Een vraag overslaan kan niet:
       dan weet later niemand of je hem niet kon beantwoorden of niet hebt gezien.
@@ -527,7 +531,7 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden, vra
               is een gemiddelde terug te rekenen naar wie wat invulde.
             </p>
           </Waarom>
-          <Formulier afspraken={[]} bestaand={eigen} naam={naam} bezig={bezig} bewaren={bewaren} set={set} />
+          <Formulier afspraken={[]} bestaand={eigen} naam={naam} bezig={bezig} bewaren={bewaren} set={set} melding={melding} />
         </>
         : <p className="tc-wacht">Deze ronde is gesloten en je hebt hem niet ingevuld.</p>)}
 

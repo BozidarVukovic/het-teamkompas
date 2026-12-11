@@ -106,6 +106,23 @@ export function isCompleet(antwoord, set) {
  * Draait in de client voordat er iets naar Firestore gaat. De regels in
  * Firestore bewaken wie er mag schrijven; dit bewaakt wat er in staat.
  */
+/**
+ * Een antwoord zoals het de opslag in mag.
+ *
+ * De naam gaat er alleen in als hij erbij mag staan. Het scherm heeft de naam
+ * altijd bij de hand -- hij staat in het profiel -- en stuurde hem daarom ook
+ * mee als het vinkje uitstond. valideerAntwoord weigerde dat terecht, maar het
+ * scherm liet die melding bovenaan zien, boven negen vragen: wie onderaan op
+ * opslaan drukte zag niets gebeuren en dacht dat hij klaar was. Zijn antwoord
+ * kwam nooit aan.
+ *
+ * Daarom wordt de naam hier weggelaten en niet bij de knop. Eén plek, en een
+ * test eromheen.
+ */
+export function antwoordVoorOpslag({ scores, open = "", naamErbij = false, naam = "" } = {}) {
+  return { scores, open, naamErbij: naamErbij === true, naam: naamErbij === true ? naam : "" };
+}
+
 export function valideerAntwoord(antwoord, set) {
   const toegestaan = idsVan(set);
   if (!antwoord || typeof antwoord !== "object") throw new Error("Dit antwoord is niet geldig.");

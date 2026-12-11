@@ -2439,6 +2439,12 @@ details.to-nadag > summary:focus-visible {
   line-height: 1.55;
 }
 
+.tc-melding {
+  /* Bij de opslaanknop, niet bovenaan het scherm: wie onder negen vragen op
+     opslaan drukt, moet daar lezen of het gelukt is. */
+  margin: 12px 0 0;
+}
+
 .tc-knoppen {
   display: flex;
   flex-wrap: wrap;

@@ -71,6 +71,12 @@ export default function Inloggen() {
   const [email, setEmail] = useState("");
   const [bezig, setBezig] = useState(false);
   const [verstuurd, setVerstuurd] = useState(false);
+  // Of dit scherm nog om een e-mailadres vraagt. Dit stond op `!email`, en dat
+  // leest live mee: bij de eerste letter die iemand typte verdween het
+  // invoerveld onder zijn handen vandaan, en bleef die ene letter als adres
+  // staan. Daarna werkte geen enkele code meer. Het hangt nu aan hoe je
+  // binnenkomt en niet aan wat er al is ingetypt.
+  const [vraagtAdres, setVraagtAdres] = useState(false);
   const [fout, setFout] = useState("");
   const [vraagEmail, setVraagEmail] = useState(false);
   const [afhandelen, setAfhandelen] = useState(false);
@@ -137,6 +143,7 @@ export default function Inloggen() {
     try {
       await stuurInloglink(email);
       setVerstuurd(true);
+      setVraagtAdres(false);
     } catch (err) {
       setFout(
         err && err.code === "auth/invalid-email"
@@ -227,7 +234,10 @@ export default function Inloggen() {
           : "Vul je e-mailadres in, dan ontvang je een inloglink. Een wachtwoord heb je niet nodig."}
       </p>
 
-      {fout && <div className="tk-melding tk-melding-fout">{fout}</div>}
+      {/* Op het codescherm staat de fout bij de knop en niet hier: de knop
+          staat onderaan een lange kaart, en een melding bovenin ziet niemand
+          die daar net op heeft gedrukt. */}
+      {fout && !verstuurd && <div className="tk-melding tk-melding-fout">{fout}</div>}
 
       {/* Face ID staat boven het formulier, want wie hier een sleutel heeft
           hoort zijn mail niet meer nodig te hebben. Het formulier blijft
@@ -265,11 +275,11 @@ export default function Inloggen() {
 
       {verstuurd ? (
         <div className="tk-kaart">
-          <h2>{email ? "Kijk in je mail" : "Vul je code in"}</h2>
+          <h2>{vraagtAdres ? "Vul je code in" : "Kijk in je mail"}</h2>
           <p>
-            {email
-              ? <>We hebben een mail gestuurd naar <strong>{email}</strong>. Klik op de link, of vul hieronder de code uit die mail in.</>
-              : "Vul het adres in waar de mail naartoe ging, en de zes cijfers die erin staan."}
+            {vraagtAdres
+              ? "Vul het adres in waar de mail naartoe ging, en de zes cijfers die erin staan."
+              : <>We hebben een mail gestuurd naar <strong>{email}</strong>. Klik op de link, of vul hieronder de code uit die mail in.</>}
           </p>
           <p style={{ marginBottom: 12 }}>
             <strong>Niets ontvangen?</strong> Kijk bij ongewenste berichten of spam. De eerste mail
@@ -303,7 +313,7 @@ export default function Inloggen() {
             }}
             style={{ marginBottom: 14 }}
           >
-            {!email && (
+            {vraagtAdres && (
               <>
                 <label className="tk-label" htmlFor="tk-codemail">E-mailadres</label>
                 <input
@@ -319,7 +329,7 @@ export default function Inloggen() {
               </>
             )}
             <label className="tk-label" htmlFor="tk-inlogcode">
-              {email ? "Of vul de code uit de mail in" : "De code uit de mail"}
+              {vraagtAdres ? "De code uit de mail" : "Of vul de code uit de mail in"}
             </label>
             <p className="tk-fijn" style={{ margin: "0 0 8px" }}>
               Handig als je deze omgeving vanaf je beginscherm opent of je mail op een ander
@@ -340,19 +350,20 @@ export default function Inloggen() {
               <button
                 type="submit"
                 className="tk-knop tk-knop-klein"
-                disabled={codeBezig || inlogcode.replace(/\D/g, "").length !== 6}
+                disabled={codeBezig || !email.trim() || inlogcode.replace(/\D/g, "").length !== 6}
               >
                 {codeBezig ? "Bezig..." : "Inloggen"}
               </button>
             </div>
+            {fout && <div className="tk-melding tk-melding-fout" style={{ marginTop: 12 }}>{fout}</div>}
           </form>
 
           <button
             type="button"
             className="tk-knop tk-knop-rand tk-knop-klein"
-            onClick={() => setVerstuurd(false)}
+            onClick={() => { setVerstuurd(false); setVraagtAdres(false); }}
           >
-            {email ? "Ander adres gebruiken" : "Toch een mail aanvragen"}
+            {vraagtAdres ? "Toch een mail aanvragen" : "Ander adres gebruiken"}
           </button>
         </div>
       ) : (
@@ -381,7 +392,7 @@ export default function Inloggen() {
             type="button"
             className="tk-tekstknop"
             style={{ marginTop: 14 }}
-            onClick={() => setVerstuurd(true)}
+            onClick={() => { setVraagtAdres(!email); setVerstuurd(true); }}
           >
             Ik heb al een code uit een eerdere mail
           </button>
