@@ -608,7 +608,7 @@ export default function MijnTeam() {
           teamnaam staat een regel lager. */}
       <h1 className="tk-kop">Mijn team</h1>
       <p className="tk-onderkop">
-        {actiefTeam.teamNaam ? `${actiefTeam.teamNaam} — ${onderkop}` : onderkop}
+        {actiefTeam.teamNaam ? `${actiefTeam.teamNaam}. ${onderkop}` : onderkop}
       </p>
 
       <Melding melding={profielMelding} onSluiten={wisProfielMelding} />
@@ -1092,8 +1092,8 @@ export default function MijnTeam() {
                   {toonStappen && (
                     <ol className="tk-fijn" style={{ margin: "6px 0 0", paddingLeft: 20, lineHeight: 1.8 }}>
                       <li>
-                        Gaat naar <span style={{ color: "var(--tk-teal)" }}>mijnteamkompas.nl/app</span> —
-                        via jouw link staat de code er meteen in
+                        Gaat naar <span style={{ color: "var(--tk-teal)" }}>mijnteamkompas.nl/app</span>.
+                        Via jouw link staat de code er meteen in
                       </li>
                       <li>
                         Vult een e-mailadres in en klikt op de inloglink in de mail; die belandt de eerste
