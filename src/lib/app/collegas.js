@@ -15,7 +15,45 @@
 
 import { doetMee } from "./teamrollen.js";
 
+/** Een naam zoals we hem vergelijken: zonder hoofdletters en dubbele spaties. */
+export function naamsleutel(naam) {
+  return String(naam || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+/**
+ * Hetzelfde mens, twee keer in de lijst.
+ *
+ * Een facilitator zet de Insights-rapporten van een team als toegevoegd
+ * profiel klaar, zodat er meteen advies te vragen is. Logt zo iemand later
+ * zelf in, dan staat hij er twee keer: als lid met een eigen account en als
+ * het profiel dat de facilitator invoerde. In het keuzescherm zag je dan twee
+ * keer dezelfde naam, zonder enig verschil ertussen.
+ *
+ * Het toegevoegde profiel blijft bestaan -- dat is met opzet, zie
+ * profiellidVoorstel.js: weggooien voordat de collega zijn voorstel heeft
+ * overgenomen, neemt het team zijn advies af. Maar in de lijst hoort het
+ * account voor te gaan: dat zijn de woorden van de persoon zelf, en het
+ * profiel is een afleiding die een ander maakte.
+ *
+ * We koppelen op naam, want er is niets beters: de koppeling die de
+ * facilitator legt wordt bij het profiel niet bewaard. Twee verschillende
+ * mensen met exact dezelfde naam in één team zou het dus misverstaan. Daarom
+ * staat het ook in het beheerscherm, met de naam erbij.
+ */
+export function dubbeleNamen({ leden = [], profielleden = [], eigenUid = null } = {}) {
+  const vanLeden = new Set(
+    (leden || [])
+      .filter((l) => l && l.uid && l.uid !== eigenUid && doetMee(l))
+      .map((l) => naamsleutel(l.naam))
+      .filter(Boolean)
+  );
+  return (profielleden || [])
+    .filter((pl) => pl && pl.id && vanLeden.has(naamsleutel(pl.naam)))
+    .map((pl) => pl.id);
+}
+
 export function collegasVan({ leden = [], gedeeld = {}, profielleden = [], eigenUid = null } = {}) {
+  const dubbel = new Set(dubbeleNamen({ leden, profielleden, eigenUid }));
   const echt = (leden || [])
     .filter((l) => l && l.uid && l.uid !== eigenUid && doetMee(l))
     .map((l) => ({
@@ -29,7 +67,7 @@ export function collegasVan({ leden = [], gedeeld = {}, profielleden = [], eigen
     }));
 
   const toegevoegd = (profielleden || [])
-    .filter((pl) => pl && pl.id)
+    .filter((pl) => pl && pl.id && !dubbel.has(pl.id))
     .map((pl) => ({
       uid: pl.id,
       sleutel: pl.id,

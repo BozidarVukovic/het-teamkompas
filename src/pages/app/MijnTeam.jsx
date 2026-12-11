@@ -54,6 +54,7 @@ import Teamafspraken from "../../components/app/Teamafspraken";
 import VolgendeStap from "../../components/app/VolgendeStap";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
+import { dubbeleNamen } from "../../lib/app/collegas";
 
 /**
  * Wat iemand met dit team deelde.
@@ -297,7 +298,13 @@ export default function MijnTeam() {
     return `${Hun} kan daarna geen mensen meer uitnodigen en geen profielen meer toevoegen, en blijft gewoon lid van het team. Je kunt ${hun} later weer beheerder maken.`;
   };
 
-  const profielleden = teamOverzicht.profielleden || [];
+  const profielleden = useMemo(() => teamOverzicht.profielleden || [], [teamOverzicht.profielleden]);
+  // Profielen die een naamgenoot onder de teamleden hebben. Die vallen uit de
+  // advieslijst, dus hier hoort te staan welke dat zijn.
+  const dubbelOpNaam = useMemo(
+    () => dubbeleNamen({ leden, profielleden }),
+    [leden, profielleden]
+  );
 
   const wisselPaneel = (welke) => {
     setPaneel((p) => (p === welke ? null : welke));
@@ -701,6 +708,11 @@ export default function MijnTeam() {
 
           {profielleden.map((pl) => {
             const sleutel = `profiel-${pl.id}`;
+            // Dit profiel en een teamlid dragen dezelfde naam. De advieslijst
+            // laat er dan één zien -- het eigen account -- maar dat hoort hier
+            // te staan, want anders is een profiel stilletjes verdwenen. Zie
+            // dubbeleNamen in collegas.js.
+            const naamgenoot = dubbelOpNaam.includes(pl.id);
             return (
               <Persoon
                 key={sleutel}
@@ -718,6 +730,7 @@ export default function MijnTeam() {
                   // ene rij er anders uitziet. Een leeg vlak is geen antwoord.
                   kleurenOmTeDelen(pl.insights) ? null : "geen profiel ingelezen",
                   `toegevoegd door ${pl.toegevoegdDoorNaam || "een beheerder"}`,
+                  naamgenoot ? "staat niet in de advieslijst" : null,
                 ]
                   .filter(Boolean)
                   .join(" · ")}
@@ -728,6 +741,15 @@ export default function MijnTeam() {
                   setTekstBijProfiel(null);
                 }}
               >
+                {naamgenoot && <p className="tk-fijn">
+                  <strong>Er is ook een teamlid dat {pl.naam} heet.</strong> Het team ziet bij
+                  Samenwerken alleen dat account en niet dit profiel: wat iemand zelf invult gaat
+                  voor op een profiel dat een ander invoerde. Heeft {voornaam(pl.naam, "die collega")} het
+                  voorstel overgenomen, dan kun je dit profiel hieronder verwijderen. Gaat het om
+                  twee verschillende mensen, geef dit profiel dan een naam waaraan je ze uit elkaar
+                  houdt.
+                </p>}
+
                 <div className="tk-knoppen">
                   <Link
                     className="tk-knop tk-knop-klein"

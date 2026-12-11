@@ -6,7 +6,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { collegasVan, collegaInEenZin, onderscheidendeZinnen } from "../src/lib/app/collegas.js";
+import {
+  collegasVan, collegaInEenZin, onderscheidendeZinnen, dubbeleNamen, naamsleutel,
+} from "../src/lib/app/collegas.js";
 
 const LEDEN = [
   { uid: "u1", naam: "Bozidar", rol: "beheerder" },
@@ -197,4 +199,64 @@ test("een lijst van een blijft leeg; er is niets om van te verschillen", () => {
 test("een lege lijst geeft een lege lijst", () => {
   assert.deepEqual(onderscheidendeZinnen(), []);
   assert.deepEqual(onderscheidendeZinnen([]), []);
+});
+
+/* ── hetzelfde mens, twee keer ─────────────────────────────────── */
+
+// De facilitator zet de Insights-rapporten klaar als toegevoegd profiel. Logt
+// die collega later zelf in, dan staat hij er twee keer -- en in het
+// keuzescherm zag je twee keer dezelfde naam zonder verschil ertussen.
+
+const DENNIS_LID = { uid: "u9", naam: "Dennis Gordon" };
+const DENNIS_PROFIEL = { id: "p9", naam: "Dennis Gordon", kenmerken: [1, 2] };
+
+test("een toegevoegd profiel met de naam van een teamlid valt weg", () => {
+  const lijst = collegasVan({
+    leden: [...LEDEN, DENNIS_LID],
+    profielleden: [DENNIS_PROFIEL],
+    eigenUid: "u1",
+  });
+  const dennissen = lijst.filter((c) => c.naam === "Dennis Gordon");
+  assert.equal(dennissen.length, 1);
+  assert.equal(dennissen[0].doorBeheerder, false, "het eigen account gaat voor");
+});
+
+test("verschil in hoofdletters en spaties telt niet mee", () => {
+  const lijst = collegasVan({
+    leden: [...LEDEN, DENNIS_LID],
+    profielleden: [{ id: "p9", naam: "  dennis  gordon " }],
+    eigenUid: "u1",
+  });
+  assert.equal(lijst.filter((c) => naamsleutel(c.naam) === "dennis gordon").length, 1);
+});
+
+test("een profiel zonder teamlid met die naam blijft gewoon staan", () => {
+  const lijst = collegasVan({
+    leden: LEDEN,
+    profielleden: [DENNIS_PROFIEL],
+    eigenUid: "u1",
+  });
+  assert.equal(lijst.filter((c) => c.naam === "Dennis Gordon").length, 1);
+  assert.equal(lijst.find((c) => c.naam === "Dennis Gordon").doorBeheerder, true);
+});
+
+test("je eigen profiel telt niet als teamlid met die naam", () => {
+  // Jezelf zie je niet in de lijst, dus jouw naam mag een toegevoegd profiel
+  // niet wegdrukken -- anders verdwijnt de naamgenoot van de kijker.
+  const lijst = collegasVan({
+    leden: [{ uid: "u1", naam: "Dennis Gordon", rol: "beheerder" }],
+    profielleden: [DENNIS_PROFIEL],
+    eigenUid: "u1",
+  });
+  assert.equal(lijst.length, 1);
+  assert.equal(lijst[0].doorBeheerder, true);
+});
+
+test("dubbeleNamen noemt de profielen die wegvallen", () => {
+  assert.deepEqual(
+    dubbeleNamen({ leden: [...LEDEN, DENNIS_LID], profielleden: [DENNIS_PROFIEL], eigenUid: "u1" }),
+    ["p9"]
+  );
+  assert.deepEqual(dubbeleNamen({ leden: LEDEN, profielleden: [DENNIS_PROFIEL] }), []);
+  assert.deepEqual(dubbeleNamen(), []);
 });
