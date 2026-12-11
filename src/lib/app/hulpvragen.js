@@ -1,5 +1,10 @@
 // Vragen die de hulpchat niet kon beantwoorden.
 //
+// De hulpchat is weg; zie Feedback.jsx voor waarom. Er komen dus geen nieuwe
+// vragen meer bij. Wat er staat blijft leesbaar in Adviescijfers, want het is
+// de enige vastlegging van wat mensen werkelijk wilden weten -- en dat is bij
+// het schrijven van schermteksten nog altijd het nuttigste wat we hebben.
+//
 // Zonder deze lijst blijven we raden wat mensen typen. De bibliotheek in
 // hulpantwoorden.js dekt wat wíj konden bedenken; wat er werkelijk gevraagd
 // wordt, weet alleen een gebruiker. Elke misser is een antwoord dat er nog
@@ -14,35 +19,10 @@
 // Mislukken mag. Een hulpchat die een foutmelding geeft omdat het loggen niet
 // lukte, is erger dan een verloren regel in onze lijst.
 
-import { addDoc, collection, getDocs, limit, orderBy, query, serverTimestamp } from "firebase/firestore";
+import { collection, getDocs, limit, orderBy, query } from "firebase/firestore";
 import { db } from "../firebase";
 
-/** Langer dan dit is geen vraag meer maar een verhaal; we knippen het af. */
-export const MAX_VRAAG = 300;
-
 const hulpvragenCol = () => collection(db, "hulpvragen");
-
-/**
- * Een onbeantwoorde vraag vastleggen.
- *
- * `gevonden` is wat de chat als dichtstbijzijnde zag ("bedoel-je" of
- * "onbekend"), zodat we achteraf verschil zien tussen een vraag die er net
- * naast zat en een onderwerp dat we helemaal missen.
- */
-export async function meldOnbeantwoord({ vraag, scherm = "", gevonden = "" }) {
-  const schoon = String(vraag || "").trim().slice(0, MAX_VRAAG);
-  if (!schoon) return;
-  try {
-    await addDoc(hulpvragenCol(), {
-      vraag: schoon,
-      scherm: String(scherm || "").slice(0, 40),
-      gevonden: String(gevonden || "").slice(0, 40),
-      aangemaaktOp: serverTimestamp(),
-    });
-  } catch {
-    // Stil. Zie de kop van dit bestand.
-  }
-}
 
 /** De laatste onbeantwoorde vragen. Alleen de makers mogen deze lijst ophalen. */
 export async function haalHulpvragen(hoeveel = 200) {

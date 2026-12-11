@@ -7,20 +7,8 @@
 // niet bij elke aanroeper apart: een foutmelding is precies het moment waarop
 // iemand niet weet wat hij nu moet, en er is geen scherm waar dat niet geldt.
 
-import { useEffect } from "react";
-import { toonMelding } from "../../lib/app/hulpchatTrigger";
-
 export default function Melding({ melding, onSluiten = null }) {
   const inhoudVoor = typeof melding === "string" ? { soort: "goed", tekst: melding } : (melding || {});
-  const isFout = inhoudVoor.soort === "fout" && Boolean(inhoudVoor.tekst);
-
-  useEffect(() => {
-    if (!isFout) return;
-    toonMelding({
-      tekst: "Er ging iets mis. Zal ik vertellen wat je nu kunt doen?",
-      vraag: "Er gaat iets mis op mijn scherm, wat moet ik doen?",
-    });
-  }, [isFout, inhoudVoor.tekst]);
 
   if (!melding) return null;
 

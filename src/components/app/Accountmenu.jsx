@@ -104,6 +104,12 @@ export default function Accountmenu() {
           <Link className="tk-accountlink" to="/app/gegevens" onClick={() => zetOpen(false)}>
             Mijn gegevens
           </Link>
+          {/* Tussen de gegevens en uitloggen, en nergens anders. Een zwevende
+              knop op elk scherm vraagt de hele dag om aandacht; hier kom je
+              alleen als je iets wilt zeggen. */}
+          <Link className="tk-accountlink" to="/app/gegevens#feedback" onClick={() => zetOpen(false)}>
+            Vraag of feedback
+          </Link>
           <button type="button" className="tk-accountlink" onClick={logUit}>
             Uitloggen
           </button>

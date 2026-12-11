@@ -12,6 +12,7 @@ import { alsLeesbarePagina } from "../../lib/app/gegevensExport";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
 import Waarom from "../../components/app/Waarom";
+import Feedback from "../../components/app/Feedback";
 import { SECTIES } from "../../data/app/handleiding";
 
 export default function MijnGegevens() {
@@ -241,6 +242,8 @@ export default function MijnGegevens() {
           </p>
         </Waarom>
       </div>
+
+      <Feedback />
 
       <div className="tk-kaart">
         <h2>Alles verwijderen</h2>

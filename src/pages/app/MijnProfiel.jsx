@@ -19,7 +19,6 @@ import { BRONNEN, CATEGORIEEN, KENMERKEN } from "../../data/app/kenmerken";
 import { KLEUREN, insightsSamenvatting, kleur } from "../../lib/app/insights";
 import InsightsUpload from "../../components/app/InsightsUpload";
 import Voortgang from "../../components/app/Voortgang";
-import { meldPoging, meldPuntGeopend, toonMelding } from "../../lib/app/hulpchatTrigger";
 import { TE_DOEN, bepaalVoortgang, vraagtAandacht } from "../../lib/app/voortgang";
 import { gedeeldeNoemer, zichtbaarheidVan } from "../../lib/app/zichtbaarheid";
 import { telKenmerken, sleutelVan } from "../../lib/app/telling";
@@ -392,36 +391,8 @@ export default function MijnProfiel() {
     if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start" });
   };
 
-  // Kom je voor de tweede keer bij je punten zonder er een te openen, dan biedt
-  // de app één keer hulp aan. Hij opent niets uit zichzelf: er komt een vraag
-  // naast de knop te staan en pas als je die aanklikt gebeurt er iets.
-  const opslag = typeof window === "undefined" ? null : window.sessionStorage;
-
-  const telPoging = () => {
-    if (!voortgang.volgende || voortgang.van === 0) return;
-    if (meldPoging(opslag)) {
-      toonMelding({
-        tekst: "Zal ik je naar het eerste profielpunt brengen?",
-        vraag: "Waar ga ik verder?",
-      });
-    }
-  };
-
-  useEffect(() => {
-    telPoging();
-    // Eén keer bij binnenkomst; de volgende telling komt van "alle punten tonen".
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const openPuntMet = (id) => {
-    setOpenPunt((huidig) => {
-      const nieuw = huidig === id ? null : id;
-      if (nieuw) {
-        meldPuntGeopend(opslag);
-        toonMelding(null);
-      }
-      return nieuw;
-    });
+    setOpenPunt((huidig) => (huidig === id ? null : id));
   };
 
   // Kom je binnen op een stap ("nalopen wat nog open staat"), dan begint het
@@ -435,7 +406,6 @@ export default function MijnProfiel() {
     zoekParams.delete("doen");
     setZoekParams(zoekParams, { replace: true });
     naarDePunten();
-    telPoging();
   };
 
   /* --------------------------------------------------------------- acties */

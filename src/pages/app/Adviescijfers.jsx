@@ -147,16 +147,16 @@ export default function Adviescijfers() {
         </>}
       </div>
 
-      {/* Elke regel hier is een antwoord dat nog niet in hulpantwoorden.js
-          staat. Staat er een vraag twee keer, dan is dat geen uitschieter maar
-          een gat. */}
+      {/* De hulpchat is weg, dus deze lijst groeit niet meer. Hij blijft staan
+          omdat het de enige vastlegging is van wat mensen werkelijk wilden
+          weten -- en dat is bij het schrijven van schermteksten nog altijd het
+          nuttigste wat we hebben. */}
       <div className="tk-kaart">
-        <h2>Wat de hulpchat niet wist</h2>
+        <h2>Wat mensen aan de hulpchat vroegen</h2>
         {!gemist && <p className="tk-fijn" style={{ marginBottom: 0 }}>Even laden...</p>}
         {gemist && gemist.length === 0 && (
           <p style={{ marginBottom: 0 }}>
-            Nog geen onbeantwoorde vragen. Elke vraag die binnenkomt en geen antwoord krijgt,
-            komt hier te staan, zonder naam erbij.
+            Geen vragen vastgelegd. De hulpchat is weg, dus er komen er ook geen meer bij.
           </p>
         )}
         {gemist && gemist.length > 0 && <>

@@ -1,10 +1,10 @@
 // Van een getypte zin naar het onderwerp dat erbij hoort.
 //
-// Twee plekken in de app doen hetzelfde kunstje. De hulpchat zoekt bij een
-// vraag het antwoord dat erover gaat; de adviseur zoekt bij "ik moet steeds
-// achter afspraken aan" de situatie die erbij past. Dat is één probleem, en
-// het hoort op één plek te staan -- twee zoekers die uit elkaar lopen is de
-// zekerste manier om de ene wel en de andere niet te laten werken.
+// De adviseur zoekt bij "ik moet steeds achter afspraken aan" de situatie die
+// erbij past. De hulpchat deed hetzelfde met vragen; die is weg, maar de zoeker
+// staat nog los van wie hem gebruikt. Dat blijft zo: twee zoekers die uit
+// elkaar lopen is de zekerste manier om de ene wel en de andere niet te laten
+// werken.
 //
 // Hoe het werkt, in het kort:
 //
