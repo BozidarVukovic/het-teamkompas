@@ -19,7 +19,9 @@ import {
   haalHandleidingvoorstellen,
   haalVoorstellen,
 } from "../../lib/app/voorstellen";
-import { bewaarProfiellid, pasProfiellidAan, verwijderProfiellid } from "../../lib/app/opslag";
+import {
+  bewaarProfiellid, koppelProfiellidAan, pasProfiellidAan, verwijderProfiellid,
+} from "../../lib/app/opslag";
 import { sectiesAlsLijst } from "../../lib/app/gedeeldeKopie";
 import {
   boodschapNaKlaarzetten,
@@ -742,12 +744,19 @@ export default function MijnTeam() {
                 }}
               >
                 {naamgenoot && <p className="tk-fijn">
-                  <strong>Er is ook een teamlid dat {pl.naam} heet.</strong> Het team ziet bij
-                  Samenwerken alleen dat account en niet dit profiel: wat iemand zelf invult gaat
-                  voor op een profiel dat een ander invoerde. Heeft {voornaam(pl.naam, "die collega")} het
-                  voorstel overgenomen, dan kun je dit profiel hieronder verwijderen. Gaat het om
-                  twee verschillende mensen, geef dit profiel dan een naam waaraan je ze uit elkaar
-                  houdt.
+                  {pl.voorgesteldAan ? <>
+                    <strong>Dit profiel is klaargezet voor een teamlid met een eigen account.</strong>{" "}
+                    Het team ziet bij Samenwerken dat account en niet dit profiel: wat iemand zelf
+                    invult gaat voor op een profiel dat een ander invoerde. Is het voorstel
+                    overgenomen, dan kun je dit profiel hieronder verwijderen.
+                  </> : <>
+                    <strong>Er is ook een teamlid dat {pl.naam} heet.</strong> Het team ziet bij
+                    Samenwerken alleen dat account en niet dit profiel: wat iemand zelf invult gaat
+                    voor op een profiel dat een ander invoerde. Heeft {voornaam(pl.naam, "die collega")}{" "}
+                    het voorstel overgenomen, dan kun je dit profiel hieronder verwijderen. Gaat het
+                    om twee verschillende mensen, zet het dan hierboven klaar voor de juiste
+                    collega, of geef dit profiel een naam waaraan je ze uit elkaar houdt.
+                  </>}
                 </p>}
 
                 <div className="tk-knoppen">
@@ -902,10 +911,21 @@ export default function MijnTeam() {
                                       [ontvanger.uid]: { uid: ontvanger.uid, secties: uit.secties },
                                     }));
                                   }
+                                  // Ook op het profiel zelf, zodat de lijst
+                                  // met collega's weet dat dit profiel en dat
+                                  // account dezelfde persoon zijn. Zie
+                                  // dubbeleNamen in collegas.js.
+                                  await koppelProfiellidAan({
+                                    orgId: actiefTeam.orgId,
+                                    teamId: actiefTeam.teamId,
+                                    id: pl.id,
+                                    uid: ontvanger.uid,
+                                  });
                                   setVoorstellen((v) => ({
                                     ...v,
                                     [ontvanger.uid]: { uid: ontvanger.uid },
                                   }));
+                                  await herlaadTeam();
                                   setKoppelBijProfiel(null);
                                   setKoppelUid("");
                                 },

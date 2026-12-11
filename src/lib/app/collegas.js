@@ -35,20 +35,27 @@ export function naamsleutel(naam) {
  * account voor te gaan: dat zijn de woorden van de persoon zelf, en het
  * profiel is een afleiding die een ander maakte.
  *
- * We koppelen op naam, want er is niets beters: de koppeling die de
- * facilitator legt wordt bij het profiel niet bewaard. Twee verschillende
- * mensen met exact dezelfde naam in één team zou het dus misverstaan. Daarom
- * staat het ook in het beheerscherm, met de naam erbij.
+ * Eerst op `voorgesteldAan`: de uid die de facilitator aanwees toen hij het
+ * profiel als voorstel klaarzette. Dat is het echte antwoord en het kan niet
+ * misgaan. Profielen van vóór dat veld, en profielen die nooit zijn
+ * klaargezet, vallen terug op de naam. Twee verschillende mensen die precies
+ * hetzelfde heten zou die terugval misverstaan, en daarom staat het ook in het
+ * beheerscherm, met de naam erbij.
  */
 export function dubbeleNamen({ leden = [], profielleden = [], eigenUid = null } = {}) {
-  const vanLeden = new Set(
-    (leden || [])
-      .filter((l) => l && l.uid && l.uid !== eigenUid && doetMee(l))
-      .map((l) => naamsleutel(l.naam))
-      .filter(Boolean)
-  );
+  const meedoende = (leden || []).filter((l) => l && l.uid && l.uid !== eigenUid && doetMee(l));
+  const uids = new Set(meedoende.map((l) => l.uid));
+  const namen = new Set(meedoende.map((l) => naamsleutel(l.naam)).filter(Boolean));
+
   return (profielleden || [])
-    .filter((pl) => pl && pl.id && vanLeden.has(naamsleutel(pl.naam)))
+    .filter((pl) => {
+      if (!pl || !pl.id) return false;
+      // Is het profiel aan iemand gekoppeld, dan telt alleen die koppeling.
+      // Een profiel dat voor een ander is klaargezet, hoort niet weg te vallen
+      // omdat het toevallig een naamgenoot heeft.
+      if (pl.voorgesteldAan) return uids.has(pl.voorgesteldAan);
+      return namen.has(naamsleutel(pl.naam));
+    })
     .map((pl) => pl.id);
 }
 

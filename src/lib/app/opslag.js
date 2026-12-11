@@ -717,6 +717,27 @@ export async function pasProfiellidAan({ orgId, teamId, id, naam, functie }) {
   });
 }
 
+/**
+ * Vastleggen bij wie dit toegevoegde profiel hoort.
+ *
+ * De facilitator wijst bij het klaarzetten aan wie het voorstel krijgt. Dat
+ * ging naar het voorstel en nergens anders heen, dus wist het profiel zelf
+ * niet bij wie het hoorde -- en stond die collega bij Samenwerken twee keer,
+ * één keer als account en één keer als profiel. Op naam koppelen is de
+ * terugval en gaat mis bij twee mensen die hetzelfde heten; dit is het echte
+ * antwoord.
+ *
+ * Het blijft staan als de collega het voorstel afwijst. Dat is geen fout: het
+ * profiel hoort dan nog steeds bij hem, het is alleen niet overgenomen, en de
+ * lijst hoort hem niet alsnog dubbel te tonen.
+ */
+export async function koppelProfiellidAan({ orgId, teamId, id, uid }) {
+  await updateDoc(profiellidRef(orgId, teamId, id), {
+    voorgesteldAan: uid,
+    bijgewerktOp: serverTimestamp(),
+  });
+}
+
 export async function verwijderProfiellid({ orgId, teamId, id }) {
   await deleteDoc(profiellidRef(orgId, teamId, id));
 }

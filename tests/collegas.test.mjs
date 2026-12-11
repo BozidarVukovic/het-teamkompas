@@ -260,3 +260,48 @@ test("dubbeleNamen noemt de profielen die wegvallen", () => {
   assert.deepEqual(dubbeleNamen({ leden: LEDEN, profielleden: [DENNIS_PROFIEL] }), []);
   assert.deepEqual(dubbeleNamen(), []);
 });
+
+/* ── de koppeling die de facilitator legt ──────────────────────── */
+
+// Bij "klaarzetten als voorstel" wijst de facilitator aan bij wie een profiel
+// hoort. Die uid staat sindsdien op het profiel, en dan hoeft er niet meer op
+// naam geraden te worden.
+
+test("een gekoppeld profiel valt weg, ook met een andere naam erop", () => {
+  // Een tikfout in de naam, of een profiel dat nog "Dennis G." heet.
+  const lijst = collegasVan({
+    leden: [...LEDEN, DENNIS_LID],
+    profielleden: [{ id: "p9", naam: "D. Gordon", voorgesteldAan: "u9" }],
+    eigenUid: "u1",
+  });
+  assert.equal(lijst.some((c) => c.sleutel === "p9"), false);
+});
+
+test("een gekoppeld profiel blijft staan als de ontvanger geen lid meer is", () => {
+  // Iemand is uit het team vertrokken; zijn profiel is het enige wat er nog
+  // over hem bekend is en hoort niet mee te verdwijnen.
+  const lijst = collegasVan({
+    leden: LEDEN,
+    profielleden: [{ id: "p9", naam: "Dennis Gordon", voorgesteldAan: "weg" }],
+    eigenUid: "u1",
+  });
+  assert.equal(lijst.some((c) => c.sleutel === "p9"), true);
+});
+
+test("een koppeling aan iemand anders wint van een toevallige naamgenoot", () => {
+  // Twee mensen die Dennis Gordon heten: het lid, en een profiel dat voor Aad
+  // is klaargezet. Op naam zou dit profiel wegvallen; dat is fout.
+  const lijst = collegasVan({
+    leden: [...LEDEN, DENNIS_LID],
+    profielleden: [{ id: "p9", naam: "Dennis Gordon", voorgesteldAan: "u3" }],
+    eigenUid: "u1",
+  });
+  assert.equal(lijst.some((c) => c.sleutel === "p9"), false, "u3 is Aad en die doet mee");
+
+  const anders = collegasVan({
+    leden: [...LEDEN, DENNIS_LID],
+    profielleden: [{ id: "p9", naam: "Dennis Gordon", voorgesteldAan: "onbekend" }],
+    eigenUid: "u1",
+  });
+  assert.equal(anders.some((c) => c.sleutel === "p9"), true, "voor niemand in dit team");
+});
