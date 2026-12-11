@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   kanKlaarzetten, voorstelUitProfiellid, mogelijkeOntvangers, boodschapNaKlaarzetten,
+  stelKoppelingenVoor,
 } from '../src/lib/app/profiellidVoorstel.js';
 import { schoonVoorstel } from '../src/lib/app/voorstelOpschonen.js';
 
@@ -103,4 +104,81 @@ test('de melding zegt dat het profiel voorlopig blijft staan', () => {
   assert.ok(met.includes('verwijderen'));
   assert.ok(met.includes('handleiding'), 'bij eigen woorden hoort dat erbij te staan');
   assert.ok(!boodschapNaKlaarzetten('Dennis', 0).includes('handleiding'));
+});
+
+/* ── alles in één keer voorstellen ─────────────────────────────── */
+
+// Deze functie koppelt niets, hij stelt voor. Wat eruit komt staat op het
+// scherm voordat er iets gebeurt, want koppelen op naam kan misgaan.
+
+const MET_KLEUR = { insights: { voorkeurskleur: 'blauw' } };
+
+test('een profiel vindt het teamlid dat zo heet', () => {
+  const { paren, zonder } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: 'Dennis Gordon', ...MET_KLEUR }],
+    leden: [{ uid: 'u1', naam: 'Dennis Gordon' }, { uid: 'u2', naam: 'Nikki' }],
+  });
+  assert.equal(paren.length, 1);
+  assert.equal(paren[0].ontvanger.uid, 'u1');
+  assert.deepEqual(zonder, []);
+});
+
+test('hoofdletters en spaties maken niet uit', () => {
+  const { paren } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: '  dennis  gordon ', ...MET_KLEUR }],
+    leden: [{ uid: 'u1', naam: 'Dennis Gordon' }],
+  });
+  assert.equal(paren.length, 1);
+});
+
+test('zonder naamgenoot met een account blijft het profiel liggen', () => {
+  const { paren, zonder } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: 'Irene', ...MET_KLEUR }],
+    leden: [{ uid: 'u1', naam: 'Dennis Gordon' }],
+  });
+  assert.deepEqual(paren, []);
+  assert.equal(zonder.length, 1);
+  assert.match(zonder[0].reden, /Geen teamlid met deze naam/);
+});
+
+test('twee naamgenoten: kiezen doet de mens, niet de knop', () => {
+  const { paren, zonder } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: 'Jan', ...MET_KLEUR }],
+    leden: [{ uid: 'u1', naam: 'Jan' }, { uid: 'u2', naam: 'Jan' }],
+  });
+  assert.deepEqual(paren, []);
+  assert.match(zonder[0].reden, /Twee teamleden heten zo/);
+});
+
+test('zonder voorkeurskleur valt er niets klaar te zetten', () => {
+  const { paren, zonder } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: 'Dennis Gordon' }],
+    leden: [{ uid: 'u1', naam: 'Dennis Gordon' }],
+  });
+  assert.deepEqual(paren, []);
+  assert.match(zonder[0].reden, /voorkeurskleur/);
+});
+
+test('wat al klaargezet is blijft met rust', () => {
+  // Opnieuw klaarzetten zou het voorstel overschrijven terwijl de collega er
+  // misschien al mee bezig is.
+  const { paren, zonder } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: 'Dennis Gordon', voorgesteldAan: 'u1', ...MET_KLEUR }],
+    leden: [{ uid: 'u1', naam: 'Dennis Gordon' }],
+  });
+  assert.deepEqual(paren, []);
+  assert.deepEqual(zonder, []);
+});
+
+test('een begeleider krijgt geen voorstel', () => {
+  const { paren, zonder } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: 'Bozidar', ...MET_KLEUR }],
+    leden: [{ uid: 'u1', naam: 'Bozidar', rol: 'begeleider' }],
+  });
+  assert.deepEqual(paren, []);
+  assert.equal(zonder.length, 1);
+});
+
+test('niets in, niets uit', () => {
+  assert.deepEqual(stelKoppelingenVoor(), { paren: [], zonder: [] });
 });

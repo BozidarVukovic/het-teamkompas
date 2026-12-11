@@ -101,3 +101,68 @@ export function boodschapNaKlaarzetten(naam, aantalSecties) {
   return `Klaargezet voor ${wie}.${woorden} Zodra ${wie} het heeft overgenomen, kun je dit `
     + "toegevoegde profiel verwijderen; tot die tijd blijft het advies erop werken.";
 }
+
+/* ═══════════════════════════════════ alles in één keer klaarzetten
+
+   Negen profielen één voor één koppelen is negen keer hetzelfde doen: kaart
+   openklappen, teamlid kiezen, klaarzetten. Dat moest voor de introductie bij
+   een team van negen af zijn, en werk dat je vergeet is werk dat niet gebeurt
+   -- dan logt het team in op een leeg profiel.
+
+   Het koppelen gaat op naam, en dat kan misgaan: twee mensen die hetzelfde
+   heten, of een profiel dat "D. Gordon" heet terwijl het account "Dennis
+   Gordon" is. Daarom koppelt deze functie niets, hij stelt alleen voor. Wat
+   hij voorstelt staat op het scherm voordat er iets gebeurt, en wat hij niet
+   kan thuisbrengen staat er apart bij. */
+
+import { naamsleutel } from "./collegas.js";
+
+/**
+ * Welke profielen bij welk teamlid horen, en welke niet.
+ *
+ * @returns {{paren: Array, zonder: Array}} paren is [{profiel, ontvanger}];
+ *   zonder is [{profiel, reden}] -- een profiel zonder voorkeurskleur, zonder
+ *   naamgenoot met een account, of met meer dan één naamgenoot.
+ */
+export function stelKoppelingenVoor({ profielleden = [], leden = [], begeleiderRol = "begeleider" } = {}) {
+  const ontvangers = mogelijkeOntvangers(leden, begeleiderRol);
+  const perNaam = new Map();
+  ontvangers.forEach((o) => {
+    const sleutel = naamsleutel(o.naam);
+    if (!sleutel) return;
+    perNaam.set(sleutel, perNaam.has(sleutel) ? null : o);
+  });
+
+  const paren = [];
+  const zonder = [];
+
+  (profielleden || []).forEach((pl) => {
+    if (!pl || !pl.id) return;
+    // Al klaargezet: dan is er niets meer te doen, en nog een keer zou het
+    // voorstel van de collega overschrijven terwijl hij er misschien al mee
+    // bezig is.
+    if (pl.voorgesteldAan) return;
+
+    const kan = kanKlaarzetten(pl);
+    if (!kan.kan) {
+      zonder.push({ profiel: pl, reden: "Geen voorkeurskleur bewaard bij dit profiel." });
+      return;
+    }
+
+    const sleutel = naamsleutel(pl.naam);
+    if (!sleutel || !perNaam.has(sleutel)) {
+      zonder.push({ profiel: pl, reden: "Geen teamlid met deze naam en een eigen account." });
+      return;
+    }
+
+    const ontvanger = perNaam.get(sleutel);
+    if (!ontvanger) {
+      zonder.push({ profiel: pl, reden: "Twee teamleden heten zo; kies zelf bij wie dit hoort." });
+      return;
+    }
+
+    paren.push({ profiel: pl, ontvanger });
+  });
+
+  return { paren, zonder };
+}

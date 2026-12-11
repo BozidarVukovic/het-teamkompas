@@ -27,6 +27,7 @@ import {
   boodschapNaKlaarzetten,
   kanKlaarzetten,
   mogelijkeOntvangers,
+  stelKoppelingenVoor,
   voorstelUitProfiellid,
 } from "../../lib/app/profiellidVoorstel";
 import {
@@ -307,6 +308,70 @@ export default function MijnTeam() {
     () => dubbeleNamen({ leden, profielleden }),
     [leden, profielleden]
   );
+
+  const [allesOpen, setAllesOpen] = useState(false);
+  const koppelvoorstel = useMemo(
+    () => stelKoppelingenVoor({ profielleden, leden, begeleiderRol: BEGELEIDER }),
+    [profielleden, leden]
+  );
+
+  /**
+   * Alle voorgestelde koppelingen in één keer klaarzetten.
+   *
+   * Eén voor één en niet met Promise.all: gaat er halverwege iets mis, dan
+   * staat wat er al is gelukt er gewoon, en zegt de melding hoeveel. Een
+   * batch die in zijn geheel terugdraait zou de beheerder dwingen opnieuw te
+   * beginnen voor een fout bij het laatste profiel.
+   */
+  const zetAllesKlaar = async () => {
+    const paren = koppelvoorstel.paren;
+    if (paren.length === 0 || !actiefTeam) return;
+    let gelukt = 0;
+    const mislukt = [];
+    await voerProfielUit(
+      "de profielen klaarzetten",
+      async () => {
+        for (const { profiel, ontvanger } of paren) {
+          const uit = voorstelUitProfiellid(profiel);
+          if (!uit) { mislukt.push(profiel.naam); continue; }
+          try {
+            await bewaarVoorstel({
+              orgId: actiefTeam.orgId,
+              teamId: actiefTeam.teamId,
+              uid: ontvanger.uid,
+              vanUid: gebruiker.uid,
+              vanNaam: naam,
+              voorstel: uit.voorstel,
+            });
+            if (Object.keys(uit.secties).length > 0) {
+              await bewaarHandleidingvoorstel({
+                orgId: actiefTeam.orgId,
+                teamId: actiefTeam.teamId,
+                uid: ontvanger.uid,
+                vanUid: gebruiker.uid,
+                vanNaam: naam,
+                secties: uit.secties,
+              });
+            }
+            await koppelProfiellidAan({
+              orgId: actiefTeam.orgId,
+              teamId: actiefTeam.teamId,
+              id: profiel.id,
+              uid: ontvanger.uid,
+            });
+            gelukt += 1;
+          } catch {
+            mislukt.push(profiel.naam);
+          }
+        }
+        await herlaadTeam();
+        setAllesOpen(false);
+      },
+      mislukt.length === 0
+        ? `${gelukt} ${gelukt === 1 ? "profiel staat" : "profielen staan"} klaar. Zodra iemand inlogt, ziet die het op zijn startscherm.`
+        : `${gelukt} klaargezet. Niet gelukt: ${mislukt.join(", ")}. Probeer die zelf bij het profiel.`
+    );
+  };
 
   const wisselPaneel = (welke) => {
     setPaneel((p) => (p === welke ? null : welke));
@@ -693,18 +758,78 @@ export default function MijnTeam() {
                 hier staan. Wil je dat ze zelf aanvullen wat er mist, nodig ze dan uit.
               </p>
               {ikBenBeheerder && (
+                <div className="tk-knoppen">
+                  <button
+                    type="button"
+                    className="tk-knop tk-knop-rand tk-knop-klein"
+                    onClick={() => {
+                      setPaneel("uitnodigen");
+                      setOpen(null);
+                      document.getElementById("tk-uitnodigen")?.scrollIntoView({ block: "center" });
+                    }}
+                  >
+                    Uitnodigen
+                  </button>
+                  {koppelvoorstel.paren.length > 0 && !allesOpen && (
+                    <button
+                      type="button"
+                      className="tk-knop tk-knop-rand tk-knop-klein"
+                      onClick={() => { setAllesOpen(true); setOpen(null); }}
+                    >
+                      {koppelvoorstel.paren.length} profielen klaarzetten
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Negen profielen één voor één koppelen is negen keer hetzelfde
+              doen, en het moet af zijn vóór het team inlogt -- anders komt
+              iedereen op een leeg profiel uit. Het koppelen gaat op naam en dat
+              kan misgaan, dus eerst zien wat er gaat gebeuren en dan pas de
+              knop. Zie stelKoppelingenVoor. */}
+          {ikBenBeheerder && allesOpen && (
+            <div className="tk-kaart" style={{ marginTop: 14 }}>
+              <h3 style={{ marginTop: 0 }}>Profielen klaarzetten voor hun eigenaar</h3>
+              <p className="tk-fijn">
+                Elk profiel gaat als voorstel klaarstaan bij de collega met dezelfde naam. Die
+                neemt het zelf over, in één klik; er wordt niets in iemands profiel geschreven.
+              </p>
+              <ul className="tk-lijst">
+                {koppelvoorstel.paren.map(({ profiel, ontvanger }) => (
+                  <li key={profiel.id}>{profiel.naam} <span aria-hidden="true">→</span> {ontvanger.naam}</li>
+                ))}
+              </ul>
+              {koppelvoorstel.zonder.length > 0 && (
+                <>
+                  <p className="tk-fijn" style={{ marginBottom: 4 }}>
+                    <strong>Deze blijven liggen.</strong> Zet ze zelf klaar bij het profiel.
+                  </p>
+                  <ul className="tk-lijst">
+                    {koppelvoorstel.zonder.map(({ profiel, reden }) => (
+                      <li key={profiel.id}>{profiel.naam} — {reden}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <div className="tk-knoppen">
+                <button
+                  type="button"
+                  className="tk-knop tk-knop-klein"
+                  disabled={bezigProfiel}
+                  onClick={zetAllesKlaar}
+                >
+                  {bezigProfiel ? "Bezig…" : `Klaarzetten (${koppelvoorstel.paren.length})`}
+                </button>
                 <button
                   type="button"
                   className="tk-knop tk-knop-rand tk-knop-klein"
-                  onClick={() => {
-                    setPaneel("uitnodigen");
-                    setOpen(null);
-                    document.getElementById("tk-uitnodigen")?.scrollIntoView({ block: "center" });
-                  }}
+                  onClick={() => setAllesOpen(false)}
                 >
-                  Uitnodigen
+                  Laat maar
                 </button>
-              )}
+              </div>
             </div>
           )}
 
