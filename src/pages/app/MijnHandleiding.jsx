@@ -64,7 +64,20 @@ function Sectie({
     concept,
   });
 
-  const gedeeldMet = (opgeslagen && opgeslagen.gedeeldMet) || [];
+  // Delen staat aan tenzij je het uitzet. Een handleiding die niemand kan
+  // lezen helpt niemand -- dat is waar dit onderdeel voor bestaat. De keuze
+  // blijft van jou: per stukje een vinkje, en intrekken kan altijd.
+  //
+  // Voor een stukje dat al bewaard is geldt wat erin staat. Alleen een stukje
+  // dat nog nooit bewaard is, begint met alle teams aan: anders zou een
+  // bewerking later stilletjes gaan delen wat iemand bewust had dichtgezet.
+  const bewaardGedeeld = opgeslagen && Array.isArray(opgeslagen.gedeeldMet)
+    ? opgeslagen.gedeeldMet
+    : null;
+  const alleTeams = (lidmaatschappen || []).map((l) => `${l.orgId}/${l.teamId}`);
+  // Vóór het bewaren is dit een keuze op het scherm en nog niets in de opslag:
+  // je ziet waar je antwoord heen gaat voordat het er heen gaat.
+  const [gedeeldMet, setGedeeldMet] = useState(bewaardGedeeld || alleTeams);
 
   const opslaan = async (nieuweGedeeldMet) => {
     const gelukt = await voerUit(`"${sectie.titel}" bewaren`, () =>
@@ -257,14 +270,24 @@ function Sectie({
                 <input
                   type="checkbox"
                   checked={aan}
-                  onChange={() =>
-                    opslaan(aan ? gedeeldMet.filter((x) => x !== s) : [...gedeeldMet, s])
-                  }
+                  onChange={() => {
+                    const nieuw = aan ? gedeeldMet.filter((x) => x !== s) : [...gedeeldMet, s];
+                    setGedeeldMet(nieuw);
+                    // Staat het stukje al in de opslag, dan geldt een vinkje
+                    // meteen. Staat het er nog niet, dan gaat de keuze mee met
+                    // "Bewaren en verder" -- en kun je hem dus nog omzetten
+                    // voordat er iets gedeeld wordt.
+                    if (bewaardGedeeld) opslaan(nieuw);
+                  }}
                 />
                 Delen met {l.teamNaam || "team"}
               </label>
             );
           })}
+          {!bewaardGedeeld && gedeeldMet.length > 0 && <p className="tk-fijn" style={{ margin: "6px 0 0" }}>
+            Dit stukje komt bij je team te staan zodra je het bewaart. Zet het vinkje uit als je
+            het voor jezelf wilt houden.
+          </p>}
         </div>
       )}
       </div>

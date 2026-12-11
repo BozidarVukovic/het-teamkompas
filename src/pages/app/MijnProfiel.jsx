@@ -146,7 +146,24 @@ function KenmerkRij({
             </p>
           )}
 
-          <p className="tk-fijn" style={{ margin: "0 0 10px" }}>{kenmerk.vraag}</p>
+          {/* De vraag staat al in de dichte regel zolang er niets gekozen is;
+              daar nog een keer dezelfde zin onder zetten maakt de kop van een
+              open punt drie regels lang. Is er wel gekozen, dan toont de regel
+              het antwoord en hoort de vraag er hier bij te staan. */}
+          {ingevuld && <p className="tk-fijn" style={{ margin: "0 0 10px" }}>{kenmerk.vraag}</p>}
+
+          {/* Vóór de keuze en niet erna. Kiezen is hier bevestigen: het
+              deelvinkje verschijnt pas als er iets gekozen is, en dan is het
+              al gedeeld. Deze regel zegt dus vooraf waar je antwoord heen
+              gaat, zodat de keuze om het níet te delen ook vooraf kan. */}
+          {!ingevuld && deelbareTeams.length > 0 && (
+            <p className="tk-fijn" style={{ margin: "0 0 10px" }}>
+              Wat je kiest komt bij {deelbareTeams.length === 1
+                ? (deelbareTeams[0].teamNaam || "je team")
+                : "je teams"} te staan. Hieronder kun je dat per punt uitzetten.
+            </p>
+          )}
+
           <div className="tk-keuzes">
             {kenmerk.opties.map((o) => (
               <button
@@ -457,6 +474,26 @@ export default function MijnProfiel() {
     });
   };
 
+  // Punten die wel beantwoord zijn maar met niemand gedeeld worden.
+  //
+  // Delen staat aan sinds 4 december; wie daarvoor zijn profiel invulde, heeft
+  // punten die privé staan zonder dat hij daarvoor gekozen heeft. Dat verschil
+  // is in de gegevens niet te zien -- een lege lijst is een lege lijst -- dus
+  // zetten we ze niet vanzelf open. Dat zou delen wat iemand misschien juist
+  // dicht wilde houden. In plaats daarvan staat het er, met één knop ernaast.
+  const nietGedeeld = KENMERKEN.map((k) => perId[k.id]).filter(
+    (k) => k && k.waarde && k.bevestigd !== "nee" && !(k.gedeeldMet || []).length
+  );
+
+  const deelAlsnogAlles = async () => {
+    if (nietGedeeld.length === 0 || deelbareTeams.length === 0) return;
+    await voerUit(
+      "je punten delen",
+      () => bewaarMeerKenmerken(nietGedeeld.map((k) => ({ ...k, gedeeldMet: standaardGedeeld() }))),
+      `${nietGedeeld.length} ${nietGedeeld.length === 1 ? "punt staat" : "punten staan"} nu bij je team. Uitzetten kan per punt, altijd.`
+    );
+  };
+
   // Alles in één keer bevestigen. Wie zijn profiel heeft ingelezen en het
   // herkent, hoeft niet twaalf keer op "Klopt" te drukken.
   const bevestigAlles = async () => {
@@ -643,6 +680,14 @@ export default function MijnProfiel() {
               .{noemer.aantalMeeste < KENMERKEN.length && " Bij de rest staat het apart vermeld."}
             </>
           )}
+          {nietGedeeld.length > 0 && deelbareTeams.length > 0 && <>
+            {" "}
+            <button type="button" className="tk-tekstknop" onClick={deelAlsnogAlles} disabled={bezig}>
+              {nietGedeeld.length === KENMERKEN.length
+                ? "Alles alsnog delen"
+                : `Die ${nietGedeeld.length} alsnog delen`}
+            </button>
+          </>}
         </p>
       )}
 
