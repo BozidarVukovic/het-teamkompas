@@ -727,12 +727,12 @@ function Sectieblok({ sectie, adres, open, wissel, haltes }) {
   </div>;
 }
 
-function Secties({ deel }) {
+function Secties({ deel, allesDicht = false }) {
   const { hash } = useLocation();
   const { inleiding, secties } = useMemo(() => splitsInSecties(deel.tekst || ""), [deel.tekst]);
   const adressen = useMemo(() => sectieAdressen(secties), [secties]);
   const haltes = useMemo(() => leesTijdlijn(deel), [deel]);
-  const [open, setOpen] = useState(() => (eersteSectieOpen(deel) && adressen.length ? [adressen[0]] : []));
+  const [open, setOpen] = useState(() => (!allesDicht && eersteSectieOpen(deel) && adressen.length ? [adressen[0]] : []));
 
   const slak = leesHash(hash);
   useEffect(() => {
@@ -777,7 +777,7 @@ const DEELKLEUREN = [
   "var(--tk-teal)",
 ];
 
-function Achtergrond({ deel, index = 0, open, wissel, magBewerken, bewerk, children }) {
+function Achtergrond({ deel, index = 0, open, wissel, magBewerken, bewerk, boven = null, children }) {
   const samenvatting = eersteRegelVan(deel.tekst);
   return <div
     className="to-achtergrond"
@@ -798,9 +798,10 @@ function Achtergrond({ deel, index = 0, open, wissel, magBewerken, bewerk, child
       {isVerborgen(deel) && <p className="to-verborgenregel">
         <strong>Niet zichtbaar voor het team.</strong> Alleen jullie zien dit onderdeel.
       </p>}
+      {boven}
       {deel.tekst && deel.tekst.trim()
         ? (magInklappen(deel)
-          ? <Secties deel={deel} />
+          ? <Secties deel={deel} allesDicht={Boolean(boven)} />
           : <Tekst tijdlijn={leesTijdlijn(deel)} plaatsBoven={!heeftTijdlijnplek(deel.tekst)}>{deel.tekst}</Tekst>)
         : <Leeg titel="Hier staat nog niets" uitleg="Dit onderdeel is ingericht maar heeft nog geen inhoud." />}
       {children}
@@ -1532,15 +1533,15 @@ function Omgeving({ team, uid, leden, magInrichten }) {
             wissel={() => { setMelding(""); setGeopend((o) => (o === deel.id ? "" : deel.id)); }}
             magBewerken={omgeving.magBeheer && bewerkstand}
             bewerk={() => setBewerkt(deel.id)}
-          >
-            {deel.id === "teamcheck" && <Teamcheck
+            boven={deel.id === "teamcheck" ? <Teamcheck
               team={team}
               uid={uid}
               naam={(leden.find((l) => l.uid === uid) || {}).naam || ""}
               magBeheer={omgeving.magBeheer}
               aantalLeden={leden.length}
               vragenset={{ stellingen: leesVragen(deel.tekst), openVraag: leesOpenVraag(deel.tekst) }}
-            />}
+            /> : null}
+          >
             {deel.id === "experimenten" && <Link className="tk-knop tk-knop-rand tk-knop-klein" to="/app/ik">Mijn experimenten in de app</Link>}
             {omgeving.magBeheer && bewerkstand && <button
               className="to-bewerkknop"
