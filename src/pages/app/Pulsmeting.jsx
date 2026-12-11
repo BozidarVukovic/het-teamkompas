@@ -19,26 +19,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import { RONDE_IDS, leesRonde, vragensetOf } from "../../lib/app/teamcheck";
+import { openRonde } from "../../lib/app/pulsstand";
 import { haalRondes } from "../../lib/app/teamcheckOpslag";
 import { leesVragen, leesOpenVraag, zichtbareOnderdelen } from "../../lib/app/teamomgeving";
 import { haalOmgeving } from "../../lib/app/teamomgevingOpslag";
 import Teamcheck from "../../components/app/Teamcheck";
-
-/**
- * De ronde die nu openstaat.
- *
- * Staan er twee open, dan telt de laatste: die is het meetmoment waar het team
- * nu in zit. Staat er niets open, dan valt er hier niets in te vullen en zegt
- * het scherm dat.
- */
-export function openRonde(rondes, ids = RONDE_IDS) {
-  if (!rondes) return "";
-  for (let i = ids.length - 1; i >= 0; i -= 1) {
-    const stand = rondes[ids[i]];
-    if (stand && stand.status === "open") return ids[i];
-  }
-  return "";
-}
 
 export default function Pulsmeting() {
   const { gebruiker, naam, actiefTeam, teamOverzicht } = useApp();

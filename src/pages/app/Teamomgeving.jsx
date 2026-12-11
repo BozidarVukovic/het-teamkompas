@@ -10,6 +10,7 @@ import { controleerOmgeving } from "../../lib/app/teamomgevingControle";
 import { vindPlekken, maakWijziging, legeInvoer, legeAfspraak, SOORTEN } from "../../lib/app/teamdagInvoer";
 import { maakZoekindex, zoek as zoekInOmgeving } from "../../lib/app/teamomgevingZoek";
 import Teamcheck from "../../components/app/Teamcheck";
+import Pulsstand from "../../components/app/Pulsstand";
 import "../../styles/teamomgeving.css";
 import Icoon from "../../components/shared/Icoon";
 
@@ -1335,6 +1336,10 @@ function Omgeving({ team, uid, leden, magInrichten }) {
   const [geopend, setGeopend] = useState("");
   const [bewerkstand, setBewerkstand] = useState(false);
   const [beheerOpen, setBeheerOpen] = useState(false);
+  // null zolang Pulsstand nog niet weet of er een ronde openstaat. Dan tonen we
+  // geen van beide kaarten: eerst de verkeerde laten zien en hem daarna
+  // vervangen is onrustiger dan een halve seconde niets.
+  const [pulsStaat, setPulsStaat] = useState(null);
 
   useEffect(() => {
     if (!omgeving || !onderdeelId) return undefined;
@@ -1426,6 +1431,13 @@ function Omgeving({ team, uid, leden, magInrichten }) {
   const { kaarten, rest } = afsprakendeel ? leesAfspraken(afsprakendeel.tekst) : { kaarten: [], rest: "" };
   const stap = leesVolgendeStap(omgeving.inhoud, omgeving.magBeheer);
 
+  // Het onderdeel met de pulsvragen, zodat de stand hierboven kan tellen welke
+  // antwoorden compleet zijn.
+  const teamcheckdeel = zichtbaar.find((d) => d.id === "teamcheck") || null;
+  const pulsVragenset = teamcheckdeel
+    ? { stellingen: leesVragen(teamcheckdeel.tekst), openVraag: leesOpenVraag(teamcheckdeel.tekst) }
+    : null;
+
   // Een onderdeel hoort onderaan bij de ingangen als het pakket dat zegt met de
   // groep "Werkvormen". Raden welke tekst een werkvorm is, kan het scherm niet.
   const isWerkvorm = (d) => typeof d.groep === "string" && /^werkvormen$/i.test(d.groep.trim());
@@ -1491,8 +1503,22 @@ function Omgeving({ team, uid, leden, magInrichten }) {
 
     {/* Wat er hierna gebeurt, staat boven waar we het over eens zijn. Dit is
         het enige op deze pagina waar iemand iets mee moet; het stond achter zes
-        afspraakkaarten, twee schermen naar beneden. */}
-    <VolgendeStap stap={stap} team={team} />
+        afspraakkaarten, twee schermen naar beneden.
+
+        Loopt er een pulsmeting, dan wint die van de tijdlijn. De tijdlijn is
+        een planning en zei "Eerste pulsmeting · Begin december · Gepland"
+        terwijl de ronde allang openstond; wat in de database staat is wat er
+        werkelijk aan de hand is. Zodra de ronde dicht is komt de planning
+        vanzelf terug. */}
+    <Pulsstand
+      team={team}
+      uid={uid}
+      magBeheer={omgeving.magBeheer}
+      aantalLeden={leden.length}
+      vragenset={pulsVragenset}
+      onStaat={setPulsStaat}
+    />
+    {pulsStaat === false && <VolgendeStap stap={stap} team={team} />}
 
     <section className="to-blok" id="afspraken" aria-labelledby="to-afspraken-kop">
       <div className="to-blokkop">

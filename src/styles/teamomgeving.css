@@ -2977,6 +2977,49 @@ details.to-afspraak[open] > summary > .to-pijl {
   font-size: var(--tk-t-basis);
 }
 
+/* De kaart als er een pulsmeting loopt. Dezelfde vorm als de volgende stap --
+   hij staat op dezelfde plek en doet hetzelfde werk -- maar met een stip die
+   zegt dat er nu iets aan de hand is in plaats van straks. */
+
+.to-puls-stip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tk-teal);
+  flex: none;
+}
+
+.to-puls > .to-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.to-puls-jij {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: var(--tk-t-basis);
+  line-height: 1.6;
+}
+
+.to-puls-vink {
+  color: var(--tk-teal);
+  font-weight: 700;
+}
+
+/* De stand van het team hoort bij de begeleiders en niet bij de opdracht:
+   daarom onder de knop, kleiner, met een lijn ertussen. */
+.to-puls-team {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--tk-lijn);
+  font-size: var(--tk-t-klein);
+  line-height: 1.6;
+  color: var(--tk-zacht);
+}
+
 .to-terugblik {
   margin-top: 4px;
 }
