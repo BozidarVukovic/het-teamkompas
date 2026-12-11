@@ -5,6 +5,7 @@
 // Wat we eruit halen tonen we eerst, inclusief wat we níet konden vinden.
 
 import { useRef, useState } from "react";
+import { isTelefoon } from "../../lib/app/toestel";
 import { KLEUREN, kleur } from "../../lib/app/insights";
 import { leesInsightsPdf } from "../../lib/app/insightsPdf";
 import { sectie } from "../../data/app/handleiding";
@@ -151,6 +152,17 @@ export default function InsightsUpload({
           </button>
           {bestandsnaam && !bezig && <span className="tk-fijn">{bestandsnaam}</span>}
         </div>
+      )}
+
+      {/* Deze knop opent de bestandskiezer van het toestel, en dat is precies
+          waar een beheerde werktelefoon de deur dichthoudt: de browser mag dan
+          niet bij de map waar de pdf staat. Je ziet geen foutmelding, er
+          gebeurt alleen niets. Zie toestel.js. */}
+      {!uitkomst && isTelefoon() && (
+        <p className="tk-fijn" style={{ marginTop: 10, marginBottom: 0 }}>
+          Gebeurt er niets als je hierop tikt, dan ligt dat niet aan jou: op een telefoon van de
+          zaak kan de browser vaak niet bij je bestanden. Pak er dan je laptop bij.
+        </p>
       )}
 
       {fout && (

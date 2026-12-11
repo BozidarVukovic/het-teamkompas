@@ -22,6 +22,7 @@ import Voortgang from "../../components/app/Voortgang";
 import { TE_DOEN, bepaalVoortgang, vraagtAandacht } from "../../lib/app/voortgang";
 import { gedeeldeNoemer, zichtbaarheidVan } from "../../lib/app/zichtbaarheid";
 import { telKenmerken, sleutelVan } from "../../lib/app/telling";
+import { isTelefoon } from "../../lib/app/toestel";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
 
@@ -33,6 +34,11 @@ function bronLabel(bron) {
 /* ------------------------------------------------------------- keuzescherm */
 
 function Keuze({ onKies }) {
+  // Op een werktelefoon die de werkgever beheert, kan de browser vaak niet bij
+  // de map waar je pdf staat. Dat weten we hier niet zeker, maar we weten wel
+  // dat iemand op een telefoon zit -- en dan is het eerlijker om het te zeggen
+  // dan hem erin te laten lopen. Zie toestel.js.
+  const telefoon = isTelefoon();
   return (
     <>
       <h1 className="tk-kop">Hoe wil je je profiel invullen?</h1>
@@ -48,6 +54,8 @@ function Keuze({ onKies }) {
             Upload het PDF-bestand. Wat daarin over jouw manier van werken staat, gebruiken we om de
             twaalf punten alvast in te vullen. Daarna loop je ze na en pas je aan wat niet klopt.
             Ongeveer een minuut.
+            {telefoon && <> <strong>Doe dit op je laptop:</strong> op een telefoon van de zaak kan
+              de browser vaak niet bij je bestanden.</>}
           </small>
         </span>
       </button>
@@ -58,6 +66,7 @@ function Keuze({ onKies }) {
           <small style={{ fontSize: "var(--tk-t-basis)", marginTop: 6 }}>
             Twaalf korte vragen over hoe jij werkt en samenwerkt. Jij bepaalt elk antwoord. Ongeveer
             vijf minuten.
+            {telefoon && <> Dit werkt ook op je telefoon.</>}
           </small>
         </span>
       </button>
