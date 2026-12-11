@@ -37,6 +37,14 @@ export const ONDERDELEN = [
       "In plaats van eerst een collega en daarna een onderwerp te kiezen, schrijft een teamlid op waar hij tegenaan loopt. De app zoekt daar het onderwerp bij, legt dat ter bevestiging voor en vraagt pas daarna over wie het gaat. Weet hij het niet zeker, dan krijgt hij hoogstens drie herkenbare situaties. De lijst met onderwerpen blijft gewoon bereikbaar. Staat dit uit, dan werkt Samenwerken zoals voorheen.",
     staatBij: "Samenwerken met…",
   },
+  {
+    id: "toestelhulp",
+    naam: "Snel openen en Face ID",
+    kort: "Een icoontje op het beginscherm, en inloggen met Face ID of vingerafdruk.",
+    uitleg:
+      "Twee hulpjes voor op de telefoon: Mijn Teamkompas als icoontje op het beginscherm zetten, en de volgende keer binnenkomen met Face ID of een vingerafdruk in plaats van een code uit de mail. Allebei werken ze alleen als de telefoon het toestaat. Op een telefoon die de werkgever beheert is dat vaak niet zo: het beginscherm ligt vast en de sleutel van Face ID belandt in een browser waar de app niet bij kan. Dan wijst het scherm de weg naar iets wat niet lukt, en laat je dit uit.",
+    staatBij: "Ik → Dit apparaat",
+  },
 ];
 
 export const ONDERDEEL_IDS = ONDERDELEN.map((o) => o.id);

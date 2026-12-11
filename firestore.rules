@@ -657,11 +657,27 @@ service cloud.firestore {
 
            Alleen bekende sleutels, en alleen booleans. Een onbekend veld hier
            toestaan zou betekenen dat een latere versie van de app stilletjes
-           iets anders kan aanzetten dan wat er op het beheerscherm staat. */
+           iets anders kan aanzetten dan wat er op het beheerscherm staat.
+
+           Elk onderdeel uit onderdelen.js staat hieronder bij naam. Vergeten
+           is een stille storing: de app schrijft de hele stand in één keer, dus
+           één ontbrekende naam weigert ook het aanzetten van alle andere. Zo
+           deed de schakelaar van de samenwerkingsadviseur het niet.
+
+           De vlaggen worden daarom wel op hun type gecontroleerd maar niet
+           verplicht gesteld: een oudere app die een nieuw onderdeel nog niet
+           kent, mag de rest blijven omzetten. */
+        function vlag(d, naam) {
+          return !d.keys().hasAny([naam]) || d[naam] is bool;
+        }
+
         function onderdeelInstellingen(d) {
-          return d.keys().hasOnly(['versie', 'kwartaaldoelen', 'bijgewerktOp', 'doorUid'])
+          return d.keys().hasOnly(['versie', 'kwartaaldoelen', 'samenwerkingsadviseur',
+              'toestelhulp', 'bijgewerktOp', 'doorUid'])
             && d.versie is int
             && d.kwartaaldoelen is bool
+            && vlag(d, 'samenwerkingsadviseur')
+            && vlag(d, 'toestelhulp')
             && d.doorUid is string
             && d.doorUid == request.auth.uid;
         }

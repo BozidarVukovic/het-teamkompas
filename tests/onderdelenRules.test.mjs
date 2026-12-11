@@ -11,6 +11,7 @@ import test from "node:test";
 import fs from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
+import { ONDERDEEL_IDS } from "../src/lib/app/onderdelen.js";
 
 let draait = false;
 try {
@@ -71,6 +72,17 @@ test("instellingen: alleen een beheerder zet onderdelen aan", { skip: !draait },
       await assertFails(setDoc(ref(db("baas")), { ...stand("baas", true), verzonnen: true }));
       await assertFails(setDoc(ref(db("baas")), { versie: 1, kwartaaldoelen: "ja", doorUid: "baas" }));
       await assertFails(setDoc(ref(db("baas")), { versie: 1, doorUid: "baas" }));
+    });
+
+    await t.test("elk onderdeel uit onderdelen.js staat in de regels", async () => {
+      // De app schrijft de hele stand in één keer. Een onderdeel dat hier
+      // ontbreekt weigert daarmee ook het omzetten van alle andere -- de
+      // schakelaar doet het dan nergens meer, zonder dat iemand ziet waarom.
+      const volledig = Object.fromEntries(ONDERDEEL_IDS.map((id) => [id, true]));
+      await assertSucceeds(setDoc(ref(db("baas")), { versie: 1, ...volledig, doorUid: "baas" }));
+      for (const id of ONDERDEEL_IDS) {
+        await assertFails(setDoc(ref(db("baas")), { versie: 1, ...volledig, [id]: "ja", doorUid: "baas" }));
+      }
     });
 
     await t.test("er komt geen tweede instellingendocument naast", async () => {

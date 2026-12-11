@@ -29,6 +29,7 @@ import { uitgelichteAfspraak } from "../../lib/app/afspraken";
 import { voornaam } from "../../lib/app/naam";
 import TeamomgevingLink from "../../components/app/TeamomgevingLink";
 import Faceidaanbod from "../../components/app/Faceidaanbod";
+import { isAan } from "../../lib/app/onderdelen";
 
 const DAGEN = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
 const MAANDEN = [
@@ -131,7 +132,7 @@ function Tegels({ mensen, voortgang, delers, ikBegeleid }) {
 export default function Start() {
   const {
     gebruiker, naam, actiefTeam, kenmerken, handleiding, teamOverzicht, ikBegeleid,
-    uitnodigingscode, vergeetUitnodiging,
+    uitnodigingscode, vergeetUitnodiging, onderdeelInstellingen,
   } = useApp();
 
   const eigenUid = gebruiker && gebruiker.uid;
@@ -197,7 +198,10 @@ export default function Start() {
         )}
       </div>
 
-      <Faceidaanbod nadruk={voortgang.compleet} />
+      {/* Face ID lukt niet op elke telefoon: zie het onderdeel "toestelhulp"
+          in onderdelen.js. Staat dat uit, dan biedt het startscherm het ook
+          niet aan. */}
+      {isAan(onderdeelInstellingen, "toestelhulp") && <Faceidaanbod nadruk={voortgang.compleet} />}
 
       {uitnodigingscode && (
         <div className="tk-kaart tk-kaart-klaar">

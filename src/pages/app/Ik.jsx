@@ -292,6 +292,7 @@ export default function Ik() {
     experimenten, blikTerug, sessies, reflecties, bewaarReflectie,
     onderdeelInstellingen,
   } = useApp();
+  const toestelhulpAan = isAan(onderdeelInstellingen, "toestelhulp");
   // Staat het vasthouden uit, dan is er niets te tonen en valt het blok
   // hieronder vanzelf weg. Zie KAN_VASTHOUDEN in experimenten.js.
   const rij = KAN_VASTHOUDEN ? sorteerExperimenten(experimenten) : [];
@@ -425,8 +426,12 @@ export default function Ik() {
         <h2 className="tk-groep-kop">Dit apparaat</h2>
         <div className="tk-kaart tk-apparaat">
           <Weergave />
-          <Beginscherm />
-          <Faceid />
+          {/* Een icoontje op het beginscherm en Face ID kunnen allebei door de
+              telefoon worden geblokkeerd -- op een beheerd toestel wijst dit
+              blok dan de weg naar iets wat niet lukt. Daarom staan ze achter
+              een schakelaar van het team en niet vast op het scherm. */}
+          {toestelhulpAan && <Beginscherm />}
+          {toestelhulpAan && <Faceid />}
         </div>
       </section>
     </div>
