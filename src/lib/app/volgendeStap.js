@@ -28,6 +28,9 @@ export const AANTAL_STAPPEN = 3;
  * @param {number} gegevens.extraProfielen  profielen die de beheerder zelf toevoegde
  * @param {string} gegevens.teamcode
  * @param {boolean} gegevens.ikBegeleid    je beheert dit team maar doet niet mee
+ * @param {boolean} gegevens.heeftVoorstel  er staat een Insights-profiel klaar
+ *   dat een begeleider voor je heeft ingelezen. Dan is de eerste stap geen
+ *   formulier maar één knop.
  */
 export function bepaalVolgendeStap({
   kenmerken = [],
@@ -38,6 +41,7 @@ export function bepaalVolgendeStap({
   teamcode = null,
   extraProfielen = 0,
   ikBegeleid = false,
+  heeftVoorstel = false,
 } = {}) {
   // Zelfde telling als de voortgangsbalk en het profielscherm; zie telling.js.
   // Elk scherm zelf laten tellen gaf hetzelfde antwoord, maar niet omdat ze
@@ -100,6 +104,26 @@ export function bepaalVolgendeStap({
       kort: `Je begeleidt ${teamNaam}. Kies om wie het gaat en waar je je op wilt voorbereiden.`,
       knop: "Samenwerken met...",
       naar: "/app/samenwerken",
+    };
+  }
+
+  // Staat er een profiel klaar dat op de teamdag met je is besproken, dan is
+  // de eerste stap geen formulier van twaalf vragen maar één knop. Dat scheelt
+  // het verschil tussen "deze app vraagt eerst iets van mij" en "deze app
+  // heeft al iets voor mij".
+  if (bruikbaar.length === 0 && heeftVoorstel) {
+    return {
+      id: "voorstel",
+      nummer: 1,
+      klaar: false,
+      kop: "Je profiel staat al klaar",
+      uitleg:
+        "De twaalf punten over hoe jij werkt zijn al uit je Insights Discovery-profiel afgeleid. "
+        + "Eén klik, en je kunt advies vragen over de samenwerking met je collega's. Bijstellen "
+        + "kan daarna altijd.",
+      kort: "Je Insights-profiel staat klaar. Eén klik en je kunt advies vragen.",
+      knop: "Overnemen en beginnen",
+      actie: "neemVoorstelOver",
     };
   }
 

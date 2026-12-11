@@ -638,15 +638,17 @@ export default function MijnProfiel() {
             Alle twaalf punten tonen
           </button>
         </div>
-      ) : voortgang.compleet ? (
-        /* Is alles af, dan zijn drie volle balken met uitleg eronder een
-           handleiding bij werk dat gedaan is. Eén regel, zoals op Ik, en de
-           kaart zelf blijft achter "Details" voor wie hem wil zien. */
+      ) : !voortgang.volgende ? (
+        /* Is alles af -- ingevuld, nagelopen en gedeeld -- dan zijn drie volle
+           balken met uitleg eronder een handleiding bij werk dat gedaan is.
+           Eén regel, zoals op Ik, en de kaart zelf blijft achter "Details"
+           voor wie hem wil zien. Het percentage is eerder vol dan dit, want
+           dat telt alleen het invullen. */
         <>
           <p className="tk-klaarregel tk-klaarkaart">
             <span className="tk-klaar-vink" aria-hidden="true">✓</span>
             <span className="tk-klaar-tekst">
-              Je profiel is compleet: alle {voortgang.van} punten ingevuld en nagelopen.
+              Je profiel is compleet: alle {voortgang.van} punten ingevuld, nagelopen en gedeeld.
             </span>
             <button
               type="button"

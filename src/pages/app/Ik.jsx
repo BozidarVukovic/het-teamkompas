@@ -319,9 +319,14 @@ export default function Ik() {
           niet aan mee, dus je deelt er niets mee. Je profiel is en blijft van jou; in teams waar je
           wél aan meedoet, bepaal je per punt wat je deelt.
         </p>
-      ) : voortgang.compleet ? (
+      ) : !voortgang.volgende ? (
+        /* Pas als er niets meer te doen valt -- ingevuld, nagelopen én gedeeld.
+           Het percentage is eerder vol dan dat: dat telt alleen het invullen,
+           want nalopen en delen zijn verfijningen en geen opdrachten. Zolang er
+           nog zo'n verfijning open staat blijft de uitsplitsing staan, anders
+           belooft één regel dat alles af is terwijl er nog iets wacht. */
         <p className="tk-af">
-          <span aria-hidden="true">✓</span> Je profiel is compleet en gedeeld met je team.
+          <span aria-hidden="true">✓</span> Je profiel is compleet, nagelopen en gedeeld met je team.
         </p>
       ) : (
         <Voortgang variant="groot" />

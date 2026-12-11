@@ -33,6 +33,34 @@ test("zonder ingevulde kenmerken begin je bij je profiel", () => {
   assert.equal(stap.klaar, false);
 });
 
+test("staat er een profielvoorstel klaar, dan is stap 1 één knop", () => {
+  // Het verschil tussen "deze app vraagt eerst twaalf antwoorden van mij" en
+  // "deze app heeft al iets voor mij". De rapporten zijn op de teamdag met de
+  // mensen zelf besproken; ze opnieuw laten invullen is werk zonder opbrengst.
+  const stap = bepaalVolgendeStap({
+    kenmerken: [], actiefTeam: TEAM, eigenUid: "ik", heeftVoorstel: true,
+  });
+  assert.equal(stap.id, "voorstel");
+  assert.equal(stap.nummer, 1);
+  assert.equal(stap.actie, "neemVoorstelOver");
+  assert.equal(stap.naar, undefined, "geen omweg langs het profielscherm");
+});
+
+test("zonder voorstel blijft het het gewone formulier", () => {
+  const stap = bepaalVolgendeStap({
+    kenmerken: [], actiefTeam: TEAM, eigenUid: "ik", heeftVoorstel: false,
+  });
+  assert.equal(stap.id, "profiel");
+});
+
+test("een voorstel telt niet meer zodra er punten staan", () => {
+  // Overgenomen, of zelf ingevuld: hoe dan ook is die stap voorbij.
+  const stap = bepaalVolgendeStap({
+    kenmerken: [kenmerk("tempo")], actiefTeam: TEAM, eigenUid: "ik", heeftVoorstel: true,
+  });
+  assert.notEqual(stap.id, "voorstel");
+});
+
 test("een weggestreept kenmerk telt niet als ingevuld", () => {
   const stap = bepaalVolgendeStap({
     kenmerken: [kenmerk("tempo", false, "nee")],

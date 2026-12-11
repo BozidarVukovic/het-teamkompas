@@ -5,7 +5,7 @@
 // wat er nu logisch is en hoe je daar komt.
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import { AANTAL_STAPPEN, bepaalVolgendeStap } from "../../lib/app/volgendeStap";
 import { bruikbareKenmerken, sleutelVan } from "../../lib/app/telling";
@@ -52,10 +52,13 @@ export default function VolgendeStap({ variant = "klein", verbergAls = null, kla
     teamOverzicht,
     ikBegeleid,
     bewaarMeerKenmerken,
+    voorstellen,
+    neemVoorstelOver,
   } = useApp();
 
   const { bezig, melding, voerUit, wisMelding } = useActie();
   const [gekopieerd, setGekopieerd] = useState(false);
+  const navigeer = useNavigate();
 
   const stap = bepaalVolgendeStap({
     kenmerken,
@@ -66,6 +69,7 @@ export default function VolgendeStap({ variant = "klein", verbergAls = null, kla
     teamcode: teamOverzicht.team && teamOverzicht.team.code,
     extraProfielen: (teamOverzicht.profielleden || []).length,
     ikBegeleid,
+    heeftVoorstel: (voorstellen || []).length > 0,
   });
 
   // Op de pagina waar de stap toch al naartoe wijst, voegt hij niets toe.
@@ -112,6 +116,18 @@ export default function VolgendeStap({ variant = "klein", verbergAls = null, kla
     );
   };
 
+  // Overnemen en meteen door. Wie hier op drukt wil geen lijst van twaalf
+  // punten zien om na te lopen; hij wil waar de app voor bedoeld is. Het
+  // nalopen blijft bestaan en wacht op Ik, maar het staat niet in de weg.
+  const overnemen = async () => {
+    const voorstel = (voorstellen || [])[0];
+    if (!voorstel) return;
+    const gelukt = await voerUit("je profiel overnemen", () => neemVoorstelOver(voorstel));
+    if (gelukt) navigeer("/app/samenwerken");
+  };
+
+  const acties = { deelAlles, neemVoorstelOver: overnemen };
+
   const kopieer = async () => {
     if (!stap.code) return;
     try {
@@ -128,7 +144,12 @@ export default function VolgendeStap({ variant = "klein", verbergAls = null, kla
       {stap.knop}
     </Link>
   ) : (
-    <button type="button" className="tk-knop" onClick={deelAlles} disabled={bezig}>
+    <button
+      type="button"
+      className="tk-knop"
+      onClick={acties[stap.actie] || deelAlles}
+      disabled={bezig}
+    >
       {bezig ? "Bezig..." : stap.knop}
     </button>
   );

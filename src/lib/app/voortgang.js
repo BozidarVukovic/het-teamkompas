@@ -3,29 +3,35 @@
 // Eén plek waar dat wordt uitgerekend, zodat het startscherm en de profielpagina
 // hetzelfde getal laten zien. Pure functie: geen React, geen database.
 //
-// Een profiel is pas nuttig als er drie dingen zijn gebeurd, en die tellen alle
-// drie even zwaar mee:
+// Er zijn drie dingen die met een punt kunnen gebeuren:
 //
 //   1. ingevuld  — er staat een antwoord
-//   2. nagelopen — jij hebt bevestigd dat het klopt (of het zelf gekozen)
+//   2. nagelopen — jij hebt er zelf een regel bij gekozen
 //   3. gedeeld   — je teamgenoten kunnen er rekening mee houden
 //
-// Twaalf kenmerken maal drie is zesendertig punten. Wie zijn Insights-profiel
-// uploadt zit meteen op de helft; wie alles naloopt op honderd procent.
+// Alleen de eerste bepaalt het getal. Dat was anders: nalopen telde even zwaar
+// mee, en dan stond wie zijn Insights-profiel overnam op vijftig procent
+// terwijl alle twaalf punten er stonden. Twaalf keer klikken om een balk vol
+// te maken, voordat de app ook maar iets had teruggegeven.
 //
-// Delen telt bewust niet mee in dat getal. Het deed dat wel, en dan kwam wie
-// niets deelde nooit boven de 67 uit: een percentage dat zich als een oordeel
-// laat lezen, terwijl privé houden een geldige keuze is. Je profiel is af als
-// het is ingevuld en nagelopen. Hoeveel je deelt staat er los naast, want het
-// zegt iets anders: niet hoe af jouw profiel is, maar hoeveel je teamgenoten
-// eraan hebben.
+// Dat klopte toen een rapport nog een gok van een machine kon zijn. Bij de
+// teams waar we mee werken is het dat niet: de profielen zijn op de teamdag
+// met de mensen zelf besproken, en wat erin staat herkennen ze. Nalopen maakt
+// het advies scherper -- het scheelt in hoe stellig een collega iets over je
+// leest -- maar het is een verfijning en geen voorwaarde.
+//
+// Nalopen en delen staan daarom allebei naast het getal in plaats van erin.
+// Een percentage dat pas vol is na vierentwintig handelingen leest als een
+// opdracht; een percentage dat zegt of je punten er staan, zegt wat het moet
+// zeggen.
 
 import { KENMERK_IDS } from "../../data/app/kenmerken.js";
 import { SECTIES } from "../../data/app/handleiding.js";
 import { telKenmerken, sleutelVan } from "./telling.js";
 
-// Invullen en nalopen. Delen is de derde stap in de app, maar niet in dit getal.
-export const STAPPEN_PER_KENMERK = 2;
+// Alleen invullen. Nalopen en delen zijn stappen in de app, maar niet in dit
+// getal; zie de kop van dit bestand.
+export const STAPPEN_PER_KENMERK = 1;
 
 export const TE_DOEN = ["ingevuld", "nagelopen", "gedeeld"];
 
@@ -66,7 +72,7 @@ export function bepaalVoortgang({
   (kenmerken || []).forEach((k) => {
     if (k && k.kenmerkId) perId[k.kenmerkId] = k;
   });
-  const behaald = ingevuld + nagelopen;
+  const behaald = ingevuld;
   const totaal = van * STAPPEN_PER_KENMERK;
   const percentage = totaal === 0 ? 0 : Math.round((behaald / totaal) * 100);
 
@@ -88,8 +94,12 @@ export function bepaalVoortgang({
       label: "Nagelopen",
       aantal: nagelopen,
       van,
-      telMee: true,
-      uitleg: "Hoeveel punten je zelf hebt nagelopen. Wat uit je Insights-profiel komt is een suggestie tot jij er een regel bij kiest.",
+      telMee: false,
+      uitleg:
+        "Hoeveel punten je zelf hebt nagelopen. Wat uit je Insights-profiel komt, staat er als "
+        + "suggestie tot jij er een regel bij kiest. Je collega's lezen dat verschil terug in hun "
+        + "advies: \"het profiel suggereert dat\" tegenover \"hij heeft aangegeven dat\". Dit telt "
+        + "niet mee in de 100%: je punten staan er, nalopen maakt ze scherper.",
       knop: "Nalopen wat nog open staat",
       naar: "/app/profiel?doen=nagelopen",
     },

@@ -41,20 +41,26 @@ test("een leeg profiel staat op nul", () => {
   assert.equal(v.volgende.id, "ingevuld");
 });
 
-test("alleen invullen brengt je op de helft", () => {
+test("invullen alleen is al honderd procent", () => {
+  // Wie zijn Insights-profiel overneemt heeft twaalf punten staan en is klaar.
+  // Dit stond op de helft, en dan vroeg de app twaalf klikken voordat ze ook
+  // maar iets had teruggegeven.
   const v = bepaalVoortgang({ kenmerken: maak(), actiefTeam: TEAM });
   assert.equal(v.ingevuld, KENMERK_IDS.length);
   assert.equal(v.nagelopen, 0);
-  assert.equal(v.percentage, 50);
-  assert.equal(v.volgende.id, "nagelopen");
-});
-
-test("invullen en nalopen is honderd procent, ook zonder te delen", () => {
-  const v = bepaalVoortgang({ kenmerken: maak({ bevestigd: "sterk" }), actiefTeam: TEAM });
   assert.equal(v.percentage, 100);
   assert.equal(v.compleet, true);
-  // Delen blijft wel iets wat je kunt doen; het telt alleen niet mee in het getal.
-  assert.equal(v.volgende.id, "gedeeld");
+});
+
+test("nalopen blijft iets wat je kunt doen, maar telt niet mee", () => {
+  const v = bepaalVoortgang({ kenmerken: maak(), actiefTeam: TEAM });
+  const nalopen = v.onderdelen.find((o) => o.id === "nagelopen");
+  assert.equal(nalopen.open, KENMERK_IDS.length);
+  assert.equal(nalopen.telMee, false);
+
+  const na = bepaalVoortgang({ kenmerken: maak({ bevestigd: "sterk" }), actiefTeam: TEAM });
+  assert.equal(na.percentage, 100, "en het verandert het getal niet");
+  assert.equal(na.nagelopen, KENMERK_IDS.length);
 });
 
 test("delen verandert het percentage niet", () => {
@@ -68,12 +74,12 @@ test("delen verandert het percentage niet", () => {
   assert.equal(met.volgende, null);
 });
 
-test("het deelblok telt niet mee in het percentage, de andere twee wel", () => {
+test("alleen invullen telt mee in het percentage", () => {
   const v = bepaalVoortgang({ kenmerken: maak(), actiefTeam: TEAM });
   const telMee = v.onderdelen.filter((o) => o.telMee).map((o) => o.id);
   const teltNietMee = v.onderdelen.filter((o) => !o.telMee).map((o) => o.id);
-  assert.deepEqual(telMee, ["ingevuld", "nagelopen"]);
-  assert.deepEqual(teltNietMee, ["gedeeld"]);
+  assert.deepEqual(telMee, ["ingevuld"]);
+  assert.deepEqual(teltNietMee, ["nagelopen", "gedeeld"]);
 });
 
 test("\"soms\" telt net zo goed als nagelopen — je hebt ernaar gekeken", () => {
@@ -103,10 +109,10 @@ test("zonder team kun je niet delen, en dat houdt je niet van de honderd af", ()
   assert.equal(v.percentage, 100);
 });
 
-test("de helft ingevuld geeft een kwart", () => {
+test("de helft ingevuld geeft de helft", () => {
   const v = bepaalVoortgang({ kenmerken: maak({ aantal: 6 }), actiefTeam: TEAM });
   assert.equal(v.ingevuld, 6);
-  assert.equal(v.percentage, 25);
+  assert.equal(v.percentage, 50);
 });
 
 test("onbekende kenmerken tellen niet mee", () => {
