@@ -24,6 +24,7 @@ import {
 } from "../../lib/app/teamcheckOpslag";
 import { schrijfDatum } from "../../lib/app/teamomgeving";
 import Inspreektip from "./Inspreektip";
+import Waarom from "./Waarom";
 
 
 /** De drie meetmomenten, als stappen waar je tussen kunt wisselen. */
@@ -507,13 +508,25 @@ export default function Teamcheck({ team, uid, naam, magBeheer, aantalLeden, vra
       />
       : open
         ? <>
-          <p className="tc-uitleg">
-            <strong>Wat er met je antwoorden gebeurt.</strong> Je collega’s zien ze niet, alleen de twee
-            begeleiders van deze omgeving. Er staat geen naam bij, tenzij je daar zelf voor kiest.
-            Je antwoorden worden wel op jouw account bewaard, zodat je ze kunt bijstellen en downloaden;
-            dat betekent ook dat de begeleiders, als beheerders, technisch bij de gegevens kunnen.
-            Het teambeeld verschijnt pas vanaf {DREMPEL} antwoorden.
-          </p>
+          {/* Eén regel boven de eerste vraag, de rest erachter.
+              Hier stond een blok van vijf regels over wat er met je antwoorden
+              gebeurt. Dat hoort erbij -- je besluit op grond daarvan hoe eerlijk
+              je invult -- maar als eerste wat je ziet, is het een drempel voor
+              acht vragen die zelf in drie minuten te doen zijn. Wat telt staat
+              nu in één zin; wie meer wil weten klapt hem open, vóór het
+              invullen en niet erna. */}
+          <Waarom
+            kort="Je antwoorden zijn anoniem. Alleen de twee begeleiders zien het teambeeld, zonder naam."
+            label="Wat er verder met je antwoorden gebeurt"
+          >
+            <p className="tk-fijn">
+              Je collega’s zien je antwoorden niet. Er staat geen naam bij, tenzij je daar zelf voor
+              kiest. Je antwoorden worden wel op jouw account bewaard, zodat je ze kunt bijstellen en
+              downloaden; dat betekent ook dat de begeleiders, als beheerders, technisch bij de
+              gegevens kunnen. Het teambeeld verschijnt pas vanaf {DREMPEL} antwoorden, want daaronder
+              is een gemiddelde terug te rekenen naar wie wat invulde.
+            </p>
+          </Waarom>
           <Formulier afspraken={[]} bestaand={eigen} naam={naam} bezig={bezig} bewaren={bewaren} set={set} />
         </>
         : <p className="tc-wacht">Deze ronde is gesloten en je hebt hem niet ingevuld.</p>)}
