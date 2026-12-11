@@ -66,12 +66,20 @@ export const KENMERKEN = [
   {
     id: "context",
     categorie: "informatie",
-    label: "Behoefte aan context",
-    vraag: "Heb je bij een nieuw onderwerp graag eerst het grotere geheel voordat je de details in gaat?",
+    label: "Aanloop of meteen beginnen",
+    // De drie stonden te dicht bij elkaar: "ik wil eerst het hele plaatje",
+    // "een korte aanleiding is genoeg" en "ik begin liever bij de details"
+    // lazen als varianten op hetzelfde. Het woord "details" deed het meeste
+    // kwaad -- dat klinkt als méér informatie willen, terwijl deze optie juist
+    // mínder aanloop bedoelt.
+    //
+    // Ze gaan nu alle drie over hetzelfde meetbare ding: wat je hoort voordat
+    // je begint. De samenhang, één zin, of niets.
+    vraag: "Er komt een nieuw onderwerp op tafel. Wat hoor je het liefst voordat je begint?",
     opties: [
-      { id: "veel", label: "Ik wil eerst het hele plaatje", deelbaarAls: "Ik begrijp iets pas goed als ik eerst het grotere geheel ken.", alsVerzoek: "Geef me eerst het grotere geheel; daarna ga ik vanzelf sneller de details in." },
-      { id: "kort", label: "Een korte aanleiding is genoeg", deelbaarAls: "Een korte aanleiding is voor mij meestal genoeg om te beginnen.", alsVerzoek: "Je hoeft niet ver uit te wijden; een korte aanleiding is voor mij genoeg." },
-      { id: "detail", label: "Ik begin liever bij de details", deelbaarAls: "Ik begin liever bij de concrete details dan bij het grote geheel.", alsVerzoek: "Begin bij mij liever bij het concrete geval dan bij het grote verhaal." },
+      { id: "veel", label: "Eerst het waarom en de samenhang", deelbaarAls: "Ik begrijp een onderwerp pas goed als ik weet waar het vandaan komt en waar het bij hoort.", alsVerzoek: "Vertel me eerst waar dit vandaan komt en waar het bij hoort; daarna ga ik vanzelf sneller de details in." },
+      { id: "kort", label: "Eén zin aanleiding, dan aan de slag", deelbaarAls: "Eén zin over de aanleiding is voor mij genoeg om te beginnen.", alsVerzoek: "Je hoeft niet uit te wijden. Eén zin over de aanleiding en ik kan beginnen." },
+      { id: "detail", label: "Meteen het concrete geval", deelbaarAls: "Ik kom het snelst op gang met het concrete geval; de samenhang zie ik onderweg.", alsVerzoek: "Begin bij mij met het concrete geval. Wil ik de achtergrond erbij, dan vraag ik erom." },
     ],
   },
   {

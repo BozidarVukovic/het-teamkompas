@@ -39,7 +39,7 @@ export const BEHOEFTEN = {
       voorbeeldzin: "Ik schets eerst even waar dit vandaan komt, dan snap je beter waarom ik het vraag.",
     },
     detail: {
-      duiding: "Je collega begint liever bij de concrete details dan bij het grote geheel.",
+      duiding: "Je collega begint het liefst bij het concrete geval en ziet de samenhang onderweg.",
       suggestie: "Maak meteen duidelijk wat er praktisch verandert, en houd de achtergrond kort.",
       voorbeeldzin: "Concreet betekent dit voor jouw werk het volgende. Als je meer achtergrond wilt, vertel ik dat er graag bij.",
     },
@@ -266,7 +266,7 @@ export const CONTRASTEN = {
         voorbeeldzin: "Voordat we dit uitwerken: wat willen we er eigenlijk mee bereiken?",
       },
       kort: {
-        duiding: "Jij gaat graag de details in; je collega heeft aan een korte aanleiding genoeg. Wat voor jou zorgvuldig is, kan voor de ander te veel worden om te volgen.",
+        duiding: "Jij begint bij het concrete geval; je collega heeft aan één zin aanleiding genoeg. Wat voor jou nuttig is om te weten, kan voor de ander te veel worden om te volgen.",
         suggestie: "Geef de kern en zeg erbij dat de details er zijn wanneer de ander ze wil.",
         voorbeeldzin: "Dit is de kern. De uitwerking staat in het document als je die wilt zien.",
       },
