@@ -489,6 +489,25 @@ service cloud.firestore {
         // staan bewust in een eigen collectie. Naar profielen/{uid} van een
         // echte gebruiker loopt nog steeds geen enkele weg — dat blijft van de
         // eigenaar alleen, ook voor een beheerder.
+        /* ═══════════════════════════════ het adres bij een toegevoegd profiel
+
+           De facilitator kent de e-mailadressen van het team en vult ze hier
+           in, zodat iemand die inlogt meteen zijn eigen profiel krijgt in
+           plaats van een leeg formulier. Dat scheelt het verschil tussen een
+           app die iets vraagt en een app die iets geeft.
+
+           Het staat in een eigen collectie en niet bij het profiel, want het
+           profiel is leesbaar voor het hele team. Een e-mailadres dat de
+           facilitator invoert is niet door die collega zelf gedeeld, en hoort
+           dus niet bij de gegevens die zijn teamgenoten kunnen lezen.
+
+           Niemand leest dit in de app: de match gebeurt op de server, met het
+           adres uit het inlogbewijs. Beheerders kunnen het wel lezen, want zij
+           hebben het ingevoerd en moeten een tikfout kunnen herstellen. */
+        match /profielcontact/{profielId} {
+          allow read, write: if isTeambeheerder(orgId, teamId);
+        }
+
         match /profielleden/{profielId} {
           allow read: if isTeamlid(orgId, teamId);
           allow create: if isTeambeheerder(orgId, teamId)

@@ -25,6 +25,7 @@ import {
   verwijderHandleidingvoorstel,
   verwijderVoorstel,
 } from "./voorstellen";
+import { claimProfiel } from "./profielclaim";
 import { BEGELEIDER } from "./teamrollen";
 import {
   bewaarInsights as bewaarInsightsInDb,
@@ -350,7 +351,24 @@ function terugkeeradres() {
       haalEigenAdviessessies(uid).catch(() => []),
       haalEigenReflecties(uid).catch(() => []),
     ]);
-    const openstaand = openstaandeVoorstellen.filter(Boolean);
+    let openstaand = openstaandeVoorstellen.filter(Boolean);
+
+    // Staat er nog geen voorstel en heb je ook nog geen punten, dan kan het
+    // zijn dat een begeleider je profiel al klaarzette met je e-mailadres
+    // erbij, zonder dat jij toen een account had. De server kijkt of dat zo
+    // is; zie functions/profielclaim.js. Mislukt dat, dan is er niets aan de
+    // hand -- je ziet dan gewoon het gewone formulier.
+    if (openstaand.length === 0 && eigenKenmerken.length === 0 && lidmaatschappenUitDoc.length > 0) {
+      const raak = await claimProfiel(lidmaatschappenUitDoc).catch(() => 0);
+      if (raak > 0) {
+        const opnieuw = await Promise.all(
+          lidmaatschappenUitDoc.map((l) =>
+            haalVoorstel({ orgId: l.orgId, teamId: l.teamId, uid }).catch(() => null)
+          )
+        );
+        openstaand = opnieuw.filter(Boolean);
+      }
+    }
 
     setGebruikerDoc(doc);
     setKenmerken(eigenKenmerken);

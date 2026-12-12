@@ -76,6 +76,7 @@ if (!draait) {
   const padTekst = (team, uid) => `organisaties/${ORG}/teams/${team}/handleidingvoorstellen/${uid}`;
   const padAfspraak = (team, id) => `organisaties/${ORG}/teams/${team}/afspraken/${id}`;
   const padLid = (team, uid) => `organisaties/${ORG}/teams/${team}/leden/${uid}`;
+  const padProfielcontact = (team, id) => `organisaties/${ORG}/teams/${team}/profielcontact/${id}`;
 
   // Uitgangssituatie: twee teams, Anna en Bram in team A, Cato beheerder van
   // team A, Dana in team B. Anna deelt iets met team A.
@@ -292,6 +293,23 @@ if (!draait) {
     await assertSucceeds(getDoc(doc(anna(), padProfiellid(TEAM_A, "p5"))));
     await assertFails(getDoc(doc(dana(), padProfiellid(TEAM_A, "p5"))));
     await assertFails(getDoc(doc(gast(), padProfiellid(TEAM_A, "p5"))));
+  });
+
+  test("19b. het e-mailadres bij een profiel is alleen voor beheerders", async () => {
+    // De facilitator vult de adressen van het team in zodat iemand die inlogt
+    // zijn eigen profiel krijgt. Die adressen zijn niet door die collega's
+    // zelf gedeeld, dus ze horen niet bij wat teamgenoten kunnen lezen -- het
+    // vergelijken gebeurt op de server. Zie functions/profielclaim.js.
+    await zetKlaar();
+    await assertSucceeds(setDoc(doc(cato(), padProfielcontact(TEAM_A, "p5")), { adres: "eva@voorbeeld.nl" }));
+
+    await assertSucceeds(getDoc(doc(cato(), padProfielcontact(TEAM_A, "p5"))));
+    await assertFails(getDoc(doc(anna(), padProfielcontact(TEAM_A, "p5"))), "een teamgenoot niet");
+    await assertFails(getDoc(doc(dana(), padProfielcontact(TEAM_A, "p5"))));
+    await assertFails(getDoc(doc(gast(), padProfielcontact(TEAM_A, "p5"))));
+
+    await assertFails(setDoc(doc(anna(), padProfielcontact(TEAM_A, "p9")), { adres: "stiekem@voorbeeld.nl" }));
+    await assertSucceeds(deleteDoc(doc(cato(), padProfielcontact(TEAM_A, "p5"))));
   });
 
   test("20. een lid kan een toegevoegd profiel niet weggooien", async () => {

@@ -20,7 +20,8 @@ import {
   haalVoorstellen,
 } from "../../lib/app/voorstellen";
 import {
-  bewaarProfiellid, koppelProfiellidAan, pasProfiellidAan, verwijderProfiellid,
+  bewaarProfielcontact, bewaarProfiellid, haalProfielcontacten, koppelProfiellidAan,
+  pasProfiellidAan, verwijderProfiellid,
 } from "../../lib/app/opslag";
 import { sectiesAlsLijst } from "../../lib/app/gedeeldeKopie";
 import {
@@ -57,7 +58,8 @@ import Teamafspraken from "../../components/app/Teamafspraken";
 import VolgendeStap from "../../components/app/VolgendeStap";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
-import { dubbeleNamen } from "../../lib/app/collegas";
+import { dubbeleNamen, naamsleutel, voornaamsleutel } from "../../lib/app/collegas";
+import { koppelAdressen, leesAdreslijst } from "../../lib/app/profielcontact";
 
 /**
  * Wat iemand met dit team deelde.
@@ -310,6 +312,69 @@ export default function MijnTeam() {
   );
 
   const [allesOpen, setAllesOpen] = useState(false);
+  const [adressenOpen, setAdressenOpen] = useState(false);
+  const [adreslijst, setAdreslijst] = useState("");
+  const [contacten, setContacten] = useState({});
+
+  // Wat er al is ingevuld. Alleen beheerders mogen dit lezen; voor een gewoon
+  // teamlid faalt het verzoek en blijft de lijst leeg, en dat is goed.
+  useEffect(() => {
+    if (!ikBenBeheerder || !actiefTeam) return undefined;
+    let geldig = true;
+    haalProfielcontacten(actiefTeam.orgId, actiefTeam.teamId)
+      .then((lijst) => { if (geldig) setContacten(lijst); })
+      .catch(() => { if (geldig) setContacten({}); });
+    return () => { geldig = false; };
+  }, [ikBenBeheerder, actiefTeam]);
+
+  const adresKoppeling = useMemo(
+    () => koppelAdressen({
+      profielleden,
+      regels: leesAdreslijst(adreslijst).regels,
+      sleutelVan: naamsleutel,
+      voornaamVan: voornaamsleutel,
+    }),
+    [profielleden, adreslijst]
+  );
+
+  /**
+   * De adressen bewaren.
+   *
+   * Eén voor één, zodat wat lukt blijft staan als er halverwege iets misgaat.
+   * De lijst in het veld blijft staan na het bewaren: wie een naam verkeerd
+   * schreef, ziet in de voorvertoning wat er niet paste en kan het daar
+   * verbeteren zonder opnieuw te plakken.
+   */
+  const bewaarAdressen = async () => {
+    const paren = adresKoppeling.paren;
+    if (paren.length === 0 || !actiefTeam) return;
+    let gelukt = 0;
+    const mislukt = [];
+    await voerProfielUit(
+      "de adressen bewaren",
+      async () => {
+        for (const { profiel, adres } of paren) {
+          try {
+            await bewaarProfielcontact({
+              orgId: actiefTeam.orgId,
+              teamId: actiefTeam.teamId,
+              id: profiel.id,
+              adres,
+              doorUid: gebruiker.uid,
+            });
+            gelukt += 1;
+          } catch {
+            mislukt.push(profiel.naam);
+          }
+        }
+        const lijst = await haalProfielcontacten(actiefTeam.orgId, actiefTeam.teamId).catch(() => ({}));
+        setContacten(lijst);
+      },
+      mislukt.length === 0
+        ? `${gelukt} ${gelukt === 1 ? "adres staat" : "adressen staan"} klaar. Wie hiermee inlogt, krijgt meteen zijn eigen profiel.`
+        : `${gelukt} bewaard. Niet gelukt: ${mislukt.join(", ")}.`
+    );
+  };
   const koppelvoorstel = useMemo(
     () => stelKoppelingenVoor({ profielleden, leden, begeleiderRol: BEGELEIDER }),
     [profielleden, leden]
@@ -770,17 +835,101 @@ export default function MijnTeam() {
                   >
                     Uitnodigen
                   </button>
+                  {!adressenOpen && (
+                    <button
+                      type="button"
+                      className="tk-knop tk-knop-rand tk-knop-klein"
+                      onClick={() => { setAdressenOpen(true); setAllesOpen(false); setOpen(null); }}
+                    >
+                      {Object.keys(contacten).length > 0
+                        ? `E-mailadressen (${Object.keys(contacten).length} ingevuld)`
+                        : "E-mailadressen invullen"}
+                    </button>
+                  )}
                   {koppelvoorstel.paren.length > 0 && !allesOpen && (
                     <button
                       type="button"
                       className="tk-knop tk-knop-rand tk-knop-klein"
-                      onClick={() => { setAllesOpen(true); setOpen(null); }}
+                      onClick={() => { setAllesOpen(true); setAdressenOpen(false); setOpen(null); }}
                     >
                       {koppelvoorstel.paren.length} profielen klaarzetten
                     </button>
                   )}
                 </div>
               )}
+            </div>
+          )}
+
+          {/* De adressen van het team, zodat iemand die inlogt meteen zijn
+              eigen profiel krijgt in plaats van een leeg formulier. Dit kan
+              vóórdat die mensen een account hebben, en dat is het hele punt:
+              koppelen aan een account kan pas als het bestaat, en dan zit
+              iedereen al in de app. Zie profielcontact.js. */}
+          {ikBenBeheerder && adressenOpen && (
+            <div className="tk-kaart" style={{ marginTop: 14 }}>
+              <h3 style={{ marginTop: 0 }}>E-mailadressen bij de profielen</h3>
+              <p className="tk-fijn">
+                Plak je lijst: één regel per persoon, naam en adres. Wie met dat adres inlogt
+                krijgt meteen zijn eigen profiel, ook als hij vandaag nog geen account heeft.
+                Alleen beheerders zien deze adressen.
+              </p>
+              <label className="tk-label" htmlFor="tk-adreslijst">Naam en e-mailadres</label>
+              <textarea
+                id="tk-adreslijst"
+                className="tk-tekstvak"
+                rows={8}
+                value={adreslijst}
+                onChange={(e) => setAdreslijst(e.target.value)}
+                placeholder={"Anouk; anouk@evides.nl\nDennis Gordon; dennis@evides.nl"}
+              />
+
+              {adreslijst.trim() && (
+                <>
+                  <p className="tk-fijn" style={{ marginBottom: 4 }}>
+                    <strong>Dit ga ik bewaren.</strong>
+                  </p>
+                  <ul className="tk-lijst">
+                    {adresKoppeling.paren.map(({ profiel, adres }) => (
+                      <li key={profiel.id}>{profiel.naam} <span aria-hidden="true">→</span> {adres}</li>
+                    ))}
+                  </ul>
+                  {adresKoppeling.over.length > 0 && (
+                    <>
+                      <p className="tk-fijn" style={{ marginBottom: 4 }}>
+                        <strong>Deze regels passen bij geen enkel profiel.</strong> Controleer de
+                        schrijfwijze van de naam.
+                      </p>
+                      <ul className="tk-lijst">
+                        {adresKoppeling.over.map((r) => <li key={r.adres}>{r.naam || "zonder naam"} — {r.adres}</li>)}
+                      </ul>
+                    </>
+                  )}
+                  {adresKoppeling.ongeldig.length > 0 && (
+                    <p className="tk-fijn">
+                      <strong>Geen geldig adres:</strong>{" "}
+                      {adresKoppeling.ongeldig.map((r) => r.naam || r.adres).join(", ")}.
+                    </p>
+                  )}
+                </>
+              )}
+
+              <div className="tk-knoppen">
+                <button
+                  type="button"
+                  className="tk-knop tk-knop-klein"
+                  disabled={bezigProfiel || adresKoppeling.paren.length === 0}
+                  onClick={bewaarAdressen}
+                >
+                  {bezigProfiel ? "Bezig…" : `Bewaren (${adresKoppeling.paren.length})`}
+                </button>
+                <button
+                  type="button"
+                  className="tk-knop tk-knop-rand tk-knop-klein"
+                  onClick={() => setAdressenOpen(false)}
+                >
+                  Sluiten
+                </button>
+              </div>
             </div>
           )}
 

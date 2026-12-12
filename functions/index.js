@@ -424,3 +424,8 @@ exports.meldContactaanvraag = leadmelding.meldContactaanvraag;
 exports.meldTeamscanAanvraag = leadmelding.meldTeamscanAanvraag;
 exports.meldReflectiekaartLead = leadmelding.meldReflectiekaartLead;
 exports.meldGratisScan = leadmelding.meldGratisScan;
+
+// Wie inlogt en van wie het profiel al klaarstaat, krijgt het meteen als
+// voorstel. Herkenning gaat op het e-mailadres uit het inlogbewijs; zie
+// profielclaim.js voor waarom dat hier gebeurt en niet in de app.
+exports.claimProfiel = require("./profielclaim").claimProfiel;

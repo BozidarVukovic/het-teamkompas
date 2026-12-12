@@ -738,6 +738,35 @@ export async function koppelProfiellidAan({ orgId, teamId, id, uid }) {
   });
 }
 
+/* ───────────────────────────────── adressen bij toegevoegde profielen
+
+   In een eigen collectie en niet bij het profiel: dat is leesbaar voor het
+   hele team, en een adres dat de facilitator invoert is niet door die collega
+   zelf gedeeld. Alleen beheerders komen erbij; het herkennen gebeurt op de
+   server. Zie profielcontact.js en functions/profielclaim.js. */
+
+const profielcontactRef = (orgId, teamId, id) =>
+  doc(db, "organisaties", orgId, "teams", teamId, "profielcontact", id);
+
+export async function bewaarProfielcontact({ orgId, teamId, id, adres, doorUid }) {
+  await setDoc(profielcontactRef(orgId, teamId, id), {
+    adres: String(adres || "").trim().toLowerCase(),
+    doorUid,
+    bijgewerktOp: serverTimestamp(),
+  });
+}
+
+export async function haalProfielcontacten(orgId, teamId) {
+  const snap = await getDocs(collection(db, "organisaties", orgId, "teams", teamId, "profielcontact"));
+  const uit = {};
+  snap.docs.forEach((d) => { uit[d.id] = (d.data() || {}).adres || ""; });
+  return uit;
+}
+
+export async function verwijderProfielcontact({ orgId, teamId, id }) {
+  await deleteDoc(profielcontactRef(orgId, teamId, id));
+}
+
 export async function verwijderProfiellid({ orgId, teamId, id }) {
   await deleteDoc(profiellidRef(orgId, teamId, id));
 }
