@@ -137,7 +137,9 @@ export function bepaalVolgendeStap({
         "Vul in hoe jij werkt en samenwerkt. Twaalf korte vragen, of upload je Insights Discovery-profiel: dan staat het er in een minuut op. Zonder dit weet de app nog niets over jou.",
       kort: "Vul je profiel in, dan kan de app iets over de samenwerking met jou zeggen.",
       knop: "Mijn profiel invullen",
-      naar: "/app/profiel",
+      // De module die je er vraag voor vraag doorheen leidt, en niet de lijst
+      // van twaalf: wie hier klikt wil beginnen, niet kiezen waar hij begint.
+      naar: "/app/doorlopen/profiel",
     };
   }
 

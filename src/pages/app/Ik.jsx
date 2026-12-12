@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../../lib/app/AppContext";
 import { isAan } from "../../lib/app/onderdelen";
+import { openProfielpunten, openSecties } from "../../lib/app/doorlopen";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
 import Voortgang from "../../components/app/Voortgang";
@@ -293,6 +294,10 @@ export default function Ik() {
     onderdeelInstellingen,
   } = useApp();
   const toestelhulpAan = isAan(onderdeelInstellingen, "toestelhulp");
+  // Hoeveel er nog te doen valt bepaalt waar de regels hieronder heen wijzen:
+  // naar de module die je erdoorheen leidt, of naar de lijst om bij te stellen.
+  const puntenOpen = openProfielpunten(kenmerken).length;
+  const sectiesOpen = openSecties(handleiding).length;
   // Staat het vasthouden uit, dan is er niets te tonen en valt het blok
   // hieronder vanzelf weg. Zie KAN_VASTHOUDEN in experimenten.js.
   const rij = KAN_VASTHOUDEN ? sorteerExperimenten(experimenten) : [];
@@ -352,9 +357,11 @@ export default function Ik() {
         <h2 className="tk-groep-kop">Over mij</h2>
         <div className="tk-groep-lijst">
           <Regel
-            // Niet naar het profiel maar naar de stap die aan de beurt is. Wie
-            // hier klikt wil verder, niet eerst zoeken waar hij gebleven was.
-            naar={voortgang.volgende ? voortgang.volgende.naar : "/app/profiel"}
+            // Staat er nog iets open, dan begint het bij de eerste vraag en
+            // niet bij een lijst van twaalf. Een lijst is om in te bladeren,
+            // en wie hier klikt wil het afmaken. Is alles ingevuld, dan is de
+            // lijst juist wél wat je zoekt: dan kom je om iets bij te stellen.
+            naar={puntenOpen > 0 ? "/app/doorlopen/profiel" : "/app/profiel"}
             titel="Mijn profiel"
             uitleg={
               ikBegeleid
@@ -369,7 +376,7 @@ export default function Ik() {
             klaar={voortgang.compleet}
           />
           <Regel
-            naar="/app/handleiding"
+            naar={sectiesOpen > 0 ? "/app/doorlopen/handleiding" : "/app/handleiding"}
             titel="Mijn handleiding"
             uitleg="In je eigen woorden. Optioneel, maar het maakt het advies persoonlijker."
             stand={`${voortgang.handleidingSecties} van ${voortgang.handleidingVan}`}

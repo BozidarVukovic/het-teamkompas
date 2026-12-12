@@ -20,6 +20,7 @@ import MijnDoelen from "./MijnDoelen";
 import Beheer from "./Beheer";
 import Adviescijfers from "./Adviescijfers";
 import { isAan } from "../../lib/app/onderdelen";
+import Doorlopen from "./Doorlopen";
 import Pulsmeting from "./Pulsmeting";
 import Teamomgeving from "./Teamomgeving";
 import Teambeeld from "./Teambeeld";
@@ -138,6 +139,10 @@ function Poort() {
             staat "Samenwerken", en dit zijn twee manieren om daaraan te
             beginnen. Zie IngangKeuze.jsx. */}
         <Route path="hulp" element={<HulpZoeken />} />
+        {/* Je profiel of handleiding in één keer doorlopen: één ding per
+            scherm in plaats van een lijst om in te bladeren. De lijst blijft
+            bestaan voor wie wil bijstellen; zie Doorlopen.jsx. */}
+        <Route path="doorlopen/:soort" element={<Doorlopen />} />
         <Route path="profiel" element={<MijnProfiel />} />
         <Route path="handleiding" element={<MijnHandleiding />} />
         <Route path="doelen" element={<AlsOnderdeelAan id="kwartaaldoelen"><MijnDoelen /></AlsOnderdeelAan>} />

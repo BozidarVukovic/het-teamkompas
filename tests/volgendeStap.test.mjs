@@ -29,7 +29,7 @@ test("zonder ingevulde kenmerken begin je bij je profiel", () => {
   const stap = bepaalVolgendeStap({ kenmerken: [], actiefTeam: TEAM, eigenUid: "ik" });
   assert.equal(stap.id, "profiel");
   assert.equal(stap.nummer, 1);
-  assert.equal(stap.naar, "/app/profiel");
+  assert.equal(stap.naar, "/app/doorlopen/profiel", "de module, niet de lijst");
   assert.equal(stap.klaar, false);
 });
 

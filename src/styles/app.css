@@ -3631,3 +3631,54 @@ a.tk-optie {
   outline: 2px solid var(--tk-teal);
   outline-offset: -2px;
 }
+
+/* ═════════════════════════════ je profiel of handleiding doorlopen
+
+   De lijst is om in te bladeren, dit is om af te maken: één ding per scherm.
+   De kaart, de teller en de balk komen van de pulsmeting -- hetzelfde gebaar
+   hoort er hetzelfde uit te zien, en het team kent die vorm al. Wat hier
+   bijkomt is alleen wat die niet heeft. */
+
+.dl .tc-vorderingkop {
+  margin-top: 18px;
+}
+
+.dl-delen {
+  margin: 0 0 4px;
+}
+
+/* De drie regels onder elkaar en op volle breedte: je kiest er één en dan is
+   het scherm klaar, dus ze mogen de ruimte hebben die ze nodig hebben. */
+.dl-keuzes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0 0;
+}
+
+.dl-keuzes .tk-keuze {
+  width: 100%;
+  padding: 16px 18px;
+}
+
+.dl-uitleg {
+  margin: 10px 0 0;
+}
+
+.dl-knoppen {
+  margin-top: 14px;
+}
+
+/* De uitweg staat stil en onderaan. Hij hoort er te zijn -- vastzitten in een
+   module is erger dan een stap overslaan -- maar hij hoort niet te lokken. */
+.dl-stil {
+  margin-top: 12px;
+}
+
+.dl-weg {
+  display: block;
+  margin: 22px auto 0;
+  color: var(--tk-zacht);
+  font-size: var(--tk-t-klein);
+  font-weight: 500;
+}
