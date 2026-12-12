@@ -46,10 +46,19 @@ const TERUG_TOEGESTAAN = [
 const PER_ADRES_PER_UUR = 5;
 
 // Per herkomst, want alleen op adres remmen helpt niet: wie steeds een ander
-// adres invult, komt telkens bij een verse teller uit. Twaalf per uur is meer
-// dan een kantoor achter één verbinding ooit nodig heeft en zet meteen een rem
-// op iemand die adressen zit af te lopen.
-const PER_IP_PER_UUR = 12;
+// adres invult, komt telkens bij een verse teller uit.
+//
+// Dit stond op twaalf, en dat was te laag. Een heel kantoor deelt vaak één
+// uitgaande verbinding: negen collega's die in hetzelfde werkoverleg voor het
+// eerst inloggen tellen als negen verzoeken van dezelfde herkomst, en wie het
+// twee keer probeert maakt er achttien van. Dan loopt de rest tegen een rem
+// die voor misbruik bedoeld was -- tijdens de introductie, waar dat het meeste
+// kwaad kan.
+//
+// Veertig is nog altijd een rem: iemand die adressen afloopt komt er niet ver
+// mee, en het dagplafond ligt er bovenop. De echte bescherming tegen het
+// bestoken van één persoon is PER_ADRES_PER_UUR, en die blijft vijf.
+const PER_IP_PER_UUR = 40;
 
 // Het dagplafond deed twee dingen tegelijk en dat ging mis. Het beschermde de
 // mailrekening, en het was tegelijk de enige noodrem — waardoor iemand met
@@ -174,7 +183,11 @@ async function magVersturen(db, email, ip) {
     if (a.aantal >= PER_ADRES_PER_UUR) return null;
 
     const h = binnenUur(herkomst);
-    if (ipRef && h.aantal >= PER_IP_PER_UUR) return null;
+    // Apart herkenbaar, want hier mag de gebruiker wél horen wat er aan de
+    // hand is. Bij de rem per adres zou dat verklappen of dat adres bestaat;
+    // bij een hele verbinding zegt het niets over één persoon, en zwijgen
+    // laat iemand wachten op een mail die niet komt.
+    if (ipRef && h.aantal >= PER_IP_PER_UUR) return "herkomst";
 
     const dagAantal = (dag.exists ? dag.data().aantal : 0) || 0;
 
@@ -267,6 +280,17 @@ exports.stuurInloglink = onCall({ secrets: [RESEND_API_KEY] }, async (request) =
   const ip = (request.rawRequest && request.rawRequest.ip) || "";
   const tellers = await magVersturen(db, email, ip);
   tijd.stap("rem");
+
+  // Veel aanvragen vanaf dezelfde verbinding: dat hoort de gebruiker te weten,
+  // anders wacht hij op een mail die nooit komt. Zie de uitleg bij de rem.
+  if (tellers === "herkomst") {
+    console.warn(tijd.regel("rem per herkomst bereikt, niets verstuurd"));
+    throw new HttpsError(
+      "resource-exhausted",
+      "Er zijn vanaf deze plek net veel inloglinks aangevraagd. Probeer het over een uur nog eens, of gebruik de code uit een mail die je al hebt."
+    );
+  }
+
   if (!tellers) {
     console.log(tijd.regel("tegen de rem, niets verstuurd"));
     return { verstuurd: true };

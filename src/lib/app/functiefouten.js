@@ -29,12 +29,15 @@ export function netteFout(fout, uitweg = "") {
   if (code === "unavailable" || code === "deadline-exceeded") {
     return new Error("Er is even geen verbinding. Probeer het zo nog eens.");
   }
-  if (code === "resource-exhausted") {
-    return new Error("Je hebt het net al een paar keer geprobeerd. Wacht even en probeer het opnieuw.");
-  }
-  if (code === "permission-denied" || code === "unauthenticated" || code === "invalid-argument") {
+  if (code === "resource-exhausted" || code === "permission-denied"
+      || code === "unauthenticated" || code === "invalid-argument") {
     const eigen = fout && fout.message;
     if (eigen && !/^[A-Z_]+$/.test(eigen)) return new Error(eigen);
+  }
+  if (code === "resource-exhausted") {
+    // Geen eigen zin meegekregen: dan is het vrijwel zeker de rem op het
+    // eigen adres, en dat heeft deze persoon zelf gedaan.
+    return new Error("Je hebt het net al een paar keer geprobeerd. Wacht even en probeer het opnieuw.");
   }
   return new Error(`Dit lukte even niet. Probeer het straks opnieuw.${staart}`);
 }

@@ -151,10 +151,13 @@ export default function Inloggen() {
       setVerstuurd(true);
       setVraagtAdres(false);
     } catch (err) {
+      // De functie stuurt soms een zin mee die beter is dan wat wij hier
+      // kunnen bedenken -- bijvoorbeeld dat er vanaf deze plek net veel
+      // inloglinks zijn aangevraagd. Die hoort de gebruiker te lezen.
       setFout(
         err && err.code === "auth/invalid-email"
           ? "Dat lijkt geen geldig e-mailadres."
-          : "Versturen lukte niet. Probeer het zo nog eens."
+          : netteFout(err, "Probeer het zo nog eens.").message
       );
     } finally {
       setBezig(false);

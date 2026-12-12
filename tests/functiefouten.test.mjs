@@ -28,7 +28,22 @@ test("de uitweg staat erbij als het scherm er een heeft", () => {
 
 test("geen verbinding en te vaak geprobeerd krijgen hun eigen zin", () => {
   assert.match(netteFout(serverfout("functions/unavailable", "x")).message, /verbinding/i);
-  assert.match(netteFout(serverfout("functions/resource-exhausted", "x")).message, /wacht even/i);
+  // Zonder zin van de server: dan is het de rem op het eigen adres.
+  assert.match(
+    netteFout(serverfout("functions/resource-exhausted", "RESOURCE_EXHAUSTED")).message,
+    /wacht even/i
+  );
+});
+
+test("bij een rem die niet aan jou ligt, wint de uitleg van de server", () => {
+  // De rem per verbinding treft collega's van elkaar: "jij hebt het al een
+  // paar keer geprobeerd" is dan onjuist en stuurt iemand de verkeerde kant op.
+  const uit = netteFout(serverfout(
+    "functions/resource-exhausted",
+    "Er zijn vanaf deze plek net veel inloglinks aangevraagd. Probeer het over een uur nog eens."
+  ));
+  assert.match(uit.message, /vanaf deze plek/);
+  assert.doesNotMatch(uit.message, /jij|je hebt het net/i);
 });
 
 test("een zin van de server zelf blijft staan", () => {
