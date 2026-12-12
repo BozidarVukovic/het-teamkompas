@@ -15,9 +15,25 @@
 
 import { doetMee } from "./teamrollen.js";
 
-/** Een naam zoals we hem vergelijken: zonder hoofdletters en dubbele spaties. */
+/**
+ * Een naam zoals we hem vergelijken.
+ *
+ * Zonder hoofdletters, zonder accenten en zonder leestekens. Alle drie om
+ * dezelfde reden: dezelfde persoon wordt op twee plekken net anders
+ * opgeschreven, en dan hoort de app dat te zien in plaats van de koppeling
+ * te laten vallen. Een profiel heet "Stephanie" en de lijst zegt "Stéphanie";
+ * iemand plakt "Tessa: tessa@..." en de dubbele punt plakt aan haar naam.
+ */
 export function naamsleutel(naam) {
-  return String(naam || "").trim().toLowerCase().replace(/\s+/g, " ");
+  return String(naam || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    // Punten en dubbele punten verdwijnen; koppeltekens en apostrofs blijven,
+    // want die horen in een naam thuis (Anne-Marie, d'Hondt).
+    .replace(/[.,:;!?]/g, " ")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
 }
 
 /**
@@ -34,6 +50,28 @@ export function naamsleutel(naam) {
  */
 export function voornaamsleutel(naam) {
   return naamsleutel(naam).split(" ")[0] || "";
+}
+
+/**
+ * Voornaam plus de eerste letter van wat erachter staat.
+ *
+ * Een facilitator die twee Jacquelines in een team heeft, typt bij de
+ * profielen "Jacqueline O." en "Jacqueline T.". De accounts heten "Jacqueline
+ * Overduin" en "Jacqueline Trompetter". Op de volledige naam matcht dat niet
+ * en op de voornaam alleen zijn het er twee -- precies het geval waarvoor die
+ * afkorting bedoeld was, en precies het geval waarin we hem lieten vallen.
+ *
+ * Leeg als er niets achter de voornaam staat; dan zegt deze sleutel niets
+ * meer dan de voornaam zelf en hoort hij niet mee te tellen.
+ */
+export function initiaalsleutel(naam) {
+  const delen = naamsleutel(naam).split(" ").filter(Boolean);
+  if (delen.length < 2) return "";
+  // Tussenvoegsels zeggen niets over wie het is: "Irene van der Wielen" en
+  // "Irene W." horen bij elkaar te komen.
+  const tussen = ["van", "de", "der", "den", "het", "ten", "ter", "te", "du", "le", "la"];
+  const achter = delen.slice(1).find((d) => !tussen.includes(d));
+  return achter ? `${delen[0]} ${achter[0]}` : "";
 }
 
 /**

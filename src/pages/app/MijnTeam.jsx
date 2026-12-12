@@ -58,7 +58,7 @@ import Teamafspraken from "../../components/app/Teamafspraken";
 import VolgendeStap from "../../components/app/VolgendeStap";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
-import { dubbeleNamen, naamsleutel, voornaamsleutel } from "../../lib/app/collegas";
+import { dubbeleNamen, initiaalsleutel, naamsleutel, voornaamsleutel } from "../../lib/app/collegas";
 import { koppelAdressen, leesAdreslijst } from "../../lib/app/profielcontact";
 
 /**
@@ -333,6 +333,7 @@ export default function MijnTeam() {
       regels: leesAdreslijst(adreslijst).regels,
       sleutelVan: naamsleutel,
       voornaamVan: voornaamsleutel,
+      initiaalVan: initiaalsleutel,
     }),
     [profielleden, adreslijst]
   );

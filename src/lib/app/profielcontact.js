@@ -67,16 +67,18 @@ export function leesAdreslijst(tekst) {
  * Welke geplakte regel bij welk profiel hoort.
  *
  * Dezelfde regel als bij het koppelen van een profiel aan een account: eerst
- * de volledige naam, dan de voornaam, en alleen als die in dit team niemand
- * anders kan aanwijzen. Wat niet thuis te brengen is komt apart terug, zodat
- * het op het scherm kan staan in plaats van stil te verdwijnen.
+ * de volledige naam, dan voornaam plus initiaal, dan de voornaam alleen -- en
+ * die laatste alleen als hij in dit team niemand anders kan aanwijzen. Wat
+ * niet thuis te brengen is komt apart terug, zodat het op het scherm kan staan
+ * in plaats van stil te verdwijnen.
  *
  * @param {object[]} profielleden
  * @param {object[]} regels uit leesAdreslijst
  * @param {Function} sleutelVan naamsleutel
  * @param {Function} voornaamVan voornaamsleutel
+ * @param {Function} [initiaalVan] initiaalsleutel
  */
-export function koppelAdressen({ profielleden = [], regels = [], sleutelVan, voornaamVan }) {
+export function koppelAdressen({ profielleden = [], regels = [], sleutelVan, voornaamVan, initiaalVan = null }) {
   const bruikbaar = regels.filter((r) => r.geldig);
 
   const bouw = (lijst, van) => {
@@ -90,6 +92,7 @@ export function koppelAdressen({ profielleden = [], regels = [], sleutelVan, voo
   };
 
   const opNaam = bouw(bruikbaar, sleutelVan);
+  const opInitiaal = initiaalVan ? bouw(bruikbaar, initiaalVan) : new Map();
   const opVoornaam = bouw(bruikbaar, voornaamVan);
   const profielVoornamen = bouw(profielleden, voornaamVan);
 
@@ -101,9 +104,17 @@ export function koppelAdressen({ profielleden = [], regels = [], sleutelVan, voo
     if (!pl || !pl.id) return;
     const sleutel = sleutelVan(pl.naam);
     const voornaam = voornaamVan(pl.naam);
+    const initiaal = initiaalVan ? initiaalVan(pl.naam) : "";
 
     let regel = opNaam.get(sleutel);
     let dubbel = opNaam.has(sleutel) && regel === null;
+
+    // "Jacqueline O." en "Jacqueline Overduin": op de volledige naam matcht
+    // dat niet en op de voornaam alleen zijn het er twee.
+    if (!regel && !dubbel && initiaal) {
+      regel = opInitiaal.get(initiaal);
+      dubbel = opInitiaal.has(initiaal) && regel === null;
+    }
 
     if (!regel && !dubbel && voornaam && profielVoornamen.get(voornaam) !== null) {
       regel = opVoornaam.get(voornaam);

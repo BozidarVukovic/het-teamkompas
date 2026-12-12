@@ -204,19 +204,33 @@ test('twee teamleden met dezelfde voornaam: geen koppeling', () => {
   assert.match(zonder[0].reden, /Twee teamleden heten zo/);
 });
 
-test('twee profielen met dezelfde voornaam: ook niet', () => {
-  // "Jacqueline O." en "Jacqueline T." mogen niet allebei naar dezelfde
-  // Jacqueline wijzen, en ook niet om de beurt.
+test('de initiaal brengt twee naamgenoten uit elkaar', () => {
+  // "Jacqueline O." hoort bij Overduin en "Jacqueline T." bij Trompetter. Op
+  // de voornaam alleen zouden het er twee zijn; de initiaal wijst er één aan.
   const { paren, zonder } = stelKoppelingenVoor({
     profielleden: [
       { id: 'p1', naam: 'Jacqueline O.', ...MET_KLEUR },
       { id: 'p2', naam: 'Jacqueline T.', ...MET_KLEUR },
     ],
-    leden: [{ uid: 'u1', naam: 'Jacqueline Overduin' }],
+    leden: [{ uid: 'u1', naam: 'Jacqueline Overduin' }, { uid: 'u2', naam: 'Jacqueline Trompetter' }],
+  });
+  assert.deepEqual(zonder, []);
+  assert.equal(paren.find((p) => p.profiel.id === 'p1').ontvanger.uid, 'u1');
+  assert.equal(paren.find((p) => p.profiel.id === 'p2').ontvanger.uid, 'u2');
+});
+
+test('zonder initiaal valt er niets te kiezen', () => {
+  // Heten beide profielen alleen "Jacqueline", dan is er niets om op te
+  // onderscheiden en hoort de app dat te zeggen in plaats van te gokken.
+  const { paren, zonder } = stelKoppelingenVoor({
+    profielleden: [
+      { id: 'p1', naam: 'Jacqueline', ...MET_KLEUR },
+      { id: 'p2', naam: 'Jacqueline', ...MET_KLEUR },
+    ],
+    leden: [{ uid: 'u1', naam: 'Jacqueline Overduin' }, { uid: 'u2', naam: 'Jacqueline Trompetter' }],
   });
   assert.deepEqual(paren, []);
   assert.equal(zonder.length, 2);
-  assert.match(zonder[0].reden, /Twee profielen beginnen met deze naam/);
 });
 
 test('de volledige naam gaat voor de voornaam', () => {

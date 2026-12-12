@@ -115,7 +115,7 @@ export function boodschapNaKlaarzetten(naam, aantalSecties) {
    hij voorstelt staat op het scherm voordat er iets gebeurt, en wat hij niet
    kan thuisbrengen staat er apart bij. */
 
-import { naamsleutel, voornaamsleutel } from "./collegas.js";
+import { initiaalsleutel, naamsleutel, voornaamsleutel } from "./collegas.js";
 
 /**
  * Welke profielen bij welk teamlid horen, en welke niet.
@@ -141,6 +141,7 @@ export function stelKoppelingenVoor({ profielleden = [], leden = [], begeleiderR
   };
 
   const opNaam = bouw(ontvangers, naamsleutel);
+  const opInitiaal = bouw(ontvangers, initiaalsleutel);
   const opVoornaam = bouw(ontvangers, voornaamsleutel);
   // Ook aan de profielkant: heten twee profielen "Jacqueline", dan wijst die
   // voornaam niet één persoon aan en gaan ze allebei met de hand.
@@ -158,11 +159,17 @@ export function stelKoppelingenVoor({ profielleden = [], leden = [], begeleiderR
 
     const sleutel = naamsleutel(pl.naam);
     const voornaam = voornaamsleutel(pl.naam);
+    const initiaal = initiaalsleutel(pl.naam);
 
-    // Exact gaat voor. Pas als dat niets oplevert telt de voornaam mee, en
-    // alleen als die aan beide kanten precies één persoon aanwijst.
+    // Exact gaat voor, dan voornaam plus initiaal, dan de voornaam alleen --
+    // die laatste alleen als hij aan beide kanten één persoon aanwijst.
     let ontvanger = opNaam.get(sleutel);
     let dubbel = opNaam.has(sleutel) && ontvanger === null;
+
+    if (!ontvanger && !dubbel && initiaal) {
+      ontvanger = opInitiaal.get(initiaal);
+      dubbel = opInitiaal.has(initiaal) && ontvanger === null;
+    }
 
     if (!ontvanger && !dubbel && voornaam) {
       if (profielVoornamen.get(voornaam) === null) {

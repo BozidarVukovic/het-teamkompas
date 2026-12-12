@@ -9,10 +9,15 @@ import assert from "node:assert/strict";
 import {
   adressleutel, lijktOpAdres, leesAdreslijst, koppelAdressen,
 } from "../src/lib/app/profielcontact.js";
-import { naamsleutel, voornaamsleutel } from "../src/lib/app/collegas.js";
+import { initiaalsleutel, naamsleutel, voornaamsleutel } from "../src/lib/app/collegas.js";
 
-const koppel = (profielleden, regels) =>
-  koppelAdressen({ profielleden, regels, sleutelVan: naamsleutel, voornaamVan: voornaamsleutel });
+const koppel = (profielleden, regels) => koppelAdressen({
+  profielleden,
+  regels,
+  sleutelVan: naamsleutel,
+  voornaamVan: voornaamsleutel,
+  initiaalVan: initiaalsleutel,
+});
 
 test("een adres is hoofdletterloos en zonder spaties eromheen", () => {
   assert.equal(adressleutel("  Dennis.Gordon@Evides.NL "), "dennis.gordon@evides.nl");
@@ -78,8 +83,10 @@ test("een regel die nergens bij past komt apart terug", () => {
   assert.equal(over[0].naam, "Wim");
 });
 
-test("twee Jacquelines: niet raden", () => {
-  const profielleden = [{ id: "p1", naam: "Jacqueline O." }, { id: "p2", naam: "Jacqueline T." }];
+test("twee Jacquelines zonder onderscheid: niet raden", () => {
+  // Heten beide profielen alleen "Jacqueline", dan is er niets om op te
+  // kiezen en hoort de app dat te zeggen in plaats van er één te gokken.
+  const profielleden = [{ id: "p1", naam: "Jacqueline" }, { id: "p2", naam: "Jacqueline" }];
   const { regels } = leesAdreslijst("Jacqueline Overduin; jo@evides.nl\nJacqueline Trompetter; jt@evides.nl");
   const { paren, zonder } = koppel(profielleden, regels);
   assert.deepEqual(paren, []);
@@ -108,4 +115,67 @@ test("niets in, niets uit", () => {
   const leeg = koppel([], []);
   assert.deepEqual(leeg.paren, []);
   assert.deepEqual(leeg.over, []);
+});
+
+/* ── wat er bij Evides misging ─────────────────────────────────── */
+
+// Elf profielen, elf adressen, en vijf regels die bleven liggen. Alle drie de
+// oorzaken staan hieronder; het zijn drie manieren waarop dezelfde persoon op
+// twee plekken net anders is opgeschreven.
+
+test("een dubbele punt plakt niet aan de naam", () => {
+  // "Tessa: tessa@..." leverde de naam "Tessa:" op, en die matcht nergens mee.
+  const { regels } = leesAdreslijst("Tessa: tessa.knijnenburg@evides.nl");
+  const { paren } = koppel([{ id: "p1", naam: "Tessa" }], regels);
+  assert.equal(paren.length, 1);
+});
+
+test("een accent telt niet mee", () => {
+  // Het profiel heet "Stephanie", de lijst zegt "Stéphanie de Hooge".
+  const { regels } = leesAdreslijst("Stéphanie de Hooge; s.dehooge@evides.nl");
+  const { paren } = koppel([{ id: "p1", naam: "Stephanie" }], regels);
+  assert.equal(paren.length, 1);
+});
+
+test("voornaam plus initiaal brengt twee naamgenoten uit elkaar", () => {
+  // "Jacqueline O." hoort bij "Jacqueline Overduin" en niet bij Trompetter.
+  // Op de volledige naam matcht het niet, op de voornaam zijn het er twee.
+  const profielleden = [{ id: "p1", naam: "Jacqueline O." }, { id: "p2", naam: "Jacqueline T." }];
+  const { regels } = leesAdreslijst(
+    "Jacqueline Overduin; j.overduin@evides.nl\nJacqueline Trompetter; jt@evides.nl"
+  );
+  const { paren, zonder } = koppel(profielleden, regels);
+  assert.deepEqual(zonder, []);
+  assert.equal(paren.find((p) => p.profiel.id === "p1").adres, "j.overduin@evides.nl");
+  assert.equal(paren.find((p) => p.profiel.id === "p2").adres, "jt@evides.nl");
+});
+
+test("tussenvoegsels staan de initiaal niet in de weg", () => {
+  const { regels } = leesAdreslijst("Irene van der Wielen; irene@evides.nl");
+  const { paren } = koppel([{ id: "p1", naam: "Irene W." }], regels);
+  assert.equal(paren.length, 1);
+});
+
+test("de elf van Evides komen er alle elf doorheen", () => {
+  const namen = ["Anouk", "Dennis", "Irene", "Jacomine", "Jacqueline O.", "Jacqueline T.",
+    "Klazina", "Marleen", "Stephanie", "Tessa", "Yvon"];
+  const profielleden = namen.map((naam, i) => ({ id: `p${i}`, naam }));
+  const { regels } = leesAdreslijst([
+    "Anouk: anouk.de.vaal@evides.nl",
+    "Dennis: dennis.gordon@evides.nl",
+    "Irene: irene.van.der.wielen@evides.nl",
+    "Jacomine: janine.van.zoest@evides.nl",
+    "Jacqueline Overduin: j.overduin@evides.nl",
+    "Jacqueline Trompetter: jacqueline.trompetter02@evides.nl",
+    "Klazina: klazina.oldenhuis@evides.nl",
+    "Marleen: marleen.bhola@evides.nl",
+    "Stéphanie de Hooge: s.dehooge@evides.nl",
+    "Tessa: tessa.knijnenburg@evides.nl",
+    "Yvon: yvon.lanting@evides.nl",
+  ].join("\n"));
+
+  const { paren, zonder, over } = koppel(profielleden, regels);
+  assert.equal(paren.length, 11);
+  assert.deepEqual(zonder, []);
+  assert.deepEqual(over, []);
 });
