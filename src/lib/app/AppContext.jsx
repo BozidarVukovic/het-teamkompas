@@ -213,7 +213,11 @@ function terugkeeradres() {
     const schoon = String(email || "").trim().toLowerCase();
     if (!schoon) throw new Error("Vul een e-mailadres in.");
 
-    const functies = getFunctions(undefined, "us-central1");
+    // Deze ene functie draait in Europa, bij de database; de rest staat nog
+    // op de standaardregio. Wijkt dit af van waar de functie is uitgerold,
+    // dan komt er een "not-found" terug en gaat er geen mail weg -- dus deze
+    // regel en de regio in functions/inloglink.js horen bij elkaar.
+    const functies = getFunctions(undefined, "europe-west1");
     await httpsCallable(functies, "stuurInloglink")({
       email: schoon,
       terug: terugkeeradres(),

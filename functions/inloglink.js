@@ -267,7 +267,23 @@ const klok = require("./klok");
  * buitenaf probeert te achterhalen of een adres bestaat of tegen de rem loopt,
  * hoort dat hier niet aan te kunnen zien.
  */
-exports.stuurInloglink = onCall({ secrets: [RESEND_API_KEY] }, async (request) => {
+// Draait in Europa, net als de database.
+//
+// Deze functie stond op de standaardregio, us-central1 in Iowa, terwijl
+// Firestore in eur3 staat. Elke opzoeking ging daardoor de oceaan over en
+// terug: de rem, het team bij de uitnodigingscode, het account, de zes
+// cijfers. Dat is een halve seconde die niemand nodig heeft.
+//
+// Er is een tweede reden, en die weegt zwaarder dan snelheid: hier gaan
+// e-mailadressen van medewerkers doorheen. Die horen niet zonder noodzaak
+// buiten de EU verwerkt te worden, zeker niet bij een klant met een eigen
+// ICT-afdeling die daar vragen over kan stellen.
+//
+// Let op bij het uitrollen: een functie kan niet van regio wisselen terwijl
+// hij draait. Zie Inloglink-vertraging-oplevering voor de volgorde.
+const OPTIES = { region: "europe-west1", secrets: [RESEND_API_KEY] };
+
+exports.stuurInloglink = onCall(OPTIES, async (request) => {
   const email = String((request.data && request.data.email) || "").trim().toLowerCase();
   const code = String((request.data && request.data.code) || "").trim().toUpperCase().slice(0, 20);
 
