@@ -137,3 +137,24 @@ export function koppelAdressen({ profielleden = [], regels = [], sleutelVan, voo
 
   return { paren, zonder, over, ongeldig };
 }
+
+/**
+ * De adressen die al bewaard zijn, terug als lijst om te bewerken.
+ *
+ * Het tekstvak begon leeg, ook als er al adressen stonden. Wie dan zijn lijst
+ * aanvulde, moest alles opnieuw plakken en kon niet zien wat er al was -- en
+ * zes van de elf ziet eruit als "gelukt" zolang je het totaal niet kent. De
+ * schrijfwijze is dezelfde die leesAdreslijst verwacht, zodat wat eruit komt
+ * er zo weer in kan.
+ */
+export function adreslijstTekst({ profielleden = [], contacten = {} } = {}) {
+  return profielleden
+    .filter((p) => contacten[p.id])
+    .map((p) => `${p.naam}; ${contacten[p.id]}`)
+    .join("\n");
+}
+
+/** De profielen waar nog geen adres bij staat, in dezelfde volgorde. */
+export function profielenZonderAdres({ profielleden = [], contacten = {} } = {}) {
+  return profielleden.filter((p) => !contacten[p.id]);
+}

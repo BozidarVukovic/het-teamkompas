@@ -7,7 +7,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  adressleutel, lijktOpAdres, leesAdreslijst, koppelAdressen,
+  adressleutel, adreslijstTekst, lijktOpAdres, leesAdreslijst, koppelAdressen,
+  profielenZonderAdres,
 } from "../src/lib/app/profielcontact.js";
 import { initiaalsleutel, naamsleutel, voornaamsleutel } from "../src/lib/app/collegas.js";
 
@@ -178,4 +179,44 @@ test("de elf van Evides komen er alle elf doorheen", () => {
   assert.equal(paren.length, 11);
   assert.deepEqual(zonder, []);
   assert.deepEqual(over, []);
+});
+
+/* ------------------------------------------ terug naar een lijst om te bewerken */
+
+const drie = [
+  { id: "a", naam: "Anouk" },
+  { id: "b", naam: "Dennis Gordon" },
+  { id: "c", naam: "Stéphanie de Hooge" },
+];
+
+test("wat bewaard is komt terug in de schrijfwijze die weer te lezen is", () => {
+  const tekst = adreslijstTekst({
+    profielleden: drie,
+    contacten: { a: "anouk@evides.nl", c: "stephanie@evides.nl" },
+  });
+  assert.equal(tekst, "Anouk; anouk@evides.nl\nStéphanie de Hooge; stephanie@evides.nl");
+
+  // en die tekst is weer te lezen, anders is bewerken een eenrichtingsstraat
+  const { regels } = leesAdreslijst(tekst);
+  assert.equal(regels.length, 2);
+  assert.deepEqual(regels.map((r) => r.adres), ["anouk@evides.nl", "stephanie@evides.nl"]);
+  assert.deepEqual(regels.map((r) => r.naam), ["Anouk", "Stéphanie de Hooge"]);
+});
+
+test("zonder bewaarde adressen blijft het vak leeg in plaats van half gevuld", () => {
+  assert.equal(adreslijstTekst({ profielleden: drie, contacten: {} }), "");
+  assert.equal(adreslijstTekst(), "");
+});
+
+test("wie nog geen adres heeft is op naam te noemen", () => {
+  const open = profielenZonderAdres({
+    profielleden: drie,
+    contacten: { a: "anouk@evides.nl" },
+  });
+  assert.deepEqual(open.map((p) => p.naam), ["Dennis Gordon", "Stéphanie de Hooge"]);
+});
+
+test("een leeg adres telt als geen adres, niet als ingevuld", () => {
+  const open = profielenZonderAdres({ profielleden: drie, contacten: { a: "", b: "d@evides.nl" } });
+  assert.deepEqual(open.map((p) => p.id), ["a", "c"]);
 });

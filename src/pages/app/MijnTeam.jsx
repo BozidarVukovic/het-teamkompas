@@ -59,7 +59,9 @@ import VolgendeStap from "../../components/app/VolgendeStap";
 import useActie from "../../components/app/useActie";
 import Melding from "../../components/app/Melding";
 import { dubbeleNamen, initiaalsleutel, naamsleutel, voornaamsleutel } from "../../lib/app/collegas";
-import { koppelAdressen, leesAdreslijst } from "../../lib/app/profielcontact";
+import {
+  adreslijstTekst, koppelAdressen, leesAdreslijst, profielenZonderAdres,
+} from "../../lib/app/profielcontact";
 
 /**
  * Wat iemand met dit team deelde.
@@ -376,6 +378,10 @@ export default function MijnTeam() {
         : `${gelukt} bewaard. Niet gelukt: ${mislukt.join(", ")}.`
     );
   };
+  const zonderAdres = useMemo(
+    () => profielenZonderAdres({ profielleden, contacten }),
+    [profielleden, contacten]
+  );
   const koppelvoorstel = useMemo(
     () => stelKoppelingenVoor({ profielleden, leden, begeleiderRol: BEGELEIDER }),
     [profielleden, leden]
@@ -840,7 +846,10 @@ export default function MijnTeam() {
                     <button
                       type="button"
                       className="tk-knop tk-knop-rand tk-knop-klein"
-                      onClick={() => { setAdressenOpen(true); setAllesOpen(false); setOpen(null); }}
+                      onClick={() => {
+                        if (!adreslijst.trim()) setAdreslijst(adreslijstTekst({ profielleden, contacten }));
+                        setAdressenOpen(true); setAllesOpen(false); setOpen(null);
+                      }}
                     >
                       {Object.keys(contacten).length > 0
                         ? `E-mailadressen (${Object.keys(contacten).length} van ${profielleden.length} ingevuld)`
@@ -875,6 +884,12 @@ export default function MijnTeam() {
                 krijgt meteen zijn eigen profiel, ook als hij vandaag nog geen account heeft.
                 Alleen beheerders zien deze adressen.
               </p>
+              {zonderAdres.length > 0 && (
+                <p className="tk-fijn">
+                  <strong>Nog zonder adres:</strong>{" "}
+                  {zonderAdres.map((p) => p.naam).join(", ")}.
+                </p>
+              )}
               <label className="tk-label" htmlFor="tk-adreslijst">Naam en e-mailadres</label>
               <textarea
                 id="tk-adreslijst"
