@@ -843,7 +843,7 @@ export default function MijnTeam() {
                       onClick={() => { setAdressenOpen(true); setAllesOpen(false); setOpen(null); }}
                     >
                       {Object.keys(contacten).length > 0
-                        ? `E-mailadressen (${Object.keys(contacten).length} ingevuld)`
+                        ? `E-mailadressen (${Object.keys(contacten).length} van ${profielleden.length} ingevuld)`
                         : "E-mailadressen invullen"}
                     </button>
                   )}
@@ -853,7 +853,8 @@ export default function MijnTeam() {
                       className="tk-knop tk-knop-rand tk-knop-klein"
                       onClick={() => { setAllesOpen(true); setAdressenOpen(false); setOpen(null); }}
                     >
-                      {koppelvoorstel.paren.length} profielen klaarzetten
+                      {koppelvoorstel.paren.length}{" "}
+                      {koppelvoorstel.paren.length === 1 ? "profiel" : "profielen"} klaarzetten
                     </button>
                   )}
                 </div>
