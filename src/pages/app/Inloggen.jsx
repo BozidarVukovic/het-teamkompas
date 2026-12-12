@@ -88,6 +88,11 @@ export default function Inloggen() {
   // gebeurt het aanmelden hier.
   const [inlogcode, setInlogcode] = useState("");
   const [codeBezig, setCodeBezig] = useState(false);
+  // Pas na een halve minuut een knop om het nog eens te proberen. Eerder helpt
+  // niet: de eerste mail is dan gewoon nog onderweg, en een tweede aanvraag
+  // eet de rem op van vijf per uur. Zonder deze knop was de enige uitweg de
+  // pagina herladen, en dat doet niemand uit zichzelf.
+  const [magOpnieuw, setMagOpnieuw] = useState(false);
   // Face ID staat alleen op het scherm als er op dít toestel een sleutel is
   // gemaakt. Een knop die bij iedereen staat en bij bijna niemand werkt, leert
   // mensen knoppen negeren.
@@ -137,9 +142,10 @@ export default function Inloggen() {
   }, [afhandelen]);
 
   const versturen = async (e) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     setFout("");
     setBezig(true);
+    setMagOpnieuw(false);
     try {
       await stuurInloglink(email);
       setVerstuurd(true);
@@ -154,6 +160,13 @@ export default function Inloggen() {
       setBezig(false);
     }
   };
+
+  // De knop om het nog eens te proberen verschijnt vanzelf, niet meteen.
+  useEffect(() => {
+    if (!verstuurd || vraagtAdres || magOpnieuw) return undefined;
+    const t = setTimeout(() => setMagOpnieuw(true), 45000);
+    return () => clearTimeout(t);
+  }, [verstuurd, vraagtAdres, magOpnieuw]);
 
   const bevestigEmail = async (e) => {
     e.preventDefault();
@@ -279,7 +292,7 @@ export default function Inloggen() {
           <p>
             {vraagtAdres
               ? "Vul het adres in waar de mail naartoe ging, en de zes cijfers die erin staan."
-              : <>We hebben een mail gestuurd naar <strong>{email}</strong>. Klik op de link, of vul hieronder de code uit die mail in.</>}
+              : <>De mail is onderweg naar <strong>{email}</strong>. Meestal is hij er binnen een minuut. Klik op de link, of vul hieronder de code uit die mail in.</>}
           </p>
           <p style={{ marginBottom: 12 }}>
             <strong>Niets ontvangen?</strong> Kijk bij ongewenste berichten of spam. De eerste mail
@@ -358,13 +371,31 @@ export default function Inloggen() {
             {fout && <div className="tk-melding tk-melding-fout" style={{ marginTop: 12 }}>{fout}</div>}
           </form>
 
-          <button
-            type="button"
-            className="tk-knop tk-knop-rand tk-knop-klein"
-            onClick={() => { setVerstuurd(false); setVraagtAdres(false); }}
-          >
-            {vraagtAdres ? "Toch een mail aanvragen" : "Ander adres gebruiken"}
-          </button>
+          {magOpnieuw && !vraagtAdres && (
+            <p className="tk-fijn" style={{ margin: "0 0 12px" }}>
+              Nog steeds niets? Kijk eerst bij ongewenste berichten. Staat hij daar ook niet, dan
+              kun je hem nog een keer laten sturen.
+            </p>
+          )}
+          <div className="tk-knoppen">
+            {magOpnieuw && !vraagtAdres && (
+              <button
+                type="button"
+                className="tk-knop tk-knop-rand tk-knop-klein"
+                disabled={bezig}
+                onClick={() => versturen()}
+              >
+                {bezig ? "Versturen..." : "Stuur hem nog een keer"}
+              </button>
+            )}
+            <button
+              type="button"
+              className="tk-knop tk-knop-rand tk-knop-klein"
+              onClick={() => { setVerstuurd(false); setVraagtAdres(false); }}
+            >
+              {vraagtAdres ? "Toch een mail aanvragen" : "Ander adres gebruiken"}
+            </button>
+          </div>
         </div>
       ) : (
         <form onSubmit={versturen} className="tk-kaart">

@@ -244,6 +244,9 @@ const { mailtekst } = require("./inloglinkMail");
 // De zes cijfers die naast de link meegaan; zie inlogcode.js voor waarom.
 const { maakInlogcode } = require("./inlogcode");
 
+// De tijd per stap, zodat te zien is waar het wachten vandaan komt.
+const klok = require("./klok");
+
 /**
  * Maakt een inloglink en stuurt hem op.
  *
@@ -259,10 +262,15 @@ exports.stuurInloglink = onCall({ secrets: [RESEND_API_KEY] }, async (request) =
     throw new HttpsError("invalid-argument", "Dat lijkt geen geldig e-mailadres.");
   }
 
+  const tijd = klok.begin();
   const db = admin.firestore();
   const ip = (request.rawRequest && request.rawRequest.ip) || "";
   const tellers = await magVersturen(db, email, ip);
-  if (!tellers) return { verstuurd: true };
+  tijd.stap("rem");
+  if (!tellers) {
+    console.log(tijd.regel("tegen de rem, niets verstuurd"));
+    return { verstuurd: true };
+  }
 
   // Geen uitnodiging, geen account, niet op de lijst: dan gaat er niets weg.
   //
@@ -271,10 +279,17 @@ exports.stuurInloglink = onCall({ secrets: [RESEND_API_KEY] }, async (request) =
   // uit het verschil afleiden wie er een account heeft. Dat iemand Mijn
   // Teamkompas gebruikt, is niets om aan een vreemde prijs te geven. Het
   // inlogscherm vertelt daarom vooraf dat de app op uitnodiging werkt.
+  // Niet parallel, met opzet. Zonder teamcode doet teamViaCode geen enkele
+  // opzoeking, en mét een geldige teamcode hoeft magInloggen er geen te doen:
+  // er loopt altijd maar één van de twee. Ze tegelijk starten zou dus een
+  // ronde toevoegen in plaats van er een besparen.
   const team = await teamViaCode(db, code);
   const teamNaam = (team && team.naam) || "";
 
-  if (!(await magInloggen(db, email, code, team))) {
+  const magErin = await magInloggen(db, email, code, team);
+  tijd.stap("opzoeken");
+
+  if (!magErin) {
     console.log("Inloglink geweigerd: geen uitnodiging, geen account, niet op de lijst.");
     // Een adres dat er toch niet in mag, hoort de rem voor de rest niet op te
     // eten. De poging telt dus niet mee.
@@ -285,27 +300,34 @@ exports.stuurInloglink = onCall({ secrets: [RESEND_API_KEY] }, async (request) =
   const gevraagd = String((request.data && request.data.terug) || "");
   const terug = TERUG_TOEGESTAAN.includes(gevraagd) ? gevraagd : TERUG_STANDAARD;
 
-  let vanFirebase;
-  try {
-    vanFirebase = await admin.auth().generateSignInWithEmailLink(email, {
+  // De link maken en de zes cijfers klaarzetten weten niets van elkaar: de een
+  // is een aanvraag bij Firebase Auth, de ander een schrijfactie in Firestore.
+  // Na elkaar waren dat twee keer wachten op een antwoord van ver weg.
+  //
+  // Mislukt het klaarzetten van de code, dan gaat de mail gewoon weg met
+  // alleen de link. Een inlog die afketst omdat een extra manier niet lukte,
+  // is erger dan een mail zonder die extra manier. Mislukt het maken van de
+  // link, dan is er niets te versturen en stopt het hier.
+  const [vanFirebase, inlogcode] = await Promise.all([
+    admin.auth().generateSignInWithEmailLink(email, {
       url: terug,
       handleCodeInApp: true,
-    });
-  } catch (err) {
-    // Lukt het maken van de link niet, dan is er ook niets verstuurd.
-    console.error("Inloglink maken mislukt", err && err.message);
+    }).catch((err) => {
+      console.error("Inloglink maken mislukt", err && err.message);
+      return null;
+    }),
+    maakInlogcode(db, email).catch((err) => {
+      console.error("Inlogcode klaarzetten mislukt", err && err.message);
+      return null;
+    }),
+  ]);
+  tijd.stap("link en code");
+
+  if (!vanFirebase) {
     await geefTerug(tellers);
     throw new HttpsError("internal", "Het versturen van de inloglink is niet gelukt.");
   }
   const link = inlogAdres(vanFirebase, terug, code);
-
-  // Mislukt het klaarzetten van de code, dan gaat de mail gewoon weg met
-  // alleen de link. Een inlog die afketst omdat een extra manier niet lukte,
-  // is erger dan een mail zonder die extra manier.
-  const inlogcode = await maakInlogcode(db, email).catch((err) => {
-    console.error("Inlogcode klaarzetten mislukt", err && err.message);
-    return null;
-  });
 
   const { html, plat } = mailtekst({ link, teamNaam, code, inlogcode });
 
@@ -325,6 +347,8 @@ exports.stuurInloglink = onCall({ secrets: [RESEND_API_KEY] }, async (request) =
     }),
   });
 
+  tijd.stap("versturen");
+
   if (!antwoord.ok) {
     // Wat er misging staat in de logs, niet in het antwoord aan de browser:
     // een sleutel of een adres hoort daar niet in terecht te komen.
@@ -335,6 +359,14 @@ exports.stuurInloglink = onCall({ secrets: [RESEND_API_KEY] }, async (request) =
     await geefTerug(tellers);
     throw new HttpsError("internal", "Het versturen van de inloglink is niet gelukt.");
   }
+
+  // Het bericht-id van Resend, zodat in hun overzicht is terug te zoeken
+  // hoe laat deze mail bij de ontvanger werd afgeleverd. Dat is de helft van
+  // de keten die hier niet te meten valt: vanaf hier is het hun werk en dat
+  // van de ontvangende mailserver.
+  const bevestiging = await antwoord.json().catch(() => null);
+  const berichtId = (bevestiging && bevestiging.id) || "onbekend";
+  console.log(tijd.regel(`bericht ${berichtId}`));
 
   return { verstuurd: true };
 });
