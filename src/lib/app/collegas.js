@@ -21,6 +21,22 @@ export function naamsleutel(naam) {
 }
 
 /**
+ * Het eerste woord van een naam, om op terug te vallen.
+ *
+ * Een facilitator typt bij een Insights-rapport vaak alleen de voornaam in --
+ * "Dennis", "Anouk" -- terwijl diezelfde persoon zich met "Dennis Gordon"
+ * aanmeldt. Exact vergelijken vindt die twee nooit, en dan lijkt het alsof er
+ * niets te koppelen valt.
+ *
+ * Een voornaam alleen is zwakker bewijs dan een volledige naam, dus hij telt
+ * alleen waar hij in dit team niemand anders kan aanwijzen. Twee Jacquelines
+ * leveren geen koppeling op, en dat hoort ook niet.
+ */
+export function voornaamsleutel(naam) {
+  return naamsleutel(naam).split(" ")[0] || "";
+}
+
+/**
  * Hetzelfde mens, twee keer in de lijst.
  *
  * Een facilitator zet de Insights-rapporten van een team als toegevoegd

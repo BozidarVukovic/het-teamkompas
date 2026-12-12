@@ -115,7 +115,7 @@ export function boodschapNaKlaarzetten(naam, aantalSecties) {
    hij voorstelt staat op het scherm voordat er iets gebeurt, en wat hij niet
    kan thuisbrengen staat er apart bij. */
 
-import { naamsleutel } from "./collegas.js";
+import { naamsleutel, voornaamsleutel } from "./collegas.js";
 
 /**
  * Welke profielen bij welk teamlid horen, en welke niet.
@@ -126,23 +126,30 @@ import { naamsleutel } from "./collegas.js";
  */
 export function stelKoppelingenVoor({ profielleden = [], leden = [], begeleiderRol = "begeleider" } = {}) {
   const ontvangers = mogelijkeOntvangers(leden, begeleiderRol);
-  const perNaam = new Map();
-  ontvangers.forEach((o) => {
-    const sleutel = naamsleutel(o.naam);
-    if (!sleutel) return;
-    perNaam.set(sleutel, perNaam.has(sleutel) ? null : o);
-  });
+  const open = (profielleden || []).filter((pl) => pl && pl.id && !pl.voorgesteldAan);
+
+  // Twee kaarten: op de volledige naam, en op de voornaam. Een sleutel die
+  // meer dan één kant op wijst wordt null -- dan kiest de mens zelf.
+  const bouw = (lijst, sleutelVan) => {
+    const kaart = new Map();
+    lijst.forEach((item) => {
+      const sleutel = sleutelVan(item.naam);
+      if (!sleutel) return;
+      kaart.set(sleutel, kaart.has(sleutel) ? null : item);
+    });
+    return kaart;
+  };
+
+  const opNaam = bouw(ontvangers, naamsleutel);
+  const opVoornaam = bouw(ontvangers, voornaamsleutel);
+  // Ook aan de profielkant: heten twee profielen "Jacqueline", dan wijst die
+  // voornaam niet één persoon aan en gaan ze allebei met de hand.
+  const profielVoornamen = bouw(open, voornaamsleutel);
 
   const paren = [];
   const zonder = [];
 
-  (profielleden || []).forEach((pl) => {
-    if (!pl || !pl.id) return;
-    // Al klaargezet: dan is er niets meer te doen, en nog een keer zou het
-    // voorstel van de collega overschrijven terwijl hij er misschien al mee
-    // bezig is.
-    if (pl.voorgesteldAan) return;
-
+  open.forEach((pl) => {
     const kan = kanKlaarzetten(pl);
     if (!kan.kan) {
       zonder.push({ profiel: pl, reden: "Geen voorkeurskleur bewaard bij dit profiel." });
@@ -150,14 +157,28 @@ export function stelKoppelingenVoor({ profielleden = [], leden = [], begeleiderR
     }
 
     const sleutel = naamsleutel(pl.naam);
-    if (!sleutel || !perNaam.has(sleutel)) {
-      zonder.push({ profiel: pl, reden: "Geen teamlid met deze naam en een eigen account." });
-      return;
+    const voornaam = voornaamsleutel(pl.naam);
+
+    // Exact gaat voor. Pas als dat niets oplevert telt de voornaam mee, en
+    // alleen als die aan beide kanten precies één persoon aanwijst.
+    let ontvanger = opNaam.get(sleutel);
+    let dubbel = opNaam.has(sleutel) && ontvanger === null;
+
+    if (!ontvanger && !dubbel && voornaam) {
+      if (profielVoornamen.get(voornaam) === null) {
+        zonder.push({ profiel: pl, reden: "Twee profielen beginnen met deze naam; kies zelf bij wie dit hoort." });
+        return;
+      }
+      ontvanger = opVoornaam.get(voornaam);
+      dubbel = opVoornaam.has(voornaam) && ontvanger === null;
     }
 
-    const ontvanger = perNaam.get(sleutel);
-    if (!ontvanger) {
+    if (dubbel) {
       zonder.push({ profiel: pl, reden: "Twee teamleden heten zo; kies zelf bij wie dit hoort." });
+      return;
+    }
+    if (!ontvanger) {
+      zonder.push({ profiel: pl, reden: "Geen teamlid met deze naam en een eigen account." });
       return;
     }
 

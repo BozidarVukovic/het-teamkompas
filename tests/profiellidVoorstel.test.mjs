@@ -182,3 +182,50 @@ test('een begeleider krijgt geen voorstel', () => {
 test('niets in, niets uit', () => {
   assert.deepEqual(stelKoppelingenVoor(), { paren: [], zonder: [] });
 });
+
+test('een voornaam telt mee als hij één persoon aanwijst', () => {
+  // De facilitator typt bij een rapport vaak alleen de voornaam; de collega
+  // meldt zich aan met zijn volledige naam. Exact vergelijken vond die twee
+  // nooit, en dan leek er niets te koppelen.
+  const { paren } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: 'Dennis', ...MET_KLEUR }],
+    leden: [{ uid: 'u1', naam: 'Dennis Gordon' }, { uid: 'u2', naam: 'Anouk de Wit' }],
+  });
+  assert.equal(paren.length, 1);
+  assert.equal(paren[0].ontvanger.uid, 'u1');
+});
+
+test('twee teamleden met dezelfde voornaam: geen koppeling', () => {
+  const { paren, zonder } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: 'Jacqueline', ...MET_KLEUR }],
+    leden: [{ uid: 'u1', naam: 'Jacqueline Overduin' }, { uid: 'u2', naam: 'Jacqueline Trompetter' }],
+  });
+  assert.deepEqual(paren, []);
+  assert.match(zonder[0].reden, /Twee teamleden heten zo/);
+});
+
+test('twee profielen met dezelfde voornaam: ook niet', () => {
+  // "Jacqueline O." en "Jacqueline T." mogen niet allebei naar dezelfde
+  // Jacqueline wijzen, en ook niet om de beurt.
+  const { paren, zonder } = stelKoppelingenVoor({
+    profielleden: [
+      { id: 'p1', naam: 'Jacqueline O.', ...MET_KLEUR },
+      { id: 'p2', naam: 'Jacqueline T.', ...MET_KLEUR },
+    ],
+    leden: [{ uid: 'u1', naam: 'Jacqueline Overduin' }],
+  });
+  assert.deepEqual(paren, []);
+  assert.equal(zonder.length, 2);
+  assert.match(zonder[0].reden, /Twee profielen beginnen met deze naam/);
+});
+
+test('de volledige naam gaat voor de voornaam', () => {
+  // Staat er een exacte match, dan telt die, ook als een voornaam ergens
+  // anders ook zou passen.
+  const { paren } = stelKoppelingenVoor({
+    profielleden: [{ id: 'p1', naam: 'Jan Jansen', ...MET_KLEUR }],
+    leden: [{ uid: 'u1', naam: 'Jan Jansen' }, { uid: 'u2', naam: 'Jan Pietersen' }],
+  });
+  assert.equal(paren.length, 1);
+  assert.equal(paren[0].ontvanger.uid, 'u1');
+});
