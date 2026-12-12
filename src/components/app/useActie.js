@@ -28,7 +28,11 @@ export function useActie() {
   /**
    * @param actie   wat de gebruiker probeert, in gewone woorden
    * @param doen    de functie die het werk doet
-   * @param gelukt  optionele bevestiging; laat weg als het resultaat zichtbaar is
+   * @param gelukt  optionele bevestiging; laat weg als het resultaat zichtbaar
+   *                is. Een tekst wordt opgebouwd op het moment van aanroepen,
+   *                dus vóór `doen` heeft gedraaid: een melding die telt hoeveel
+   *                er gelukt zijn, meldde daardoor altijd nul. Geef daarvoor een
+   *                functie mee; die wordt pas achteraf aangeroepen.
    * @returns       true als het lukte, zodat de aanroeper kan opruimen
    */
   const voerUit = useCallback(async (actie, doen, gelukt = null) => {
@@ -36,7 +40,8 @@ export function useActie() {
     setMelding(null);
     try {
       await doen();
-      if (gelukt) setMelding({ soort: "goed", tekst: gelukt });
+      const tekst = typeof gelukt === "function" ? gelukt() : gelukt;
+      if (tekst) setMelding({ soort: "goed", tekst });
       return true;
     } catch (fout) {
       setMelding({ soort: "fout", tekst: omschrijfFout(fout, actie) });

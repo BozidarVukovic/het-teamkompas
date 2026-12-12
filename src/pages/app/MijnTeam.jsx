@@ -373,9 +373,10 @@ export default function MijnTeam() {
         const lijst = await haalProfielcontacten(actiefTeam.orgId, actiefTeam.teamId).catch(() => ({}));
         setContacten(lijst);
       },
-      mislukt.length === 0
-        ? `${gelukt} ${gelukt === 1 ? "adres staat" : "adressen staan"} klaar. Wie hiermee inlogt, krijgt meteen zijn eigen profiel.`
-        : `${gelukt} bewaard. Niet gelukt: ${mislukt.join(", ")}.`
+      () =>
+        mislukt.length === 0
+          ? `${gelukt} ${gelukt === 1 ? "adres staat" : "adressen staan"} klaar. Wie hiermee inlogt, krijgt meteen zijn eigen profiel.`
+          : `${gelukt} bewaard. Niet gelukt: ${mislukt.join(", ")}.`
     );
   };
   const zonderAdres = useMemo(
@@ -439,9 +440,10 @@ export default function MijnTeam() {
         await herlaadTeam();
         setAllesOpen(false);
       },
-      mislukt.length === 0
-        ? `${gelukt} ${gelukt === 1 ? "profiel staat" : "profielen staan"} klaar. Zodra iemand inlogt, ziet die het op zijn startscherm.`
-        : `${gelukt} klaargezet. Niet gelukt: ${mislukt.join(", ")}. Probeer die zelf bij het profiel.`
+      () =>
+        mislukt.length === 0
+          ? `${gelukt} ${gelukt === 1 ? "profiel staat" : "profielen staan"} klaar. Zodra iemand inlogt, ziet die het op zijn startscherm.`
+          : `${gelukt} klaargezet. Niet gelukt: ${mislukt.join(", ")}. Probeer die zelf bij het profiel.`
     );
   };
 
