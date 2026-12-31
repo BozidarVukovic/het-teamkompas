@@ -30,7 +30,7 @@ Dat is iets anders dan het besluit weggeven. De leidinggevende brengt de betrokk
 
 Stel dat de planner ruimte ziet door twee behandelingen om te wisselen.
 
-Een laborant wijst erop dat voor een van die behandelingen specifieke deskundigheid nodig is, en dat de bevoegde collega alleen op het oorspronkelijke tijdstip beschikbaar is. De behandelaar kan aangeven welke verschuiving medisch verantwoord is.
+Een anesthesiemedewerker wijst erop dat voor een van die behandelingen specifieke deskundigheid nodig is, en dat de bevoegde collega alleen op het oorspronkelijke tijdstip beschikbaar is. De behandelaar kan aangeven welke verschuiving medisch verantwoord is.
 
 Met die informatie kunnen zij samen bekijken welk tijdstip uitvoerbaar is en wat dat van de bezetting vraagt.
 
@@ -40,7 +40,7 @@ De eerste oplossing zag er op papier haalbaar uit. Door samen naar het werk te k
 
 Deze aanpak werkt alleen wanneer mensen hun bezwaar ook noemen.
 
-Een laborant die vermoedt dat de manager al heeft besloten, zegt eerder niets. Een planner die eerder hoorde dat het nu eenmaal moet, draagt de volgende keer geen alternatief aan.
+Een anesthesiemedewerker die vermoedt dat de manager al heeft besloten, zegt eerder niets. Een planner die eerder hoorde dat het nu eenmaal moet, draagt de volgende keer geen alternatief aan.
 
 Daarom hoort bij deze manier van beslissen dat zichtbaar is wat er met de inbreng gebeurt, ook wanneer het besluit er niet door verandert. Daarover gaat de pagina over [psychologische veiligheid](/psychologische-veiligheid).
 
