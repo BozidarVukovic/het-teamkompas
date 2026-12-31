@@ -1,5 +1,35 @@
 [
   {
+    "slug": "van-sterke-teams-naar-een-sterke-organisatie",
+    "title": "Van sterke teams naar een sterke organisatie",
+    "seoTitle": "",
+    "excerpt": "Iedereen heeft zijn eigen werk gedaan. Juist op het punt waar dat werk samenkomt, blijkt hoe afhankelijk de organisatie is van één collega.",
+    "publishDate": "2026-12-22",
+    "modifiedDate": "2026-12-22",
+    "image": "/blog/images/van-sterke-teams-naar-een-sterke-organisatie.jpg",
+    "imageAlt": "Illustratie bij het artikel over samenwerken over afdelingsgrenzen heen",
+    "category": "Samenwerking",
+    "tags": [
+      "samenwerking",
+      "eigenaarschap",
+      "teamontwikkeling"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/eigenaarschap-in-teams",
+      "/kennis/teamcultuur",
+      "/kleine-experimenten"
+    ],
+    "relatedServices": [
+      "/teamcoaching",
+      "/teamontwikkeling"
+    ],
+    "lead": "De exportplanner is onverwacht afwezig. In het magazijn staan de pallets klaar, de vervoerder kan vanmiddag laden en de klant rekent op levering. Toch vertrekt de zending niet.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 538
+  },
+  {
     "slug": "samenwerken-met-ai-agenten",
     "title": "Samenwerken met AI-agenten verandert hoe we het werk verdelen",
     "seoTitle": "",
