@@ -1,5 +1,35 @@
 [
   {
+    "slug": "waarom-we-blijven-aanschuiven",
+    "title": "Waarom we blijven aanschuiven bij een overleg dat weinig oplevert",
+    "seoTitle": "",
+    "excerpt": "Voor dat laatste kwartier had ik graag aangeschoven. De week erop zit diegene er weer vanaf negen uur.",
+    "publishDate": "2026-12-20",
+    "modifiedDate": "2026-12-20",
+    "image": "/blog/images/waarom-we-blijven-aanschuiven.jpg",
+    "imageAlt": "Illustratie bij het artikel over aanwezigheid bij een terugkerend overleg",
+    "category": "Samenwerking",
+    "tags": [
+      "samenwerking",
+      "werkdruk",
+      "teamcultuur"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/teamenergie",
+      "/kleine-experimenten",
+      "/kennis/teamcultuur"
+    ],
+    "relatedServices": [
+      "/teamcoaching",
+      "/teamdag"
+    ],
+    "lead": "Op dinsdag om negen uur zit iedereen weer aan tafel. De projectleider loopt de planning door. Twee collega's bespreken een knelpunt dat alleen hun werk raakt. Tegen het einde valt er een besluit waar ook de rest iets mee moet.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 554
+  },
+  {
     "slug": "laat-de-situatie-mee-beslissen",
     "title": "Mary Parker Follett, laat de situatie mee beslissen",
     "seoTitle": "",
