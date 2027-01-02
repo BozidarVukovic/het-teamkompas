@@ -1,5 +1,35 @@
 [
   {
+    "slug": "na-de-teamdag",
+    "title": "Na de teamdag, hoe houd je de afspraken levend?",
+    "seoTitle": "Afspraken na een teamdag: hoe houd je ze levend?",
+    "excerpt": "Drie weken later is het alsof de dag niet heeft plaatsgevonden. Dat ligt zelden aan de afspraken zelf, en vaak aan wat er niet is geregeld.",
+    "publishDate": "2027-01-06",
+    "modifiedDate": "2027-01-06",
+    "image": "/blog/images/na-de-teamdag.jpg",
+    "imageAlt": "Illustratie bij het artikel over het vasthouden van afspraken na een teamdag",
+    "category": "Verandering",
+    "tags": [
+      "teamdag",
+      "verandering",
+      "eigenaarschap"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/impact-van-een-teamdag",
+      "/kleine-experimenten",
+      "/kennis/eigenaarschap-in-teams"
+    ],
+    "relatedServices": [
+      "/teamdag",
+      "/teamcoaching"
+    ],
+    "lead": "De teamdag was goed. Mensen zeiden dingen die ze anders niet zeggen, er kwamen afspraken op de flap en iedereen ging met een voldaan gevoel naar huis. Drie weken later is het alsof die dag niet heeft plaatsgevonden.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 603
+  },
+  {
     "slug": "teamuitje-of-teamdag",
     "title": "Teamuitje of teamdag, wat levert wat op?",
     "seoTitle": "Teamuitje of teamdag: wat kies je wanneer?",
