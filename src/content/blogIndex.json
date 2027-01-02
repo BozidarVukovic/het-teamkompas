@@ -1,5 +1,35 @@
 [
   {
+    "slug": "een-nieuw-jaar-dezelfde-gewoontes",
+    "title": "Een nieuw jaar, dezelfde gewoontes",
+    "seoTitle": "",
+    "excerpt": "Op 31 december wilden we deze dingen ook al. Waarom voelt 1 januari dan ineens als hét moment, en waarom is het na drie weken weer zoals het was?",
+    "publishDate": "2027-01-02",
+    "modifiedDate": "2027-01-02",
+    "image": "/blog/images/een-nieuw-jaar-dezelfde-gewoontes.jpg",
+    "imageAlt": "Illustratie bij het artikel over goede voornemens en blijvende verandering",
+    "category": "Verandering",
+    "tags": [
+      "verandering",
+      "gedrag",
+      "teamcultuur"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/verandermanagement",
+      "/kleine-experimenten",
+      "/kennis/teamcultuur"
+    ],
+    "relatedServices": [
+      "/teamdag",
+      "/teamcoaching"
+    ],
+    "lead": "De champagneglazen zijn opgeruimd en we zijn met frisse energie aan een nieuw jaar begonnen. Meer bewegen, minder op onze telefoon kijken, bewuster omgaan met onze tijd.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 892
+  },
+  {
     "slug": "hoe-wolliger-de-taal",
     "title": "Hoe wolliger de taal, hoe moeilijker het gesprek",
     "seoTitle": "",
