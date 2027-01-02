@@ -1,5 +1,6 @@
 ---
 title: Nietzsche, vernieuwing vraagt meer dan verzet
+seoTitle: Van kritiek naar verbetering: wat komt er na het verzet?
 date: 2026-12-16
 description: Weten wat je niet meer wilt is iets anders dan vormgeven aan wat ervoor in de plaats komt. Over de ruimte die na de kritiek ontstaat.
 image: /blog/images/vernieuwing-vraagt-meer-dan-verzet.jpg

@@ -1,5 +1,6 @@
 ---
 title: Sun Tzu, creëer eerst de voorwaarden voor succes
+seoTitle: Voorwaarden scheppen voordat je het team aan de slag zet
 date: 2026-12-10
 description: Er wordt hard gewerkt en de voortgang blijft achter. Dan volgt meer overleg en strakker sturen, terwijl de vraag een stap eerder ligt.
 image: /blog/images/creeer-eerst-de-voorwaarden-voor-succes.jpg

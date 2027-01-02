@@ -1,5 +1,6 @@
 ---
 title: Henry Mintzberg, hoe strategie uit de praktijk groeit
+seoTitle: Strategie die ontstaat in het dagelijkse werk van een team
 date: 2026-12-24
 description: Soms zie je pas achteraf welke richting mensen met hun dagelijkse keuzes zijn ingeslagen. Over drie regels bij een overdracht die iets groters blijken.
 image: /blog/images/hoe-strategie-uit-de-praktijk-groeit.jpg

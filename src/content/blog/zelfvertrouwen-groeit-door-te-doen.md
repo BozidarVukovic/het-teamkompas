@@ -1,5 +1,6 @@
 ---
 title: Albert Bandura, zelfvertrouwen groeit door te doen
+seoTitle: Meer zelfvertrouwen op je werk: begin bij één kleine stap
 date: 2026-12-29
 description: Volgende keer, als ik wat zekerder ben. Wie op dat gevoel wacht, geeft zichzelf weinig kansen om te ontdekken wat er gebeurt als hij wél iets zegt.
 image: /blog/images/zelfvertrouwen-groeit-door-te-doen.jpg

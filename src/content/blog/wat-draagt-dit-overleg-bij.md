@@ -1,5 +1,6 @@
 ---
 title: Peter Drucker, wat draagt dit overleg bij?
+seoTitle: Is dit overleg nog nuttig? De vraag die dat uitwijst
 date: 2026-12-05
 description: Iedereen heeft verteld waar hij mee bezig is en volgende week staat het overleg weer gepland. Vraag wat er concreet is verbeterd en het blijft even stil.
 image: /blog/images/wat-draagt-dit-overleg-bij.jpg

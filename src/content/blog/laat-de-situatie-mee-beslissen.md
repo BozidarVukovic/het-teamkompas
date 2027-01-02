@@ -1,5 +1,6 @@
 ---
 title: Mary Parker Follett, laat de situatie mee beslissen
+seoTitle: Besluiten nemen met de kennis van de werkvloer
 date: 2026-12-19
 description: De eerste oplossing zag er op papier haalbaar uit. Pas door samen naar het werk te kijken wordt duidelijk of ze in de praktijk standhoudt.
 image: /blog/images/laat-de-situatie-mee-beslissen.jpg

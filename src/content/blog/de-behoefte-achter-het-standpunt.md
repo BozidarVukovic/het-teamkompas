@@ -1,5 +1,6 @@
 ---
 title: Mary Parker Follett, de behoefte achter het standpunt
+seoTitle: Meningsverschil oplossen door naar de behoefte te vragen
 date: 2026-12-06
 description: Zolang het gesprek over dat ene raam gaat, blijft de derde mogelijkheid buiten beeld. Over het verschil tussen een compromis en een nieuwe oplossing.
 image: /blog/images/de-behoefte-achter-het-standpunt.jpg

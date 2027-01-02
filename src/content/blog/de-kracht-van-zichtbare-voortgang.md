@@ -1,5 +1,6 @@
 ---
 title: Teresa Amabile, de kracht van zichtbare voortgang
+seoTitle: Kleine vooruitgang zichtbaar maken in je team
 date: 2026-11-25
 description: Een team kan precies vertellen hoeveel het heeft afgehandeld. Wat er sinds maandag beter gaat voor iemand anders, is een lastiger vraag.
 image: /blog/images/de-kracht-van-zichtbare-voortgang.jpg

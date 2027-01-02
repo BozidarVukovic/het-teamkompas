@@ -1,5 +1,6 @@
 ---
 title: W. Edwards Deming, kijk eerst naar het systeem
+seoTitle: Terugkerende fouten: ligt het aan de mens of aan het proces?
 date: 2026-12-09
 description: Wie was hiervoor verantwoordelijk? Bij een terugkerend probleem verdient ook de vraag aandacht wat maakt dat die fout steeds opnieuw kan ontstaan.
 image: /blog/images/kijk-eerst-naar-het-systeem.jpg

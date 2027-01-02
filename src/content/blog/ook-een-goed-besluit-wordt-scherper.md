@@ -1,5 +1,6 @@
 ---
 title: John Stuart Mill, ook een goed besluit wordt scherper door tegenspraak
+seoTitle: Tegenspraak organiseren voordat je een besluit neemt
 date: 2026-12-23
 description: Zolang iedereen met je meegaat, hoef je nauwelijks uit te leggen waarom een voorstel zal werken. Een sterke tegenwerping brengt de aanname boven tafel.
 image: /blog/images/ook-een-goed-besluit-wordt-scherper.jpg

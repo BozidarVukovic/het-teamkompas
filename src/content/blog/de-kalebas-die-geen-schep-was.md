@@ -1,5 +1,6 @@
 ---
 title: Zhuangzi, de kalebas die geen schep was
+seoTitle: Talent dat in de verkeerde rol onzichtbaar blijft
 date: 2026-12-07
 description: Hij weet nu dat het als schep niet werkt. Daarmee weet hij nog weinig over wat hij er verder mee kan. Over conclusies die groter zijn dan de proef.
 image: /blog/images/de-kalebas-die-geen-schep-was.jpg

@@ -1,5 +1,6 @@
 ---
 title: Confucius, naleving is nog geen verantwoordelijkheid
+seoTitle: Regels naleven of verantwoordelijkheid nemen in een team?
 date: 2026-11-26
 description: Iemand vult de ontbrekende informatie aan en de overdracht klopt weer. Of de volgende collega dezelfde omweg moet maken, blijft de vraag.
 image: /blog/images/naleving-is-nog-geen-verantwoordelijkheid.jpg

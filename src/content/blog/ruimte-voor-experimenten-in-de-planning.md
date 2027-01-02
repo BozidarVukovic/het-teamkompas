@@ -1,5 +1,6 @@
 ---
 title: James March, de ruimte die vernieuwing nodig heeft
+seoTitle: Tijd vrijmaken voor verbetering naast het dagelijkse werk
 date: 2026-11-29
 description: Het rooster voor volgende week is nog niet rond, dus schuift het voorstel door. Iedereen begrijpt die keuze, en juist daarom blijft een goed idee maanden liggen.
 image: /blog/images/ruimte-voor-experimenten-in-de-planning.jpg
