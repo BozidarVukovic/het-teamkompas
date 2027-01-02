@@ -1,5 +1,35 @@
 [
   {
+    "slug": "wat-wil-je-bereiken-met-een-teamdag",
+    "title": "Wat wil je bereiken met een teamdag?",
+    "seoTitle": "Doel van een teamdag bepalen: waar begin je?",
+    "excerpt": "De aanleiding is meestal duidelijk. Het doel zelden. En drie verschillende doelen leveren drie volstrekt verschillende dagen op.",
+    "publishDate": "2027-01-04",
+    "modifiedDate": "2027-01-04",
+    "image": "/blog/images/wat-wil-je-bereiken-met-een-teamdag.jpg",
+    "imageAlt": "Illustratie bij het artikel over het doel van een teamdag",
+    "category": "Samenwerking",
+    "tags": [
+      "teamdag",
+      "samenwerking",
+      "teamontwikkeling"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/impact-van-een-teamdag",
+      "/kennis/teamcultuur",
+      "/kleine-experimenten"
+    ],
+    "relatedServices": [
+      "/teamdag",
+      "/teamcoaching"
+    ],
+    "lead": "Het is januari en de teamdag staat in de planning. De aanleiding is duidelijk: het was een druk jaar, er zijn nieuwe collega's bijgekomen en het loopt stroever dan het zou moeten.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 607
+  },
+  {
     "slug": "het-programma-van-een-teamdag",
     "title": "Hoe bouw je het programma van een teamdag op?",
     "seoTitle": "Teamdag organiseren: hoe bouw je het programma op?",
