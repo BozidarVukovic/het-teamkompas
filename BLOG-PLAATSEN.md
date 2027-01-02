@@ -15,6 +15,7 @@ Voorbeeld: `src/content/blog/mijn-nieuwe-artikel.md`
 ```
 ---
 title: Jouw titel hier
+seoTitle: De vraag die iemand intypt (45 tot 60 tekens)
 date: 2026-07-01
 description: Korte samenvatting voor Google (max 160 tekens)
 image: /blog/images/jouw-afbeelding.jpg
@@ -22,6 +23,12 @@ lead: De eerste alinea die cursief verschijnt boven het artikel.
 author: Mijn Teamkompas
 ---
 ```
+
+**Over `seoTitle`.** De `title` is de kop op de pagina en mag poëtisch zijn, met de filosoof voorop. De `seoTitle` is wat Google toont en hoort de vraag te zijn die een leidinggevende daadwerkelijk intypt. Houd 45 tot 60 tekens aan, zodat hij niet wordt afgekapt.
+
+Zo staat "W. Edwards Deming, kijk eerst naar het systeem" op de pagina, terwijl in de zoekresultaten "Terugkerende fouten: ligt het aan de mens of aan het proces?" verschijnt.
+
+Reden: artikelen met een natuurlijk doorzoekbare titel halen in Search Console vier tot tien keer meer vertoningen dan artikelen met een filosoofnaam in de kop.
 
 ### 3. Afbeelding toevoegen
 Zet de afbeelding in: `public/blog/images/`
@@ -59,3 +66,13 @@ Voeg na elk nieuw artikel een regel toe aan `public/sitemap.xml`:
   <priority>0.75</priority>
 </url>
 ```
+
+## Vooraf controleren op dubbelingen
+
+`overzicht-artikelen.csv` bevat alle artikelen met datum, titel, slug en bronvermelding. Zoek daarin op de filosoof, de auteur of het onderzoek voordat je begint. Een bron mag terugkomen met een andere passage en een ander argument, mits de twee artikelen naar elkaar verwijzen en het verschil benoemen.
+
+Bijwerken: `node scripts/maak-overzicht-artikelen.mjs`
+
+## Onderwerpkeuze
+
+Toets een onderwerp met één vraag: zou een leidinggevende dit zo intypen in Google? De artikelen op de site ranken goed, maar op onderwerpen waar weinig naar wordt gezocht. De filosoof hoort in het artikel, niet in de zoekvraag.
