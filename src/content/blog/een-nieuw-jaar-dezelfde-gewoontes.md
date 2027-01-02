@@ -62,7 +62,7 @@ Daar zit een tijdstip, een persoon en een aanleiding in. Dat maakt de afspraak t
 
 ## Van goede voornemens naar duurzame verandering
 
-Een teamdag is daarmee geen eindpunt van een verandering, maar het begin ervan. Blijvende gedragsverandering vraagt vijf dingen.
+Een [teamdag](/teamdag) is daarmee geen eindpunt van een verandering, maar het begin ervan. Blijvende gedragsverandering vraagt vijf dingen.
 
 1. Kleine, concrete en observeerbare gedragsafspraken.
 2. Aanpassing van bestaande routines en werkprocessen.

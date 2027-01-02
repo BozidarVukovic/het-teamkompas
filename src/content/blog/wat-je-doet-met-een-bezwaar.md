@@ -18,7 +18,7 @@ Na het overleg blijkt bij de koffie dat twee anderen dezelfde zorg hadden. Bij h
 
 ## Van sociale veiligheid naar het dagelijkse werk
 
-Op 24 november 2026 presenteerde de Stichting van de Arbeid de Routekaart sectoraanpak sociale veiligheid, samen met het bureau van de regeringscommissaris seksueel grensoverschrijdend gedrag. De routekaart helpt sectoren om sociale veiligheid structureel op de agenda te houden.
+Op 24 november 2026 presenteerde de Stichting van de Arbeid de Routekaart sectoraanpak sociale veiligheid, samen met het bureau van de regeringscommissaris seksueel grensoverschrijdend gedrag. De routekaart helpt sectoren om [sociale veiligheid](/sociale-veiligheid) structureel op de agenda te houden.
 
 Dat roept ook een vraag op voor het dagelijkse werk. Wat gebeurt er in jouw team wanneer iemand iets zegt wat op dat moment slecht uitkomt?
 
