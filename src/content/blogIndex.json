@@ -1,5 +1,35 @@
 [
   {
+    "slug": "welk-werk-geef-je-aan-ai",
+    "title": "Welk werk geef je aan AI?",
+    "seoTitle": "",
+    "excerpt": "Houdt het team meer tijd over voor knelpunten? Of gaat diezelfde tijd op aan het controleren van een overzicht waarin verouderde informatie actueel lijkt?",
+    "publishDate": "2026-12-31",
+    "modifiedDate": "2026-12-31",
+    "image": "/blog/images/welk-werk-geef-je-aan-ai.jpg",
+    "imageAlt": "Illustratie bij het artikel over de verdeling van werk tussen mensen en AI",
+    "category": "Verandering",
+    "tags": [
+      "verandering",
+      "samenwerking",
+      "eigenaarschap"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/verandermanagement",
+      "/kleine-experimenten",
+      "/kennis/eigenaarschap-in-teams"
+    ],
+    "relatedServices": [
+      "/teamcoaching",
+      "/teamontwikkeling"
+    ],
+    "lead": "Voor een voortgangsoverleg verzamelt een adviseur de laatste projectupdates. Ze zoekt uit welke afspraken zijn nagekomen, welke termijnen verschuiven en waar een besluit nodig is. Dat kost voorbereidingstijd.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 638
+  },
+  {
     "slug": "wanneer-nadenken-overgaat-in-piekeren",
     "title": "Wanneer nadenken over een fout overgaat in piekeren",
     "seoTitle": "",
