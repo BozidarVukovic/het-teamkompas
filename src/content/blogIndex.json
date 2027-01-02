@@ -1,5 +1,35 @@
 [
   {
+    "slug": "teamuitje-of-teamdag",
+    "title": "Teamuitje of teamdag, wat levert wat op?",
+    "seoTitle": "Teamuitje of teamdag: wat kies je wanneer?",
+    "excerpt": "Allebei waardevol, en ze doen iets anders. Over de vraag die bepaalt welke van de twee jouw team nu nodig heeft.",
+    "publishDate": "2027-01-05",
+    "modifiedDate": "2027-01-05",
+    "image": "/blog/images/teamuitje-of-teamdag.jpg",
+    "imageAlt": "Illustratie bij het artikel over de keuze tussen een teamuitje en een teamdag",
+    "category": "Samenwerking",
+    "tags": [
+      "teamdag",
+      "samenwerking",
+      "teamenergie"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/kennis/teamenergie",
+      "/kennis/teamcultuur",
+      "/kennis/impact-van-een-teamdag"
+    ],
+    "relatedServices": [
+      "/teamdag",
+      "/teamcoaching"
+    ],
+    "lead": "Het budget is er, de agenda's zijn geprikt en dan komt de vraag op tafel. Doen we iets leuks met elkaar, of gaan we aan de slag met hoe het loopt?",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 572
+  },
+  {
     "slug": "wat-wil-je-bereiken-met-een-teamdag",
     "title": "Wat wil je bereiken met een teamdag?",
     "seoTitle": "Doel van een teamdag bepalen: waar begin je?",
