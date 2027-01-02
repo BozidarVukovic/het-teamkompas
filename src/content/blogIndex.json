@@ -1,5 +1,35 @@
 [
   {
+    "slug": "hoe-wolliger-de-taal",
+    "title": "Hoe wolliger de taal, hoe moeilijker het gesprek",
+    "seoTitle": "",
+    "excerpt": "Bij de samenwerking versterken kan iedereen instemmen en toch met een ander idee de deur uitlopen.",
+    "publishDate": "2027-01-01",
+    "modifiedDate": "2027-01-01",
+    "image": "/blog/images/hoe-wolliger-de-taal.jpg",
+    "imageAlt": "Illustratie bij het artikel over vage taal en het gesprek dat daardoor uitblijft",
+    "category": "Samenwerking",
+    "tags": [
+      "samenwerking",
+      "teamcultuur",
+      "psychologische veiligheid"
+    ],
+    "featured": false,
+    "relatedKnowledgePages": [
+      "/psychologische-veiligheid",
+      "/kennis/teamcultuur",
+      "/kleine-experimenten"
+    ],
+    "relatedServices": [
+      "/teamcoaching",
+      "/teamdag"
+    ],
+    "lead": "In een overleg zeggen we dat we de samenwerking willen versterken. Na afloop hoor je bij de koffie wat iemand eigenlijk bedoelt. Ik hoor pas dat de planning verandert als ik mijn team al iets anders heb beloofd.",
+    "author": "Mijn Teamkompas",
+    "readtime": "",
+    "woorden": 488
+  },
+  {
     "slug": "welk-werk-geef-je-aan-ai",
     "title": "Welk werk geef je aan AI?",
     "seoTitle": "",
